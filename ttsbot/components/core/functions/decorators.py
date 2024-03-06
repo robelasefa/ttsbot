@@ -1,0 +1,97 @@
+import asyncio
+import random
+from functools import wraps
+from typing import Any, List, Callable, Coroutine, Union
+
+from telegram import Update, LinkPreviewOptions
+from telegram.ext import ContextTypes
+from telegram.constants import ChatAction, ParseMode
+
+from components.utils.constants import SUPPORT_GROUP_CHAT_ID
+
+
+def registration_required(
+    func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
+) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
+    @wraps(func)
+    async def wrapper_registration_required(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
+        
+        if not context.user_data.get("is_registered", False):
+            await context.bot.send_message(
+                chat_id=update.effective_chat.id,
+                text="Hey there! It seems like you haven't registered as a "
+                "tutor yet. To access certain features and services, please "
+                "start by registering with us. You can do this by using the "
+                "/register command. Once registered, you'll have full access "
+                f'to our services. <b><a href="{support_group_chat.link}">Let us know</a></b> '
+                "if you need any assistance along the way!",
+                parse_mode=ParseMode.HTML,
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
+            )
+            return None
+        return await func(update, context)
+    return wrapper_registration_required
+
+def wait(
+    msg: Union[str, List[str]] = None,
+    randomize: bool = False,
+    sleep: int = None,
+):
+    def wait_decorator(
+        func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
+    ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
+        @wraps(func)
+        async def wrapper_wait(update: Update, context: ContextTypes.DEFAULT_TYPE):
+            wait_messages = [
+                    "Please wait...",
+                    "Wait a minute...",
+                    "Just a moment...",
+                    "Just a sec...",
+                    "I'm working on it..."
+                    "Your patience is appreciated...",
+                ]
+
+            if randomize:
+                wait_msg = msg if msg else random.choice(wait_messages)
+                if random.random() > 0.5:
+                    wait_message = await context.bot.send_message(
+                        chat_id=update.effective_chat.id,
+                        text=wait_msg,
+                    )
+                    if sleep:
+                        asyncio.sleep(sleep)
+                else:
+                    return None
+            else:
+                wait_msg = msg if msg else wait_messages[0]
+                wait_message = await context.bot.send_message(
+                    chat_id=update.effective_chat.id,
+                    text=wait_msg,
+                )
+                if sleep:
+                    asyncio.sleep(sleep)
+                
+            value = await func(update, context)
+            await wait_message.delete()
+            return value
+        return wrapper_wait
+    return wait_decorator
+
+def send_action(action: ChatAction):
+    """Sends `action` while processing `func` command."""
+    def send_action_decorator(
+        func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
+    ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
+        @wraps(func)
+        async def wrapper_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+            await context.bot.send_chat_action(
+                chat_id=update.effective_chat.id,
+                action=action,
+            )
+            return await func(update, context)
+        return wrapper_command
+    return send_action_decorator
+
+typing = send_action(ChatAction.TYPING)
+"""Sends `typing` action while processing `func` command."""
