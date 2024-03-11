@@ -1,5 +1,5 @@
-from pymongo import MongoClient
+from motor.motor_asyncio import AsyncIOMotorClient
 from components import config
 
 
-mongoclient = MongoClient(config.MONGODB_CONN_STRING)
+mongoclient = AsyncIOMotorClient(config.MONGODB_CONN_STRING)

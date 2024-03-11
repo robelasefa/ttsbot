@@ -32,8 +32,8 @@ async def notify_via_sms(
     phone: str,
     notification: str,
 ) -> None:
-    """Notifies a user via Telegram with the given notification."""
-    pass  # NOT implemented yet
+    """Notifies a user via SMS with the given notification."""
+    pass  # Not implemented yet
     
 async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Notifies job posts to relevant tutors."""
@@ -51,5 +51,5 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             await notifiy_via_telegram(tutor["tutor_id"], notification, context)
             
         if tutor["notification_preferences"]["sms"]:
-            notification = get_notification_for(post, "sms")
+            notification = await get_notification_for(post, "sms")
             # await notify_via_sms(tutor["phone"][0], notification)

@@ -779,7 +779,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
             "sms": False,
         }
     
-    is_unique = check_unique_fields(conv_data)
+    is_unique = await check_unique_fields(conv_data)
     if not is_unique:
         support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
         await query.edit_message_text(

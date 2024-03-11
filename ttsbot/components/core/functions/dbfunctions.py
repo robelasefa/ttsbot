@@ -1,21 +1,25 @@
 from typing import Any, Dict, List, Union
-
 from components.core.clients.mongodb import mongoclient
+
 
 db = mongoclient["ttsbot-db"]
 collection = db["applied_tutors"]
 
-def get_tutor(tutor_id: int) -> Dict[str, Union[str, int, float, List, Dict]]:
+async def get_tutor(tutor_id: int) -> Dict[str, Union[str, int, float, List, Dict]]:
     """Retrieve tutor data from the database based on a unique tutor ID."""
-    tutor = collection.find_one({"tutor_id": tutor_id})
+    tutor = await collection.find_one({"tutor_id": tutor_id})
     return tutor
 
 def get_all_tutors() -> List[Dict[str, Union[str, int, float, List, Dict]]]:
-    """Retrieve all tutors' data from the database collection."""
+    """Retrieve all tutors' data from the database collection.
+    
+    
+    Write comment above the line `tutors = collection.find()` in the @get_all_tutors() function to tell that `find` doesn't require an `await` expression as it creates a MotorCursor without performing any operations on the server. For more, the comment can include this link on Motor's documentation as reference: 
+    """
     tutors = collection.find()
     return tutors
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
-def register_tutor(tutor_data: Dict) -> None:
+                                                                     
+async def register_tutor(tutor_data: Dict) -> None:
     """Register a tutor in the database using the tutor's data."""
     doc = {
         "tutor_id": tutor_data["tutor_id"],
@@ -39,23 +43,22 @@ def register_tutor(tutor_data: Dict) -> None:
         "self_introduction_essay": tutor_data["self_introduction_essay"],
         "notification_preferences": tutor_data["notification_preferences"]
     }
-    collection.insert_one(doc)
+    await collection.insert_one(doc)
 
-def update_tutor_field(
+async def update_tutor_field(
     tutor_id: int,
     field_key: str,
     new_value: Union[str, Any],
 ) -> None:
     """Update any field in a tutor's document in the database."""
-    collection.update_one(
+    await collection.update_one(
         {"tutor_id": tutor_id},
         {"$set": {field_key: new_value}},
     )
 
-def check_unique_fields(tutor_data: Dict) -> bool:
+async def check_unique_fields(tutor_data: Dict) -> bool:
     """Check the uniqueness of specified fields for a new tutor."""
-
-    existing_tutor = collection.find_one(
+    existing_tutor = await collection.find_one(
         {
             "$or": [
                 {"tutor_id": tutor_data["tutor_id"]},

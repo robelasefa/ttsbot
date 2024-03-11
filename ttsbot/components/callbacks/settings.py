@@ -79,7 +79,7 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
     message = update.message
     user = message.from_user
 
-    tutor = load_tutor(get_tutor(user.id))
+    tutor = load_tutor(await get_tutor(user.id))
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
     cbd_text = {data: data.upper() if data == "sms" else data.title() for data in cbd_state}
 
@@ -106,7 +106,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
     await query.answer()
     _, data = query.data.split()
 
-    tutor = load_tutor(get_tutor(user.id))
+    tutor = load_tutor(await get_tutor(user.id))
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
     cbd_text = {data: data.upper() if data == "sms" else data.title() for data in cbd_state}
 
@@ -120,7 +120,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
 
     if data.startswith("done"):
         user_id = int(data.split("_")[-1])
-        update_tutor_field(user_id, "notification_preferences", cbd_state)
+        await update_tutor_field(user_id, "notification_preferences", cbd_state)
 
         await query.answer("👍 Your notification setting has been successfully updated!")
         await back(update, context)
@@ -144,7 +144,7 @@ async def edit_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
             )
             return
         
-    tutor = load_tutor(get_tutor(user.id))
+    tutor = load_tutor(await get_tutor(user.id))
     field_buttons = [
         InlineKeyboardButton(
             text="Edit " + (field.upper() if field == "cgpa" else field.title().replace("_", " ")),
@@ -171,7 +171,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     await query.answer()
     _, field = query.data.split()
 
-    tutor = load_tutor(get_tutor(user.id))
+    tutor = load_tutor(await get_tutor(user.id))
     current_value = tutor[field]
     
     await query.edit_message_text(
@@ -199,7 +199,7 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
         conv_data[EDITING_IN_PROGRESS] = True
         await edit_profile(update, context)
 
-    tutor = load_tutor(get_tutor(user.id))
+    tutor = load_tutor(await get_tutor(user.id))
     selected_field = conv_data["selected_field"]
     if new_value == tutor[selected_field]:
         return
@@ -218,24 +218,24 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     )
 
     if selected_field == "name":
-        update_tutor_field(user.id, "first_name", matched_result.group(1).capitalize())
-        update_tutor_field(user.id, "last_name", matched_result.group(2).capitalize())
+        await update_tutor_field(user.id, "first_name", matched_result.group(1).capitalize())
+        await update_tutor_field(user.id, "last_name", matched_result.group(2).capitalize())
     elif selected_field == "gender":
         gender = {
             "Male": "M",
             "Female": "F",
         }[new_value]
-        update_tutor_field(user.id, selected_field, gender)
+        await update_tutor_field(user.id, selected_field, gender)
     elif selected_field == "age":
-        update_tutor_field(user.id, selected_field, int(new_value))
+        await update_tutor_field(user.id, selected_field, int(new_value))
     elif selected_field == "phone_1":
-        update_tutor_field(user.id, "phone.0", new_value)
+        await update_tutor_field(user.id, "phone.0", new_value)
     elif selected_field == "phone_2":
-        update_tutor_field(user.id, "phone.1", new_value)
+        await update_tutor_field(user.id, "phone.1", new_value)
     elif selected_field in ["tutoring_locations", "tutoring_grade_levels", "tutoring_subjects"]:
-        update_tutor_field(user.id, selected_field, new_value.split(", "))
+        await update_tutor_field(user.id, selected_field, new_value.split(", "))
     elif selected_field == "cgpa":
-        update_tutor_field(user.id, selected_field, float(new_value))
+        await update_tutor_field(user.id, selected_field, float(new_value))
     elif selected_field == "emergency_contact_information":
         emergency_contact_info = {
             "first_name": matched_result.group(1).capitalize(),
@@ -243,16 +243,18 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
             "relation": matched_result.group(3).capitalize(),
             "phone": matched_result.group(4),
         }
-        update_tutor_field(user.id, "emergency_contact_info", emergency_contact_info)
+        await update_tutor_field(user.id, "emergency_contact_info", emergency_contact_info)
     else:
-        update_tutor_field(user.id, selected_field, new_value)
+        await update_tutor_field(user.id, selected_field, new_value)
         
     await field_updated(selected_field)
     conv_data[PROFILE_EDITED] = True
 
 async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """
-    Handle the 'done' action, replying to a message with the given text and removing the reply keyboard. It also updates the conversation data if the profile has been edited, and returns the 'END' constant.
+    Handle the `Done` callback_data, replying to a message with the given text and 
+    removing the reply keyboard. It also updates the conversation data if the 
+    profile has been edited, and returns the `END` constant.
     """
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
@@ -269,8 +271,8 @@ async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 
 async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """
-    Handle the 'back' action, removing the reply keyboard and returning 
-    to the 'SELECTING_SETTINGS' state to get back to the main menu.
+    Handle the `BACK_TO_MAIN_MENU` callback_data, removing the reply keyboard and returning 
+    to the `SELECTING_SETTINGS` state to get back to the main menu.
     """
     query = update.callback_query
 
