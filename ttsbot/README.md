@@ -1,4 +1,4 @@
-<div align="center">
+<div align="center" id="top">
   <a href="https://github.com/robelasefa/ttsbot">
     <img src="assets/tts-logo.png" alt="TTS Bot Logo" width="150" height="150">
   </a>
@@ -74,5 +74,5 @@ The `ttsbot` currently supports the following commands:
 This project is licensed under the MIT License - see the **[LICENSE.md](https://github.com/robelasefa/ttsbot/blob/main/LICENSE)** file for details.
 
 <div align="right">
-  <b><a href="#">↥ Back To Top</a></b>
+  <b><a href="#top">↥ Back To Top</a></b>
 </div>	
