@@ -1,21 +1,26 @@
-from typing import Literal, Dict
+from typing import Literal, Union, Dict
 
-from telegram import InlineKeyboardMarkup, InlineKeyboardButton 
+from telegram import InlineKeyboardMarkup, InlineKeyboardButton
+from telegram.ext import ContextTypes
+
+from components.utils.constants import TUTORS_GROUP_CHAT_ID
 
 
-def get_notification_for(
+async def get_notification_for(
     post: str,
-    for_: Literal["telegram", "sms"]
-) -> Dict:
-    tutors_group_link = ""
+    for_: Literal["telegram", "sms"],
+    context: ContextTypes.DEFAULT_TYPE,
+) -> Dict[str, Union[str, InlineKeyboardMarkup]]:
+    tutors_group_chat = await context.bot.get_chat(TUTORS_GROUP_CHAT_ID)
+    
     if for_ == "telegram":
         footer = (
-            "If the location is near for you or simply the "
-            "job gets you well, click the button below to apply."
+            "If the location is suitable for you or if the job aligns "
+            "with your interests, click the button below to apply."
         )
         post = post + "\n\n" + footer
         reply_markup = InlineKeyboardMarkup.from_button(
-                InlineKeyboardButton("Apply", url=tutors_group_link),
+                InlineKeyboardButton("🔗 Apply", url=tutors_group_chat.link),
             )
 
         return {
@@ -27,7 +32,7 @@ def get_notification_for(
         footer = (
             "If the location is near for you or simply the "
             "job gets you well, click the link below to apply."
-            f"\n\n{tutors_group_link}"
+            f"\n\n{tutors_group_chat.link}"
         )
         post = post + "\n\n" + footer
 
