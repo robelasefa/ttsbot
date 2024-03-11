@@ -747,6 +747,7 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
     return END_DESCRIBING
 
 async def restart_conv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+    """Restart a conversation."""
     conv_data = context.user_data["registeration_conv"]
     conv_data[START_OVER] = True
     
@@ -757,8 +758,9 @@ async def restart_conv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
 @wait("Validating Credentials...")
 @typing
 async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    """Validate user credentials and update user data. """
     query = update.callback_query
-
+    
     await query.answer()
     await query.edit_message_reply_markup(None)
 
@@ -801,6 +803,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
 @wait("Finalizing Credentials...", sleep=5)
 @typing
 async def finalize_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    """Finalize the credentials for a user and sets the registration status."""
     message = update.message
     user = message.from_user
     conv_data = context.user_data["registeration_conv"]
@@ -832,6 +835,14 @@ async def finalize_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     return SETUP_NOTIFICATIONS
 
 async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    """
+    Sets up notifications for a user.
+    
+    Note:
+        This function uses the same logic as in the settings.py file when the user wants 
+        to manage their notification settings. Here, it is used to set up notification 
+        preferences once the registration is ended.
+    """
     query = update.callback_query
     user = query.from_user
     conv_data = context.user_data["registeration_conv"]
@@ -859,6 +870,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
         await query.edit_message_reply_markup(get_markup(cbd_state))
     
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """Cancel a conversation and clears conversation data."""
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
     conv_data.clear()

@@ -12,6 +12,7 @@ async def notifiy_via_telegram(
     notification: str,
     context: ContextTypes.DEFAULT_TYPE,
 ) -> None:
+    """Notifies a user via Telegram with the given notification."""
     try:
         context.bot.send_message(
             chat_id=user_id,
@@ -27,13 +28,15 @@ async def notifiy_via_telegram(
         if "user is deactivated" not in exc.message.lower():
             raise exc
 
-# async def notify_via_sms(
-#     phone: str,
-#     notification: str,
-# ) -> None:
-#     pass
+async def notify_via_sms(
+    phone: str,
+    notification: str,
+) -> None:
+    """Notifies a user via Telegram with the given notification."""
+    pass  # NOT implemented yet
     
 async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Notifies job posts to relevant tutors."""
     job_post = update.channel_post
     posted_by = job_post.from_user
     post = job_post.text
@@ -44,7 +47,7 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     tutors = get_all_tutors()
     for tutor in tutors:
         if tutor["notification_preferences"]["telegram"]:
-            notification = get_notification_for(post, "telegram")
+            notification = await get_notification_for(post, "telegram")
             await notifiy_via_telegram(tutor["tutor_id"], notification, context)
             
         if tutor["notification_preferences"]["sms"]:

@@ -13,19 +13,23 @@ from components.utils.constants import SUPPORT_GROUP_CHAT_ID
 def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
 ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
+    """A decorator to require user registration for accessing certain features and services."""
     @wraps(func)
     async def wrapper_registration_required(update: Update, context: ContextTypes.DEFAULT_TYPE):
         support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
         
+        text = (
+            "Hey there! It seems like you haven't registered as a "
+            "tutor yet. To access certain features and services, please "
+            "start by registering with us. You can do this by using the "
+            "/register command. Once registered, you'll have full access "
+            f'to our services. <b><a href="{support_group_chat.link}">Let us know</a></b> '
+            "if you need any assistance along the way!"
+        )
         if not context.user_data.get("is_registered", False):
             await context.bot.send_message(
                 chat_id=update.effective_chat.id,
-                text="Hey there! It seems like you haven't registered as a "
-                "tutor yet. To access certain features and services, please "
-                "start by registering with us. You can do this by using the "
-                "/register command. Once registered, you'll have full access "
-                f'to our services. <b><a href="{support_group_chat.link}">Let us know</a></b> '
-                "if you need any assistance along the way!",
+                text=text,
                 parse_mode=ParseMode.HTML,
                 link_preview_options=LinkPreviewOptions(is_disabled=True),
             )
@@ -38,6 +42,17 @@ def wait(
     randomize: bool = False,
     sleep: int = None,
 ):
+    """
+    A decorator that sends a temporary wait message before calling the decorated function.
+    
+    Args:
+        msg (Union[str, List[str]]): Message or list of messages to display during the wait.
+        randomize (bool): Flag to randomize the wait message.
+        sleep (int): Time to sleep before calling the decorated function.
+        
+    Returns:
+        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: Decorated function with a wait message.
+    """
     def wait_decorator(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:

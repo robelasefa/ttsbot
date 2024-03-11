@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Union
 
-from components.core.clients.mongo import mongoclient
+from components.core.clients.mongodb import mongoclient
 
 db = mongoclient["ttsbot-db"]
 collection = db["applied_tutors"]

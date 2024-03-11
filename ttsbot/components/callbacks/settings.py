@@ -1,4 +1,3 @@
-
 import re
 from typing import Any, Dict, List, Optional, Union, Match, cast
 
@@ -47,6 +46,7 @@ main_menu = [
 def load_tutor(
     tutor: Dict[str, Union[str, int, float, List, Dict]]
 ) -> Dict[str, Union[str, int, float, List, Dict]]:
+    """Load tutor data from the database and perform data transformations to make it more convenient to work with."""
     tutor["name"] = tutor.pop("first_name") + " " + tutor.pop("last_name")
     tutor["phone_1"], tutor["phone_2"] = tutor.pop("phone")
     tutor["tutoring_locations"] = ", ".join(tutor.pop("tutoring_locations"))
@@ -251,6 +251,9 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     conv_data[PROFILE_EDITED] = True
 
 async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """
+    Handle the 'done' action, replying to a message with the given text and removing the reply keyboard. It also updates the conversation data if the profile has been edited, and returns the 'END' constant.
+    """
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
 
@@ -265,6 +268,10 @@ async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     return END
 
 async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+    """
+    Handle the 'back' action, removing the reply keyboard and returning 
+    to the 'SELECTING_SETTINGS' state to get back to the main menu.
+    """
     query = update.callback_query
 
     await query.answer()
@@ -282,7 +289,9 @@ async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     return SELECTING_SETTINGS
 
 async def cancel(update: Update, _: ContextTypes.DEFAULT_TYPE) -> int:
+    """Cancel the conversation."""
     message = update.message
+    
     await message.reply_text(
         "Cancelled",
         reply_markup=ReplyKeyboardRemove(),
