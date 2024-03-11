@@ -58,8 +58,8 @@
 
 * **Monitors Telegram Channel:** Continuously monitors a designated Telegram channel for new job postings.
 * **Parses Job Postings:** Extracts relevant details from new job postings.
-* **Matches Tutors with Jobs:** Identifies tutors whose skills and experience align with the job requirements (Currently not implemented. Coming soon!).
-* **SMS Notification:** Sends automated SMS alerts to matching tutors with job details (Currently not implemented. Coming soon!).
+* **Matches Tutors with Jobs (To be implemented):** Identifies tutors whose skills and experience align with the job requirements.
+* **SMS Notification (To be implemented):** Sends automated SMS alerts to matching tutors with job details.
 
 ## Supported Commands
 
