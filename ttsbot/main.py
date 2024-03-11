@@ -1,5 +1,4 @@
 import logging
-from warnings import filterwarnings
 from typing import cast
 
 from telegram import (
@@ -16,10 +15,8 @@ from telegram.ext import (
     filters,
 )
 from telegram.constants import ParseMode
-from telegram.warnings import PTBUserWarning
 
 from components import config
-# from components.core import mongopersistence
 from components.callbacks import (
     start,
     help,
@@ -39,10 +36,7 @@ from components.utils import (
     JOB_POST_CHANNEL_CHAT_ID,
 )
 
-
-filterwarnings(action="ignore", message=r".*CallbackQueryHandler", category=PTBUserWarning)
-
-# Enable Logging
+# Enable logging
 if (TEST_MODE := config.TEST_MODE):
     logging.basicConfig(
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.DEBUG
@@ -55,6 +49,7 @@ logger = logging.getLogger(__name__)
 
 
 async def post_init(app: Application) -> None:
+    """Initialize the app with the given Application instance."""
     bot = cast(Bot, app.bot)
 
     if not TEST_MODE:
@@ -77,6 +72,7 @@ async def post_init(app: Application) -> None:
     await bot.set_my_short_description(BOT_ABOUT_TEXT)
 
 async def post_stop(app: Application) -> None:
+    """Stop the application and send a shutdown message to the bot."""
     bot = cast(Bot, app.bot)
     
     if not TEST_MODE:
@@ -87,6 +83,7 @@ async def post_stop(app: Application) -> None:
         )
 
 def main():
+    """Set up and run the main application"""
     if not TEST_MODE:
         telegram_api_token = config.TELEGRAM_API_TOKEN
     else:
@@ -95,7 +92,6 @@ def main():
     app = (
         ApplicationBuilder()
         .token(telegram_api_token)
-        # .persistence(mongopersistence)
         .post_init(post_init)
         .post_stop(post_stop)
         .build()
@@ -110,11 +106,11 @@ def main():
         group=-2,
     )
 
-    # Command Handlers
+    # Command handlers
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help))
 
-    # Message Handler
+    # Message handler
     app.add_handler(
         MessageHandler(
             filters.Chat(chat_id=JOB_POST_CHANNEL_CHAT_ID)
@@ -124,13 +120,14 @@ def main():
         )
     )
 
-    # Conversational Handlers
+    # Conversational handlers
     app.add_handler(registeration_conv_handler)
     app.add_handler(settings_conv_handler)
 
-    # Error Handler
+    # Error handler
     app.add_error_handler(error_handler)
     
+    # Run the application to start polling for updates
     app.run_polling(allowed_updates=Update.ALL_TYPES, close_loop=False)
 
 if __name__ == "__main__":
