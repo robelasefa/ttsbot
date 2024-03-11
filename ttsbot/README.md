@@ -1,9 +1,9 @@
-<div style="text-align: center;">
+<div align="center">
   <a href="https://github.com/robelasefa/ttsbot">
     <img src="assets/tts-logo.png" alt="TTS Bot Logo" width="150" height="150">
   </a>
   <hgroup>
-      <h1 style="font-size: 50px;">ttsbot</h1>
+      <h1>ttsbot</h1>
       <p>
         Telegram Job Notification Bot for Temaribet Tutoring Service (TTS)
       </p>
@@ -73,6 +73,6 @@ The `ttsbot` currently supports the following commands:
 ## License
 This project is licensed under the MIT License - see the **[LICENSE.md](https://github.com/robelasefa/ttsbot/blob/main/LICENSE)** file for details.
 
-<div style="text-align: right;">
+<div align="right">
   <b><a href="#">↥ Back To Top</a></b>
 </div>	
