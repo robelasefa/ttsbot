@@ -45,11 +45,12 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         return
     
     tutors = get_all_tutors()
-    for tutor in tutors:
-        if tutor["notification_preferences"]["telegram"]:
-            notification = await get_notification_for(post, "telegram")
-            await notifiy_via_telegram(tutor["tutor_id"], notification, context)
-            
-        if tutor["notification_preferences"]["sms"]:
-            notification = await get_notification_for(post, "sms")
-            # await notify_via_sms(tutor["phone"][0], notification)
+    if tutors:
+        for tutor in tutors:
+            if tutor["notification_preferences"]["telegram"]:
+                notification = await get_notification_for(post, "telegram")
+                await notifiy_via_telegram(tutor["tutor_id"], notification, context)
+                
+            if tutor["notification_preferences"]["sms"]:
+                notification = await get_notification_for(post, "sms")
+                await notify_via_sms(tutor["phone"][0], notification)
