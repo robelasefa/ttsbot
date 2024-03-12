@@ -10,15 +10,10 @@ async def get_tutor(tutor_id: int) -> Dict[str, Union[str, int, float, List, Dic
     tutor = await collection.find_one({"tutor_id": tutor_id})
     return tutor
 
-def get_all_tutors() -> List[Dict[str, Union[str, int, float, List, Dict]]]:
-    """Retrieve all tutors' data from the database collection.
-    
-    
-    Write comment above the line `tutors = collection.find()` in the @get_all_tutors() function to tell that `find` doesn't require an `await` expression as it creates a MotorCursor without performing any operations on the server. For more, the comment can include this link on Motor's documentation as reference: 
-    """
-    tutors = collection.find()
-    return tutors
-                                                                     
+async def get_all_tutors() -> List[Dict[str, Union[str, int, float, List, Dict]]]:
+  """Retrieves all tutors' data from the database collection."""
+  return await collection.find().to_list(length=None)
+           
 async def register_tutor(tutor_data: Dict) -> None:
     """Register a tutor in the database using the tutor's data."""
     doc = {
