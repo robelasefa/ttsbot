@@ -79,8 +79,9 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
 
     facts = []
     for key, value in conv_data.items():
+        key = key.upper() if key == "cgpa" else key.title().replace('_', ' ')
         if isinstance(value, (str, int, float)) and not isinstance(value, bool):
-            facts.append(f"<b>{key.title().replace('_', ' ')}</b>: {value}") 
+            facts.append(f"<b>{key}</b>: {value}")
 
     return "\n\n".join(facts)
 
@@ -808,7 +809,7 @@ async def finalize_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     user = message.from_user
     conv_data = context.user_data["registeration_conv"]
     
-    register_tutor(conv_data)
+    await register_tutor(conv_data)
     context.user_data["is_registered"] = True
     
     await context.bot.answer_callback_query(
@@ -862,7 +863,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
 
     if data.startswith("done"):
         user_id = int(data.split("_")[-1])
-        update_tutor_field(user_id, "notification_preferences", cbd_state)
+        await update_tutor_field(user_id, "notification_preferences", cbd_state)
         await query.answer("👍 Your notification setting has been successfully updated!")
         return END
     else:
