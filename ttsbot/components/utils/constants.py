@@ -1,5 +1,7 @@
 import re
 from typing import Dict, Pattern
+
+
 # Bot data
 BOT_DESCRIPTION_TEXT = (
     "Description"
