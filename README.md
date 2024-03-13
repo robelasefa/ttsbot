@@ -63,7 +63,7 @@
 
 ## Supported Commands
 
-The `ttsbot` currently supports the following commands:
+`ttsbot` currently supports the following commands:
 
 * `/start`: Initiates the bot and provides a welcome message. 
 * `/register`: Allows users to register with the bot, potentially including associating their Telegram account with their tutor profile.
