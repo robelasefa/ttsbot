@@ -13,7 +13,18 @@ from components.utils.constants import SUPPORT_GROUP_CHAT_ID
 def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
 ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
-    """A decorator to require user registration for accessing certain features and services."""
+    """
+    Decorator that enforces user registration before accessing specific features
+    or services within the bot.
+
+    Args:
+        func (Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]):
+            The decorated function that requires user registration.
+
+    Returns:
+        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
+            The wrapped function with registration check and redirection logic.
+    """
     @wraps(func)
     async def wrapper_registration_required(update: Update, context: ContextTypes.DEFAULT_TYPE):
         support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
@@ -43,15 +54,16 @@ def wait(
     sleep: int = None,
 ):
     """
-    A decorator that sends a temporary wait message before calling the decorated function.
+    Decorator displaying a temporary wait message before executing the decorated function.
     
     Args:
-        msg (Union[str, List[str]]): Message or list of messages to display during the wait.
-        randomize (bool): Flag to randomize the wait message.
-        sleep (int): Time to sleep before calling the decorated function.
+        msg (Union[str, List[str]], optional): Message or list of messages to display during the wait.
+        randomize (bool, optional): If True, randomly chooses whether to display the message (50% chance).
+        sleep (int, optional): Number of seconds to pause execution before calling the decorated function.
         
     Returns:
-        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: Decorated function with a wait message.
+        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: 
+            The decorated function with the added wait message functionality.
     """
     def wait_decorator(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
@@ -94,7 +106,17 @@ def wait(
     return wait_decorator
 
 def send_action(action: ChatAction):
-    """Sends `action` while processing `func` command."""
+    """
+    Decorator that sends a chat action to indicate ongoing processing before 
+    executing the decorated function.
+
+    Args:
+        action (ChatAction): The type of chat action to send.
+
+    Returns:
+        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: 
+            The decorated function with the added chat action functionality.
+    """
     def send_action_decorator(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
@@ -109,4 +131,4 @@ def send_action(action: ChatAction):
     return send_action_decorator
 
 typing = send_action(ChatAction.TYPING)
-"""Sends `typing` action while processing `func` command."""
+"""Send `typing` action while processing `func` command."""

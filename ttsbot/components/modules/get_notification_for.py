@@ -11,6 +11,9 @@ async def get_notification_for(
     for_: Literal["telegram", "sms"],
     context: ContextTypes.DEFAULT_TYPE,
 ) -> Dict[str, Union[str, InlineKeyboardMarkup]]:
+    """
+    Generate a notification message for a job posting, tailored for either Telegram or SMS delivery.
+    """
     tutors_group_chat = await context.bot.get_chat(TUTORS_GROUP_CHAT_ID)
     
     if for_ == "telegram":

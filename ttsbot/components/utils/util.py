@@ -25,6 +25,7 @@ async def raise_app_handler_stop(_: Update, __: ContextTypes.DEFAULT_TYPE) -> No
 def build_commad_list(
     private: bool = False,
 ) -> List[BotCommand]:
+    """Generate a list of `BotCommand` objects representing the available commands for the bot."""
     base_commands = [
         BotCommand("start", "Start"),
         BotCommand("register", "Register"),
@@ -35,6 +36,10 @@ def build_commad_list(
         return base_commands
     
 async def members_only(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """
+    Restrict bot functionality to members of the job posting channel,
+    prompting non-members to join before proceeding.
+    """
     if chat := update.effective_chat:
         if not chat.type == chat.PRIVATE:
             return

@@ -10,7 +10,25 @@ def arrange_menu(
     footer_buttons: Union[InlineKeyboardButton, List[InlineKeyboardButton]] = None,
 ) -> List[List[InlineKeyboardButton]]:
     menu = [buttons[i: i + n_cols] for i in range(0, len(buttons), n_cols)]
+    """
+    Arrange a list of InlineKeyboardButton objects into a well-formatted multi-column menu for Telegram bots,
+    with optional header and footer sections for enhanced user experience.
 
+    Args:
+        buttons (List[InlineKeyboardButton]): A list of InlineKeyboardButton objects representing the main menu items.
+        n_cols (int): The desired number of columns for the main menu layout. Must be greater than zero.
+        header_buttons (Union[InlineKeyboardButton, List[InlineKeyboardButton]], optional):
+            A single InlineKeyboardButton or a list of buttons to be displayed as a header row above the main menu.
+            Defaults to None (no header).
+        footer_buttons (Union[InlineKeyboardButton, List[InlineKeyboardButton]], optional):
+            A single InlineKeyboardButton or a list of buttons to be displayed as a footer row below the main menu.
+            Defaults to None (no footer).
+
+    Returns:
+        List[List[InlineKeyboardButton]]: A list of lists, where each inner list represents a row of buttons
+                                          in the arranged menu, ready for use with Telegram's InlineKeyboardMarkup.
+
+    """
     if header_buttons:
         menu.insert(0, header_buttons if isinstance(header_buttons, list) else [header_buttons])
     if footer_buttons:
@@ -26,6 +44,22 @@ def build_checkbox_menu(
     header_buttons: Union[InlineKeyboardButton, List[InlineKeyboardButton]] = None,
     footer_buttons: Union[InlineKeyboardButton, List[InlineKeyboardButton]] = None,
 ) -> InlineKeyboardMarkup:
+    """
+    Construct an InlineKeyboardMarkup object with checkbox-style buttons reflecting
+    the current state (checked/unchecked) based on a provided dictionary.
+
+    Args:
+        cbd_state (Dict[str, bool]): A dictionary mapping data keys to their corresponding checkbox states (True for checked, False for unchecked).
+        cbd_text (Dict[str, str]): A dictionary mapping data keys to the text displayed for each checkbox button.
+        cbd_prefix (str): A prefix to prepend to callback data for each button.
+        checkbox_emoji (str, optional): The emoji to be used for checkboxes (defaults to "✅").
+        header_buttons (Union[InlineKeyboardButton, List[InlineKeyboardButton]], optional):
+            A single InlineKeyboardButton or a list of buttons to be displayed as a header row above the menu.
+            Defaults to None (no header).
+        footer_buttons (Union[InlineKeyboardButton, List[InlineKeyboardButton]], optional):
+            A single InlineKeyboardButton or a list of buttons to be displayed as a footer row below the menu.
+            Defaults to None (no footer).
+    """
     menu = [
         [
             InlineKeyboardButton(
