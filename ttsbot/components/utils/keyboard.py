@@ -68,11 +68,11 @@ def build_checkbox_menu(
     menu = [
         [
             InlineKeyboardButton(
-                text=checkbox_emoji + " " + cbd_text[data] if cbd_state[data] else cbd_text[data],
-                callback_data=cbd_prefix + " " + data,
+                text=checkbox_emoji + " " + cbd_text[cbd] if cbd_state[cbd] else cbd_text[cbd],
+                callback_data=cbd_prefix + " " + cbd,
             ),
         ]
-        for data in cbd_text
+        for cbd in cbd_text
     ]
     
     if header_buttons:
