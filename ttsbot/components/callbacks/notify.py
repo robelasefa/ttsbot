@@ -14,7 +14,7 @@ async def notifiy_via_telegram(
 ) -> None:
     """Notifies a user via Telegram with the given notification."""
     try:
-        context.bot.send_message(
+        await context.bot.send_message(
             chat_id=user_id,
             text=notification,
         )
@@ -44,8 +44,7 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     if posted_by.id not in COORDINATOR_CHAT_IDS or not post.startswith(JOB_POST_START):
         return
     
-    tutors = get_all_tutors()
-    if tutors:
+    if (tutors := await get_all_tutors()):
         for tutor in tutors:
             if tutor["notification_preferences"]["telegram"]:
                 notification = await get_notification_for(post, "telegram")

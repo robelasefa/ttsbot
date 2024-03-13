@@ -185,7 +185,6 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
         ),
     )
     conv_data["selected_field"] = field
-    conv_data["callback_query_id"] = query.id
 
     return EDIT_PROFILE_RECEIVE
 
@@ -208,14 +207,16 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     if not matched_result:
         return
     
-    field_updated = lambda field: context.bot.answer_callback_query(
-        callback_query_id=conv_data["callback_query_id"],
-        text=(
-            f"👍 Your "
-            f"{field.upper() if field == "cgpa" else cast(str, field).title().replace("_", " ")} "
-            "has been successfully updated!"
-        ),
-    )
+    async def field_updated(field: str):
+        """Send a message confirming field update."""
+        await context.bot.send_message(
+            chat_id=update.effective_chat.id,
+            text=(
+                f"👍 Your "
+                f"{field.upper() if field == 'cgpa' else cast(str, field).title().replace('_', ' ')} "
+                "has been successfully updated!"
+            ),
+        )
 
     if selected_field == "name":
         await update_tutor_field(user.id, "first_name", matched_result.group(1).capitalize())
@@ -279,14 +280,13 @@ async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     await query.answer()
     await query.delete_message()
 
-    if query.message.is_accessible:
-        await context.bot.send_message(
-            chat_id=update.effective_chat.id,
-            text="Settings",
-            reply_markup=ReplyKeyboardMarkup(
-                main_menu, resize_keyboard=True
-            )
+    await context.bot.send_message(
+        chat_id=update.effective_chat.id,
+        text="Settings",
+        reply_markup=ReplyKeyboardMarkup(
+            main_menu, resize_keyboard=True
         )
+    )
 
     return SELECTING_SETTINGS
 
