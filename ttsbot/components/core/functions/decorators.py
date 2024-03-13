@@ -39,7 +39,7 @@ def registration_required(
         
         # Temporarily commenting out the line below until bot persistence is implemented
         # if not context.user_data.get("is_registered"):
-        if (await get_tutor(update.effective_user.id)):
+        if not (await get_tutor(update.effective_user.id)):
             await context.bot.send_message(
                 chat_id=update.effective_chat.id,
                 text=text,
