@@ -4,7 +4,7 @@ from retry import retry
 
 from components import config
 
-MAX_RETRIES = 5
+MAX_RETRIES = 10
 RETRY_WAIT = 2
 
 @retry(exceptions=Exception, tries=MAX_RETRIES, delay=RETRY_WAIT)
