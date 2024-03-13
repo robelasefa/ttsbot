@@ -39,11 +39,15 @@ from components.utils import (
 # Enable logging
 if (TEST_MODE := config.TEST_MODE):
     logging.basicConfig(
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.DEBUG
+        level=logging.DEBUG,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        datefmt="%Y-%m-%d, %I:%M%p",
     )
 else:
     logging.basicConfig(
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
+        level=logging.INFO,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        datefmt="%Y-%m-%d, %I:%M%p",
     )
 logger = logging.getLogger(__name__)
 
