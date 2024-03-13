@@ -23,6 +23,7 @@ from telegram.constants import ParseMode, ChatAction
 
 from components.core.functions.dbfunctions import (
     check_unique_fields,
+    get_tutor,
     register_tutor,
     update_tutor_field,
 )
@@ -41,10 +42,9 @@ END = ConversationHandler.END
     RESTART_CONVERSATION,
     DESCRIBING_SELF,
     END_DESCRIBING,
-    RESTART_CONVERSATION,
     VALIDATE_CREDENTIALS,
     SETUP_NOTIFICATIONS,
-) = map(chr, range(8))
+) = map(chr, range(7))
 (
     ASK_NAME,
     ASK_GENDER,
@@ -94,7 +94,10 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
         context.user_data.setdefault("registeration_conv", {}),
     )
     
-    if context.user_data.get("is_registered"):
+    # Check if the user is already registered
+    # Note: This is replaced by the line below until bot persistence is implemented
+    # if context.user_data.get("is_registered"):
+    if (await get_tutor(user.id)):
         await message.reply_text(
             "You have already registered. If you wish to edit your "
             "profile, please use the /settings command."
@@ -774,7 +777,9 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     async def finalize_credentials(conv_data: Dict[str, Any]) -> None:
         """Finalize the credentials for a tutor and sets the registration status."""        
         await register_tutor(conv_data)
-        context.user_data["is_registered"] = True
+        
+        # Temporarily commenting out the line below until bot persistence is implemented
+        # context.user_data["is_registered"] = True 
         
         await context.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.TYPING)
         await context.bot.send_message(
@@ -951,7 +956,7 @@ registeration_conv_handler = ConversationHandler(
             ],
 
             SETUP_NOTIFICATIONS: [
-                CallbackQueryHandler(setup_notifications, pattern="^" + SETUP_NOTIFICATIONS)
+                CallbackQueryHandler(setup_notifications, pattern="^" + str(SETUP_NOTIFICATIONS))
             ],
         },
         fallbacks=[CommandHandler("cancel", cancel)],

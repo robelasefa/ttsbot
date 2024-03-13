@@ -132,17 +132,17 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
 async def edit_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     message = update.message
     user = message.from_user
-    conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
+    # conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
 
-    if not conv_data.get(EDITING_IN_PROGRESS):
-        result = can_edit_profile(conv_data)
-        if result is not True:
-            days_remaining = result
-            message.reply_text(
-                "Hey there! It looks like you recently edited your profile. "
-                f"You're all set to make updates again in {days_remaining} days."
-            )
-            return
+    # if not conv_data.get(EDITING_IN_PROGRESS):
+    #     result = can_edit_profile(conv_data)
+    #     if result is not True:
+    #         days_remaining = result
+    #         message.reply_text(
+    #             "Hey there! It looks like you recently edited your profile. "
+    #             f"You're all set to make updates again in {days_remaining} days."
+    #         )
+    #         return
         
     tutor = load_tutor(await get_tutor(user.id))
     field_buttons = [
@@ -322,6 +322,7 @@ settings_conv_handler = ConversationHandler(
             ],
             EDIT_PROFILE_RECEIVE: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, edit_profile_receive),
+                MessageHandler(filters.TEXT & ~filters.COMMAND, edit_profile),
             ]
 
         },

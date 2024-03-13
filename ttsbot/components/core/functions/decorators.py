@@ -8,7 +8,7 @@ from telegram.ext import ContextTypes
 from telegram.constants import ChatAction, ParseMode
 
 from components.utils.constants import SUPPORT_GROUP_CHAT_ID
-
+from components.core.functions.dbfunctions import get_tutor
 
 def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
@@ -36,7 +36,10 @@ def registration_required(
             f'to our services. <b><a href="{support_group_chat.link}">Let us know</a></b> '
             "if you need any assistance along the way!"
         )
-        if not context.user_data.get("is_registered", False):
+        
+        # Temporarily commenting out the line below until bot persistence is implemented
+        # if not context.user_data.get("is_registered"):
+        if (await get_tutor(update.effective_user.id)):
             await context.bot.send_message(
                 chat_id=update.effective_chat.id,
                 text=text,
