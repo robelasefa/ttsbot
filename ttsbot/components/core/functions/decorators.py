@@ -1,7 +1,7 @@
 import asyncio
 import random
 from functools import wraps
-from typing import Any, List, Callable, Coroutine, Union
+from typing import Any, List, Callable, Coroutine, Optional, Union
 
 from telegram import Update, LinkPreviewOptions
 from telegram.ext import ContextTypes
@@ -14,16 +14,15 @@ def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
 ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
     """
-    Decorator that enforces user registration before accessing specific features
-    or services within the bot.
-
+    Decorator that enforces user registration before accessing specific features or services within the bot.
+    
     Args:
-        func (Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]):
+        func (Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]):
             The decorated function that requires user registration.
 
     Returns:
-        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
-            The wrapped function with registration check and redirection logic.
+        Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The wrapped
+        function with registration check and redirection logic.
     """
     @wraps(func)
     async def wrapper_registration_required(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -49,21 +48,21 @@ def registration_required(
     return wrapper_registration_required
 
 def wait(
-    msg: Union[str, List[str]] = None,
-    randomize: bool = False,
-    sleep: int = None,
+    msg: Optional[Union[str, List[str]]] = None,
+    randomize: Optional[bool] = False,
+    sleep: Optional[int] = None,
 ):
     """
     Decorator displaying a temporary wait message before executing the decorated function.
     
     Args:
-        msg (Union[str, List[str]], optional): Message or list of messages to display during the wait.
-        randomize (bool, optional): If True, randomly chooses whether to display the message (50% chance).
-        sleep (int, optional): Number of seconds to pause execution before calling the decorated function.
+        msg (`str` | List[`str`], optional): Message or list of messages to display during the wait.
+        randomize (`bool`, optional): If True, randomly chooses whether to display the message (50% chance).
+        sleep (`int`, optional): Number of seconds to pause execution before calling the decorated function.
         
     Returns:
-        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: 
-            The decorated function with the added wait message functionality.
+        Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The decorated
+            function with the added wait message functionality.
     """
     def wait_decorator(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
@@ -111,11 +110,11 @@ def send_action(action: ChatAction):
     executing the decorated function.
 
     Args:
-        action (ChatAction): The type of chat action to send.
+        action (`ChatAction`): The type of chat action to send.
 
     Returns:
-        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: 
-            The decorated function with the added chat action functionality.
+        Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The decorated
+            function with the added chat action functionality.
     """
     def send_action_decorator(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
@@ -131,4 +130,4 @@ def send_action(action: ChatAction):
     return send_action_decorator
 
 typing = send_action(ChatAction.TYPING)
-"""Send `typing` action while processing `func` command."""
+"""Send `typing` action while processing `func` callback."""
