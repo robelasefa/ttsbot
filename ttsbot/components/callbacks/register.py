@@ -769,7 +769,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     
     @wait()
     @typing
-    async def finalize_credentials(conv_data: Dict[str, Any]) -> str:
+    async def finalize_credentials(conv_data: Dict[str, Any], context: ContextTypes.DEFAULT_TYPE) -> None:
         """Finalize the credentials for a tutor and sets the registration status."""        
         await register_tutor(conv_data)
         context.user_data["is_registered"] = True
@@ -830,7 +830,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         )
         return END
     
-    await finalize_credentials(conv_data)
+    await finalize_credentials(conv_data, context)
     
     return SETUP_NOTIFICATIONS
 
