@@ -80,10 +80,10 @@ def wait(
                     "I'm working on it..."
                     "Your patience is appreciated...",
                 ]
-
+            
             if randomize:
                 if msg is None:
-                    raise ValueError("The `msg` must be `None` is `radomize` is set to True.")
+                    raise ValueError("`msg` must be `None` is `radomize` is set to True.")
                 
                 wait_msg = random.choice(wait_messages)
                 wait_message = await context.bot.send_message(
