@@ -1,8 +1,8 @@
 from typing import Any, Dict, List, Union
-from components.core.clients.mongodb import mongoclient
+from components.core.clients.mongodb import connect_to_mongodb
 
-
-db = mongoclient["ttsbot-db"]
+client = connect_to_mongodb()
+db = client["ttsbot-db"]
 collection = db["applied_tutors"]
 
 async def get_tutor(tutor_id: int) -> Dict[str, Union[str, int, float, List, Dict]]:
