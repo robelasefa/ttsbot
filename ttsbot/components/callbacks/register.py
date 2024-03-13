@@ -1,6 +1,7 @@
 import re
-from typing import Any, Dict, Match, cast
+import datetime
 import html
+from typing import Any, Dict, Match, cast
 
 from telegram import (
     Update,
@@ -47,7 +48,7 @@ END = ConversationHandler.END
 (
     ASK_NAME,
     ASK_GENDER,
-    ASK_AGE,
+    ASK_DOB,
     ASK_PHONE_1,
     ASK_PHONE_2,
     ASK_EMAIL,
@@ -224,18 +225,18 @@ async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
     conv_data["gender"] = gender
     await message.reply_text(
-        "Please enter your age:",
+        "Please enter your age in YYYY-MM-DD format:",
         reply_markup=ReplyKeyboardRemove(),
     )
 
-    return ASK_AGE
+    return ASK_DOB
 
-async def ask_for_age(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
     
-    pattern = FIELD_VALIDATORS["age"]
+    pattern = FIELD_VALIDATORS["dob"]
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         if len(user_input.strip()) == 0:
@@ -245,35 +246,38 @@ async def ask_for_age(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
             )
         elif not user_input.isdigit():
             text = (
-                "Invalid input. Please provide your age as a positive integer."
+                "Invalid input. Please provide your date of birth in YYYY-MM-DD format."
             )
         else:
             text = (
-                "There was an issue with the format of your "
-                "age. Please enter a valid positive integer."
+                "There was an issue with the format of your age. "
+                "Please enter your date of birth in YYYY-MM-DD format."
             )
         await message.reply_text(text)
         return
-        
-    if int(user_input) < 18:
+    
+    today = datetime.date.today()
+    tutor_dob = datetime.date(user_input)
+    tutor_age = today.year - tutor_dob.year - ((today.month, today.day) < (tutor_dob.month, tutor_dob.day))
+   
+    if int(tutor_age) < 18:
         text = (
             "You must be at least 18 years old to "
             "proceed. Please provide a valid age."
         )
         await message.reply_text(text)
         return
-    elif int(user_input) > 120:
+    elif int(tutor_age) > 120:
         text = (
             "Please provide a valid age below 120 years."
         )
         await message.reply_text(text)
         return
 
-    conv_data["age"] = int(match.string)
+    conv_data["dob"] = int(match.string)
     
     await message.reply_html(
-        "Please enter your phone number with the country code included.\n"
-        "e.g, <b>+251994000000</b>"
+        "Please enter your phone number with the country code included."
     )
 
     return ASK_PHONE_1
@@ -758,7 +762,7 @@ async def restart_conv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
 @wait("Validating Credentials...")
 @typing
 async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
-    """Validate tutor credentials and update tutor data. """
+    """Validate tutor credentials and update tutor data."""
     query = update.callback_query
     user = query.from_user
     
@@ -767,7 +771,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
 
     conv_data = context.user_data["registeration_conv"]
     
-    async def finalize_credentials(conv_data: Dict[str, Any], context: ContextTypes.DEFAULT_TYPE) -> None:
+    async def finalize_credentials(conv_data: Dict[str, Any]) -> None:
         """Finalize the credentials for a tutor and sets the registration status."""        
         await register_tutor(conv_data)
         context.user_data["is_registered"] = True
@@ -828,7 +832,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         )
         return END
     
-    await finalize_credentials(conv_data, context)
+    await finalize_credentials(conv_data)
     
     return SETUP_NOTIFICATIONS
 
@@ -896,8 +900,8 @@ registeration_conv_handler = ConversationHandler(
             ASK_GENDER: [
                 MessageHandler(filters.Regex(FIELD_VALIDATORS["gender"]), ask_for_gender)
             ],
-            ASK_AGE: [
-                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_age)
+            ASK_DOB: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_dob)
             ],
             ASK_PHONE_1: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_phone_1)

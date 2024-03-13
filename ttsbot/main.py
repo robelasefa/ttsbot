@@ -77,7 +77,7 @@ async def post_init(app: Application) -> None:
     await bot.set_my_short_description(BOT_ABOUT_TEXT)
 
 async def post_stop(app: Application) -> None:
-    """Stop the application and send a shutdown message to the bot."""
+    """Stop the application and send a shutdown message to the developer's telegram channel."""
     bot = cast(Bot, app.bot)
     
     if not TEST_MODE:

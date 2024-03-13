@@ -227,8 +227,8 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
             "Female": "F",
         }[new_value]
         await update_tutor_field(user.id, selected_field, gender)
-    elif selected_field == "age":
-        await update_tutor_field(user.id, selected_field, int(new_value))
+    elif selected_field == "dob":
+        await update_tutor_field(user.id, selected_field, new_value)
     elif selected_field == "phone_1":
         await update_tutor_field(user.id, "phone.0", new_value)
     elif selected_field == "phone_2":

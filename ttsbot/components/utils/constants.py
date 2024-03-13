@@ -28,7 +28,7 @@ JOB_POST_START = "Job Opportunity"
 FIELD_VALIDATORS: Dict[str, Pattern] = {
     "name": r"^([A-Za-z]+) ([A-Za-z]+)$",
     "gender": "^(Male|Female)$",
-    "age": r"^\d{1,3}$",
+    "dob": r"\d{4}-\d{2}-\d{2}",
     "phone": r"^\+251\d{9}$",
     "email": r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
     "tutoring_locations": r"^[\w\s-]+(?:, [\w\s-]+)*$",
