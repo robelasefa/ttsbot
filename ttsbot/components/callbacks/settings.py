@@ -230,9 +230,11 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     elif selected_field == "dob":
         await update_tutor_field(user.id, selected_field, new_value)
     elif selected_field == "phone_1":
-        await update_tutor_field(user.id, "phone.0", new_value)
+        if new_value != tutor["phone_2"]:
+            await update_tutor_field(user.id, "phone.0", new_value)
     elif selected_field == "phone_2":
-        await update_tutor_field(user.id, "phone.1", new_value)
+        if new_value != tutor["phone_1"]:
+            await update_tutor_field(user.id, "phone.1", new_value)
     elif selected_field in ["tutoring_locations", "tutoring_grade_levels", "tutoring_subjects"]:
         await update_tutor_field(user.id, selected_field, new_value.split(", "))
     elif selected_field == "cgpa":
