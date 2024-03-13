@@ -43,10 +43,12 @@ main_menu = [
     ["Done"],
 ]
 
-def load_tutor(
-    tutor: Dict[str, Union[str, int, float, List, Dict]]
-) -> Dict[str, Union[str, int, float, List, Dict]]:
-    """Load tutor data from the database and perform data transformations to make it more convenient to work with."""
+async def load_tutor(tutor_id: int) -> Dict[str, Union[str, int, float, List, Dict]]:
+    """
+    Load tutor data from the database and perform data transformations to make it more convenient to work with.
+    """
+    tutor = await get_tutor(tutor_id)
+    
     tutor["name"] = tutor.pop("first_name") + " " + tutor.pop("last_name")
     tutor["phone_1"], tutor["phone_2"] = tutor.pop("phone")
     tutor["tutoring_locations"] = ", ".join(tutor.pop("tutoring_locations"))
@@ -79,7 +81,7 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
     message = update.message
     user = message.from_user
 
-    tutor = load_tutor(await get_tutor(user.id))
+    tutor = await load_tutor(user.id)
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
     cbd_text = {data: data.upper() if data == "sms" else data.title() for data in cbd_state}
 
@@ -106,7 +108,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
     await query.answer()
     _, data = query.data.split()
 
-    tutor = load_tutor(await get_tutor(user.id))
+    tutor = await load_tutor(user.id)
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
     cbd_text = {data: data.upper() if data == "sms" else data.title() for data in cbd_state}
 
@@ -147,7 +149,7 @@ async def edit_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
     
     await context.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.TYPING)
     
-    tutor = load_tutor(await get_tutor(user.id))
+    tutor = await load_tutor(user.id)
     field_buttons = [
         InlineKeyboardButton(
             text="Edit " + (field.upper() if field == "cgpa" else field.title().replace("_", " ")),
@@ -174,7 +176,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     await query.answer()
     _, field = query.data.split()
 
-    tutor = load_tutor(await get_tutor(user.id))
+    tutor = await load_tutor(user.id)
     current_value = tutor[field]
     
     await query.edit_message_text(
@@ -201,7 +203,7 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
         conv_data[EDITING_IN_PROGRESS] = True
         await edit_profile(update, context)
 
-    tutor = load_tutor(await get_tutor(user.id))
+    tutor = await load_tutor(user.id)
     selected_field = conv_data["selected_field"]
     if new_value == tutor[selected_field]:
         return
