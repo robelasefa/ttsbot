@@ -260,7 +260,8 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
         return
     
     today = datetime.date.today()
-    tutor_dob = datetime.date(user_input)
+    year, month, day = map(int, user_input.split('-'))
+    tutor_dob = datetime.date(year, month, day)
     tutor_age = today.year - tutor_dob.year - ((today.month, today.day) < (tutor_dob.month, tutor_dob.day))
    
     if int(tutor_age) < 18:
@@ -277,7 +278,7 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
         await message.reply_text(text)
         return
 
-    conv_data["dob"] = int(match.string)
+    conv_data["dob"] = match.string
     
     await message.reply_html(
         "Please enter your phone number with the country code included."
