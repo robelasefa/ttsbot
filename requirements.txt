@@ -1,3 +1,4 @@
 python-telegram-bot==21.0.1
 motor[srv]==3.3.2
 python-dotenv==1.0.1
+retry==0.9.2
