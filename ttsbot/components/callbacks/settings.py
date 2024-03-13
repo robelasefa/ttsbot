@@ -16,9 +16,9 @@ from telegram.ext import (
     ConversationHandler,
     filters,
 )
-from telegram.constants import ParseMode
+from telegram.constants import ParseMode, ChatAction
 
-from components.core.functions.decorators import registration_required
+from components.core.functions.decorators import registration_required, wait
 from components.core.functions.dbfunctions import get_tutor, update_tutor_field
 from components.utils.constants import FIELD_VALIDATORS
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
@@ -129,6 +129,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         cbd_state[data] = not cbd_state[data]
         await update.callback_query.edit_message_reply_markup(get_markup(cbd_state))
 
+@wait(randomize=True)
 async def edit_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     message = update.message
     user = message.from_user
@@ -143,7 +144,9 @@ async def edit_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
     #             f"You're all set to make updates again in {days_remaining} days."
     #         )
     #         return
-        
+    
+    await context.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.TYPING)
+    
     tutor = load_tutor(await get_tutor(user.id))
     field_buttons = [
         InlineKeyboardButton(
