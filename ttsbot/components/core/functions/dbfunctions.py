@@ -11,12 +11,13 @@ async def get_tutor(tutor_id: int) -> Dict[str, Union[str, int, float, List, Dic
     return tutor
 
 async def get_all_tutors() -> List[Dict[str, Union[str, int, float, List, Dict]]]:
-  """Retrieves all tutors' data from the database collection."""
-  return await collection.find().to_list(length=None)
+    """Retrieves all tutors' data from the database collection."""
+    all_tutors = await collection.find().to_list(length=None)
+    return all_tutors
            
 async def register_tutor(tutor_data: Dict) -> None:
     """Register a tutor in the database using the tutor's data."""
-    doc = {
+    new_tutor = {
         "tutor_id": tutor_data["tutor_id"],
         "first_name": tutor_data["first_name"],
         "last_name": tutor_data["last_name"],
@@ -36,9 +37,9 @@ async def register_tutor(tutor_data: Dict) -> None:
         "tutoring_subjects": tutor_data["tutoring_subjects"],
         "emergency_contact_info": tutor_data["emergency_contact_info"],
         "self_introduction_essay": tutor_data["self_introduction_essay"],
-        "notification_preferences": tutor_data["notification_preferences"]
+        "notification_preferences": tutor_data["notification_preferences"],
     }
-    await collection.insert_one(doc)
+    await collection.insert_one(new_tutor)
 
 async def update_tutor_field(
     tutor_id: int,
@@ -53,16 +54,17 @@ async def update_tutor_field(
 
 async def check_unique_fields(tutor_data: Dict) -> bool:
     """Check the uniqueness of specified fields for a new tutor."""
-    existing_tutor = await collection.find_one(
-        {
-            "$or": [
-                {"tutor_id": tutor_data["tutor_id"]},
-                {"phone.0": tutor_data["phone"][0]},
-                {"phone.1": tutor_data["phone"][1]},
-                {"email": tutor_data["email"]},
-                {"emergency_contact_info.phone": tutor_data["emergency_contact_info"]["phone"]},
-            ]
-        }
-    )
-
-    return existing_tutor is None
+    existing_tutors = await collection.find({
+        "$or": [
+            {"tutor_id": tutor_data["tutor_id"]},
+            {"phone.0": tutor_data["phone"][0]},
+            {"phone.1": tutor_data["phone"][1]},
+            {"email": tutor_data["email"]},
+            {"emergency_contact_info.phone": tutor_data["emergency_contact_info"]["phone"]},
+        ]
+    }).to_list(length=None)
+    
+    # If any documents are found, the specified fields are not unique
+    if not existing_tutors:
+        return True
+    return False
