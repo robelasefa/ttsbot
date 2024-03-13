@@ -767,8 +767,6 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
 
     conv_data = context.user_data["registeration_conv"]
     
-    @wait()
-    @typing
     async def finalize_credentials(conv_data: Dict[str, Any], context: ContextTypes.DEFAULT_TYPE) -> None:
         """Finalize the credentials for a tutor and sets the registration status."""        
         await register_tutor(conv_data)
@@ -863,7 +861,10 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
     if data.startswith("done"):
         user_id = int(data.split("_")[-1])
         await update_tutor_field(user_id, "notification_preferences", cbd_state)
+        
         await query.answer("👍 Your notification setting has been successfully updated!")
+        await query.delete_message()
+        
         return END
     else:
         cbd_state[data] = not cbd_state[data]
