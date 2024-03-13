@@ -82,16 +82,17 @@ def wait(
                 ]
 
             if randomize:
-                wait_msg = msg if msg else random.choice(wait_messages)
-                if random.random() > 0.5:
-                    wait_message = await context.bot.send_message(
-                        chat_id=update.effective_chat.id,
-                        text=wait_msg,
-                    )
-                    if sleep:
-                        asyncio.sleep(sleep)
-                else:
-                    return None
+                if msg is None:
+                    raise ValueError("The `msg` must be `None` is `radomize` is set to True.")
+                
+                wait_msg = random.choice(wait_messages)
+                wait_message = await context.bot.send_message(
+                    chat_id=update.effective_chat.id,
+                    text=wait_msg,
+                )
+                if sleep:
+                    asyncio.sleep(sleep)
+                        
             else:
                 wait_msg = msg if msg else wait_messages[0]
                 wait_message = await context.bot.send_message(
