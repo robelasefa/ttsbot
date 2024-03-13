@@ -18,7 +18,7 @@ from telegram.ext import (
     ConversationHandler,
     filters,
 )
-from telegram.constants import ParseMode
+from telegram.constants import ParseMode, ChatAction
 
 from components.core.functions.dbfunctions import (
     check_unique_fields,
@@ -42,9 +42,8 @@ END = ConversationHandler.END
     END_DESCRIBING,
     RESTART_CONVERSATION,
     VALIDATE_CREDENTIALS,
-    FINALIZE_CREDENTIALS,
     SETUP_NOTIFICATIONS,
-) = map(chr, range(9))
+) = map(chr, range(8))
 (
     ASK_NAME,
     ASK_GENDER,
@@ -66,7 +65,7 @@ END = ConversationHandler.END
 ) = map(chr, range(9, 26))
 
 def format_credentials(conv_data: Dict[str, Any]) -> str:
-    """Helper function for formatting the gathered user info."""
+    """Helper function for formatting the gathered tutor info."""
     escaped_dict = {}
     conv_data["essay"] = truncate_str(conv_data["self_introduction_essay"][0], 100)
 
@@ -86,7 +85,7 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
     return "\n\n".join(facts)
 
 async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    """Register a user through an interactive conversation, collecting necessary information."""
+    """Register a tutor through an interactive conversation, collecting necessary information."""
     message = update.message
     user = update.effective_user
     conv_data = cast(
@@ -119,8 +118,8 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
             "to provide accurate details for an optimal experience. We encourage you to "
             "double-check your information before finalizing.\n\n"
             "Please note that for some fields, we have included examples to guide you on the "
-            "expected format. Kindly provide your information <strong>exactly as shown in the examples</strong> "
-            "to ensure accuracy.\n\n"
+            "expected format. Kindly provide your information <strong>exactly as shown in the "
+            "examples</strong> to ensure accuracy.\n\n"
             "After entering your information, you'll have the opportunity to review and revise "
             "any details before finalizing. Your data privacy and accuracy are important to us!\n\n"
             "When you're ready to get started, simply click the <b>Start</b> button below. Alternatively, "
@@ -759,13 +758,46 @@ async def restart_conv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
 @wait("Validating Credentials...")
 @typing
 async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
-    """Validate user credentials and update user data. """
+    """Validate tutor credentials and update tutor data. """
     query = update.callback_query
+    user = query.from_user
     
     await query.answer()
     await query.edit_message_reply_markup(None)
 
     conv_data = context.user_data["registeration_conv"]
+    
+    @wait()
+    @typing
+    async def finalize_credentials(conv_data: Dict[str, Any]) -> str:
+        """Finalize the credentials for a tutor and sets the registration status."""        
+        await register_tutor(conv_data)
+        context.user_data["is_registered"] = True
+        
+        await context.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.TYPING)
+        await context.bot.send_message(
+            chat_id=update.effective_chat.id,
+            text="🎉 Congratulations! You've been registered as a tutor with us.",
+        )
+
+        cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
+        cbd_text = {data: data.upper() if data == "sms" else data.title() for data in cbd_state}
+
+        footer_button = InlineKeyboardButton(
+            "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}",
+        )
+        reply_markup = build_checkbox_menu(
+            cbd_state, cbd_text, "SETUP_NOTIFICATIONS", footer_buttons=footer_button
+        )
+
+        await context.bot.send_message(
+            chat_id=update.effective_chat.id,
+            text=(
+                "Now, let's set up how you'd like to receive job post notifications. "
+                "Please select your preferred notification method:"
+            ),
+            reply_markup=reply_markup,
+        )
 
     conv_data["tutor_id"] = update.effective_user.id
     conv_data["tg_username"] = update.effective_user.username
@@ -798,51 +830,18 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         )
         return END
     
-    conv_data["callback_query_id"] = query.id
-    return FINALIZE_CREDENTIALS
-
-@wait("Finalizing Credentials...", sleep=5)
-@typing
-async def finalize_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
-    """Finalize the credentials for a user and sets the registration status."""
-    message = update.message
-    user = message.from_user
-    conv_data = context.user_data["registeration_conv"]
+    await finalize_credentials(conv_data)
     
-    await register_tutor(conv_data)
-    context.user_data["is_registered"] = True
-    
-    await context.bot.answer_callback_query(
-        callback_query_id=conv_data["callback_query_id"],
-        text="🎉 Congratulations! You've been registered as a tutor with us.",
-        show_alert=True,
-    )
-
-    cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
-    cbd_text = {data: data.upper() if data == "sms" else data.title() for data in cbd_state}
-
-    footer_button = InlineKeyboardButton(
-        "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}",
-    )
-    reply_markup = build_checkbox_menu(
-        cbd_state, cbd_text, "SETUP_NOTIFICATIONS", footer_buttons=footer_button)
-
-    await message.reply_text(
-        "Now, let's set up how you'd like to receive job post notifications. "
-        "Please select your preferred notification method:",
-        reply_markup=reply_markup,
-    )
-
     return SETUP_NOTIFICATIONS
 
-async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int | None:
     """
-    Sets up notifications for a user.
+    Sets up notifications for a tutor.
     
     Note:
-        This function uses the same logic as in the settings.py file when the user wants 
-        to manage their notification settings. Here, it is used to set up notification 
-        preferences once the registration is ended.
+        - This function uses the same logic as in the `settings.py` file when the tutor wants 
+          to manage their notification settings. Here, it is used to set up notification 
+          preferences once the registration is finished.
     """
     query = update.callback_query
     user = query.from_user
@@ -871,12 +870,12 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
         await query.edit_message_reply_markup(get_markup(cbd_state))
     
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """Cancel a conversation and clears conversation data."""
+    """Cancel a conversation and clear conversation data."""
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
     conv_data.clear()
     
-    await message.reply_text("Cancelled")
+    await message.reply_text("Registration cancelled.")
     
     return END
 
@@ -945,9 +944,7 @@ registeration_conv_handler = ConversationHandler(
                 CallbackQueryHandler(restart_conv, pattern="^" + str(START_OVER) + "$"),
                 CallbackQueryHandler(validate_credentials, pattern="^" + str(VALIDATE_CREDENTIALS) + "$"),
             ],
-            FINALIZE_CREDENTIALS: [
-                MessageHandler(filters.TEXT & ~filters.COMMAND, finalize_credentials)
-            ],
+
             SETUP_NOTIFICATIONS: [
                 CallbackQueryHandler(setup_notifications, pattern="^" + SETUP_NOTIFICATIONS)
             ],
