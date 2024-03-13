@@ -63,6 +63,8 @@ def build_checkbox_menu(
     Returns:
         `InlineKeyboardMarkup`: An `InlineKeyboardMarkup` object containing the constructed checkbox menu.
     """
+    assert len(cbd_state) == len(cbd_text), "`cbd_state` and `cbd_text` must have the same length"
+    
     menu = [
         [
             InlineKeyboardButton(
