@@ -1,5 +1,5 @@
 import datetime
-from typing import List, Union, Pattern
+from typing import List, Pattern
 
 from telegram import (
     Update, 
@@ -32,7 +32,7 @@ def build_commad_list(
     """Generate a list of `BotCommand` objects representing the available commands for the bot."""
     base_commands = [
         BotCommand("start", "✨ Start"),
-        BotCommand("register", "👩 Register"),
+        BotCommand("register", "👨‍🏫 Register"),
         BotCommand("settings", "⚙ Settings"),
         BotCommand("help", "❓ Help"),
     ]
@@ -44,7 +44,7 @@ async def members_only(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     Restrict bot functionality to members of the job posting channel,
     prompting non-members to join before proceeding.
     """
-    if chat := update.effective_chat:
+    if (chat := update.effective_chat):
         if not chat.type == chat.PRIVATE:
             return
         
@@ -67,13 +67,13 @@ async def members_only(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             name="bot-initiated-channel-subscription-link",
         )
         reply_markup = InlineKeyboardMarkup.from_button(
-            InlineKeyboardButton("Join Our Channnel", url=invite_link)
+            InlineKeyboardButton("📢 Join Our Channnel 📢", url=invite_link)
         )
         await update.message.reply_text(
-            "Please subscribe to the channel "
-            "to use the bot, and try again.",
+            "To use the bot, please subscribe to our channel first and give it another try.",
             reply_markup=reply_markup,
         )
+        
         await raise_app_handler_stop(update, context)
     
 def get_validator_pattern(field: str) -> Pattern:
@@ -89,7 +89,7 @@ def get_validator_pattern(field: str) -> Pattern:
         return FIELD_VALIDATORS[field]
     
     try:
-        while field in FIELD_ALIASES:
+        if field in FIELD_ALIASES:
             resolved_field = FIELD_ALIASES[field]
             
         if resolved_field in FIELD_VALIDATORS:

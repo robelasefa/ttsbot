@@ -4,6 +4,7 @@ from telegram.ext import ContextTypes
 
 async def help(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.message
+    
     help_msg = (
         "HELP"
     )

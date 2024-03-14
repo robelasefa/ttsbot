@@ -4,6 +4,7 @@ from telegram.ext import ContextTypes
 
 async def start(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.message
+    
     start_msg = (
         "START"
     )

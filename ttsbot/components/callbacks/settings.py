@@ -34,18 +34,18 @@ END = ConversationHandler.END
     MANAGE_NOTIFICATIONS,
     EDIT_PROFILE,
     EDIT_PROFILE_RECEIVE,
-)= map(chr, range(4, 7))
+)= map(chr, range(2, 5))
 
 main_menu = [
     ["🔔 Manage Notifications", "📝 Edit Profile"],
-    ["✔ Done"],
+    ["☑ Done"],
 ]
 
 async def load_tutor(tutor_id: int) -> OrderedDict[str, Any]:
     """
     Load tutor data from the database and perform data transformations to make it more convenient to work with.
     """
-    tutor = await get_tutor(tutor_id)
+    tutor = OrderedDict(await get_tutor(tutor_id))
     
     tutor["name"] = tutor.pop("first_name") + " " + tutor.pop("last_name")
     tutor["phone_1"], tutor["phone_2"] = tutor.pop("phone")
@@ -65,7 +65,7 @@ async def load_tutor(tutor_id: int) -> OrderedDict[str, Any]:
         + " | " + emergency_contact_info["phone"]
     )
 
-    return OrderedDict(tutor)
+    return tutor
 
 @registration_required
 async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
@@ -203,32 +203,28 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     tutor = await load_tutor(user.id)
     selected_field = conv_data["selected_field"]
     if new_value == tutor[selected_field]:
-        await context.bot.send_message(
-            chat_id=update.effective_chat.id,
-            text="You didn't change anything. Please try again.",
+        await message.reply_text(
+            "You didn't change anything. Please try again.", do_quote=True
         )
         return
 
-    matched_result = cast(Match[str], re.search(get_validator_pattern(selected_field), new_value))
-    if not matched_result:
-        await context.bot.send_message(
-            chat_id=update.effective_chat.id,
-            text="You entered an invalid value. Please try again.",
+    match = cast(Match[str], re.search(get_validator_pattern(selected_field), new_value))
+    if not match:
+        await message.reply_text(
+            "You entered an invalid value. Please try again.", do_quote=True
         )
         return
     
     async def field_updated(field: str):
         """Send a message confirming field update."""
-        await context.bot.send_message(
-            chat_id=update.effective_chat.id,
+        await message.reply_html(
             text=f"✅ Your <b>{format_field_name(field).lower()}</b> has been successfully updated!",
-            parse_mode=ParseMode.HTML,
             reply_markup=ReplyKeyboardRemove(),
         )
 
     if selected_field == "name":
-        await update_tutor_field(user.id, "first_name", matched_result.group(1).capitalize())
-        await update_tutor_field(user.id, "last_name", matched_result.group(2).capitalize())
+        await update_tutor_field(user.id, "first_name", match.group(1).capitalize())
+        await update_tutor_field(user.id, "last_name", match.group(2).capitalize())
         
     elif selected_field == "gender":
         gender = {
@@ -244,26 +240,20 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
         if new_value != tutor["phone_2"]:
             await update_tutor_field(user.id, "phone.0", new_value)
         else:
-            await context.bot.send_message(
-                chat_id=update.effective_chat.id,
-                text=(
-                    "Phone 1 cannot be the same as Phone 2. "
-                    "Please provide distinct phone numbers."
-                ),
-                parse_mode=ParseMode.HTML,
+            await message.reply_text(
+                "Phone 1 cannot be the same as Phone 2. "
+                "Please provide distinct phone numbers.",
+                do_quote=True,
             )    
         
     elif selected_field == "phone_2":
         if new_value != tutor["phone_1"]:
             await update_tutor_field(user.id, "phone.1", new_value)
         else:
-            await context.bot.send_message(
-                chat_id=update.effective_chat.id,
-                text=(
-                    "Phone 2 cannot be the same as Phone 1. "
-                    "Please provide distinct phone numbers."
-                ),
-                parse_mode=ParseMode.HTML,
+            await message.reply_text(
+                "Phone 2 cannot be the same as Phone 1. "
+                "Please provide distinct phone numbers.",
+                do_quote=True,
             )
 
     elif selected_field in ["tutoring_locations", "tutoring_grade_levels", "tutoring_subjects"]:
@@ -273,11 +263,24 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
         await update_tutor_field(user.id, selected_field, float(new_value))
         
     elif selected_field == "emergency_contact_information":
+        if (
+            match.group(4) == tutor["phone_1"]
+            or match.group(4) == tutor["phone_2"]
+        ):
+            await message.reply_text(
+                text=(
+                    "The emergency contact phone number cannot be the same as your "
+                    "Phone 1 or Phone 2. Please provide distinct phone numbers."    
+                ),
+                do_quote=message.build_reply_arguments(match.group(4)),
+            )
+            return
+        
         emergency_contact_info = {
-            "first_name": matched_result.group(1).capitalize(),
-            "last_name": matched_result.group(2).capitalize(),
-            "relation": matched_result.group(3).capitalize(),
-            "phone": matched_result.group(4),
+            "first_name": match.group(1).capitalize(),
+            "last_name": match.group(2).capitalize(),
+            "relation": match.group(3).capitalize(),
+            "phone": match.group(4),
         }
         await update_tutor_field(user.id, "emergency_contact_info", emergency_contact_info)
         
@@ -291,16 +294,16 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
 async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """
     Handle the `Done` callback_data, replying to a message with the given text and 
-    removing the reply keyboard. It also updates the conversation data if the 
-    profile has been edited, and returns the `END` constant.
+    removing the reply keyboard and returns the `END` constant.
     """
     message = update.message
-    conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
 
     await message.reply_text(
         message.text,
         reply_markup=ReplyKeyboardRemove(),
     )
+    
+    return END
 
 async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """

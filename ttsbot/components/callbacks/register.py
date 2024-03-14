@@ -61,7 +61,7 @@ END = ConversationHandler.END
     ASK_TUTORING_SUBJECTS,
     ASK_EMERGENCY_CONTACT_INFO,
     ASK_SELF_INTRODUCTION_ESSAY,
-) = map(chr, range(9, 26))
+) = map(chr, range(7, 24))
 
 def format_credentials(conv_data: Dict[str, Any]) -> str:
     """Helper function for formatting the gathered tutor info."""
@@ -188,7 +188,7 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
                 "There was an issue with the format of your name. "
                 "Please provide your first name and last name."
             )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["first_name"] = match.group(1).capitalize()
@@ -242,7 +242,7 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
                 "There was an issue with the format of your age. "
                 "Please enter your date of birth in YYYY-MM-DD format."
             )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
     
     current_date = datetime.date.today()
@@ -259,13 +259,13 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
             "You must be at least 18 years old to "
             "proceed. Please provide a valid age."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
     elif int(tutor_age) > 120:
         text = (
             "Please provide a valid age below 120 years."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["dob"] = match.string
@@ -294,7 +294,7 @@ async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 "There was an issue with the format of your phone "
                 "number. Please provide a valid phone number."
             )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
     
     conv_data["phone_1"] = match.string
@@ -324,7 +324,7 @@ async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 "There was an issue with the format of your phone "
                 "number. Please provide a valid phone number."
             )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
     
     if user_input == conv_data["phone_1"]:
@@ -332,7 +332,7 @@ async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             "Phone 2 cannot be the same as Phone 1. "
             "Please provide distinct phone numbers."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["phone_2"] = match.string
@@ -352,7 +352,7 @@ async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> s
         text = (
             "Invalid email address format. Please enter a valid email address."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["email"] = match.string
@@ -390,7 +390,7 @@ async def ask_for_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             "Dormitory name is too long. Please provide a "
             "dormitory name with fewer than 50 characters."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     if user_input == "I don't live in a dormitory.":
@@ -422,7 +422,7 @@ async def ask_for_tutoring_locations(update: Update, context: ContextTypes.DEFAU
         text = (
             "Invalid tutoring locations format. Please separate each location by a comma."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["tutoring_locations"] = match.string
@@ -472,7 +472,7 @@ async def ask_for_cgpa(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
         text = (
             "Invalid CGPA format. Please enter a valid CGPA between 1 and 4."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
     
     conv_data["cgpa"] = float(match.string)
@@ -496,7 +496,7 @@ async def ask_for_field_of_study(update: Update, context: ContextTypes.DEFAULT_T
             "Field of study is too long. Please provide a "
             "field of study with fewer than 50 characters."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
     
     await message.reply_html(
@@ -519,7 +519,7 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             "College name is too long. Please provide a "
             "field of study with fewer than 50 characters."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["college"] = user_input
@@ -543,7 +543,7 @@ async def ask_for_tutoring_grade_levels(update: Update, context: ContextTypes.DE
             "Invalid tutoring grade levels format. Please "
             "enter each grade level in the correct format."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["tutoring_grade_levels"] = match.string
@@ -566,7 +566,7 @@ async def ask_for_tutoring_subjects(update: Update, context: ContextTypes.DEFAUL
         text = (
             "Invalid tutoring subjects format. Please separate each subject by a comma."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["tutoring_subjects"] = user_input
@@ -593,18 +593,20 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
             "Invalid format for emergency contact information. Please follow "
             "the format: <code>Name of the person | Relation | Phone number</code>"
         )
-        await message.reply_html(text)
+        await message.reply_html(text, do_quote=True)
         return
 
     if (
-        user_input.split(" | ")[-1] == conv_data["phone_1"]
-        or user_input.split(" | ")[-1] == conv_data["phone_2"]
+        match.group(4) == conv_data["phone_1"]
+        or match.group(4) == conv_data["phone_2"]
     ):
         text = (
-            "The emergency contact phone number cannot "
-            "be the same as your Phone 1 or Phone 2."
+            "The emergency contact phone number cannot be the same as your"
+            "Phone 1 or Phone 2. Please provide distinct phone numbers."
         )
-        await message.reply_text(text)
+        await message.reply_text(
+            text=text, do_quote=message.build_reply_arguments(match.group(4))
+        )
         return
 
     conv_data["emergency_contact_info"] = {
@@ -644,14 +646,14 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
             "Your self-introduction essay is too short. "
             "Please provide more details."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
     elif word_count > 800:
         text = (
             "Your self-introduction essay is too long. "
             "Please limit your essay to 800 words."
         )
-        await message.reply_text(text)
+        await message.reply_text(text, do_quote=True)
         return
 
     conv_data["self_introduction_essay"] = [user_input]

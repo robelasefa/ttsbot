@@ -12,6 +12,6 @@ def connect_to_mongodb():
     """
     Connect to MongoDB using the provided connection string and return the client object.
     """
-    client = AsyncIOMotorClient(MONGODB_CONN_STRING)
+    mongodb_client = AsyncIOMotorClient(MONGODB_CONN_STRING)
     
-    return client
+    return mongodb_client
