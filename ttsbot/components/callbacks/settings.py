@@ -86,7 +86,6 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
     user = message.from_user
 
     tutor = await load_tutor(user.id)
-    print(tutor["notification_preferences"])
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
     cbd_text = {cbd: cbd.upper() if cbd == "sms" else cbd.title() for cbd in cbd_state}
 
@@ -343,7 +342,7 @@ settings_conv_handler = ConversationHandler(
             SELECTING_SETTINGS: [
                 MessageHandler(filters.Regex("^🔔 Manage Notifications$"), manage_notifications),
                 MessageHandler(filters.Regex("^📝 Edit Profile$"), edit_profile),
-                MessageHandler(filters.Regex("^✔ Done$"), done),
+                MessageHandler(filters.Regex("^☑ Done$"), done),
             ],
             MANAGE_NOTIFICATIONS: [
                 CallbackQueryHandler(manage_notifications_callback, pattern="^MANAGE_NOTIFICATIONS"),

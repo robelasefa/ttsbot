@@ -454,7 +454,7 @@ async def ask_for_acadamic_status(update: Update, context: ContextTypes.DEFAULT_
     conv_data["acadamic_status"] = user_input
 
     await message.reply_html(
-        "If you have't graduated yet, please share your "
+        "Please share your "
         "Cumulative Grade Point Average (CGPA) so far. This "
         "helps us understand your academic achivements and "
         "qualifications for tutoring opportunities.\n"
