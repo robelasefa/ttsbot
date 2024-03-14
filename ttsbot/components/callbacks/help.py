@@ -9,7 +9,7 @@ async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     
     support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
     help_msg = (
-        f"{context.bot.first_name} Help\n\n"
+        f"<b>{context.bot.first_name} Help</b>\n\n"
         "Here are some commands you can use:\n"
         "- /start: Start the bot.\n"
         "- /register: Register with the bot.\n"

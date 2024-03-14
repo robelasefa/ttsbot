@@ -106,7 +106,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     )
     if not conv_data.get(START_OVER):
         text = (
-            f"👋 Hi <b>{user.first_name}!</b> Let's get to you know better!\n\n"
+            f"👋 Hi <b>{user.first_name}</b>! Let's get to you know better!\n\n"
             "Please provide some details to personalize your experience with us. "
             "We kindly ask that you fill out all required information as there "
             "are no optional fileds. Each piece of information is crucial for "
@@ -124,7 +124,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
             "When you're ready to get started, simply click the <b>Start</b> button below. Alternatively, "
             "if you wish to cancel the conversation, feel free to use the command <b>/cancel</b>\n\n"
             "Please don't hesitate to ask for clarification or assistance at any point during the process. "
-            f'We are <b><a href="{support_group_chat.link}">here</a></b> to guide you every step of the way.'   
+            f'<b><a href="{support_group_chat.link}">We are here</a></b> to guide you every step of the way.'   
         )
         await context.bot.send_message(
             chat_id=update.effective_chat.id,
@@ -158,6 +158,7 @@ async def describing_self(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
         "as it appears on official documents?"
     )
     await query.answer()
+    await query.edit_message_reply_markup(None)
     await query.edit_message_text(text)
 
     return ASK_NAME
@@ -686,7 +687,7 @@ async def restart_conv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
     
     return RESTART_CONVERSATION
 
-@wait("Validating Credentials...")
+@wait("Validating Credentials...", sleep=3)
 @typing
 async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
     """Validate tutor credentials and update tutor data."""
@@ -744,7 +745,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     if not is_unique:
         support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
         text = (
-            "Oops! It seems like we already have similar contact information "
+            "It seems like we already have similar contact information "
             "on file.\n\n"
             "Your provided phone number(s) or email address might already be "
             "associated with another tutor in our database.\n\n"

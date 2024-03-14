@@ -59,16 +59,15 @@ def registration_required(
         support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
         
         text = (
-            "Hey there! It seems like you haven't registered as a "
+            "It seems like you haven't registered as a "
             "tutor yet. To access certain features and services, please "
             "start by registering with us. You can do this by using the "
             "/register command. Once registered, you'll have full access "
-            f'to our services. <b><a href="{support_group_chat.link}">Let us know</a></b> '
+            f"to our services.\n\n"
+            f'<b><a href="{support_group_chat.link}">Let us know</a></b> '
             "if you need any assistance along the way!"
         )
         
-        # Temporarily commenting out the line below until bot persistence is implemented
-        # if not context.user_data.get("is_registered"):
         if not (await get_tutor(update.effective_user.id)):
             await context.bot.send_message(
                 chat_id=update.effective_chat.id,
