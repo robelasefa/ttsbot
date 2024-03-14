@@ -9,6 +9,8 @@ from telegram import (
     ReplyKeyboardMarkup,
     ReplyKeyboardRemove,
 )
+from telegram.constants import ParseMode
+from telegram.error import BadRequest
 from telegram.ext import (
     ContextTypes,
     CommandHandler,
@@ -17,7 +19,6 @@ from telegram.ext import (
     ConversationHandler,
     filters,
 )
-from telegram.constants import ParseMode
 
 from components.core.functions.dbfunctions import get_tutor, update_tutor_field
 from components.core.functions.decorators import registration_required, wait, typing
@@ -139,7 +140,12 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         return END
     else:
         cbd_state[cbd] = not cbd_state[cbd]
-        await query.edit_message_reply_markup(get_markup(cbd_state))
+        try:
+            await query.edit_message_reply_markup(reply_markup=get_markup(cbd_state))
+        except BadRequest as exc:
+            # Ignore people clicking the button too quickly
+            if "Message is not modified" not in exc.message:
+                raise exc
         
 @wait(randomize=True)
 @typing
