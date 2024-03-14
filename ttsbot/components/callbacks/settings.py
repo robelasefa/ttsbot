@@ -130,8 +130,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         user_id = int(cbd.split("_")[-1])
         await update_tutor_field(user_id, "notification_preferences", cbd_state)
 
-        await context.bot.send_message(
-            chat_id=update.effective_chat.id,
+        await query.edit_message_text(
             text="✅ Your <b>notification setting</b> has been successfully updated!",
             parse_mode=ParseMode.HTML,
         )
