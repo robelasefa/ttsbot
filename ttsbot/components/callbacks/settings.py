@@ -81,6 +81,8 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 
     return SELECTING_SETTINGS
 
+@wait(randomize=True)
+@typing
 async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user = message.from_user
@@ -128,8 +130,13 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         user_id = int(cbd.split("_")[-1])
         await update_tutor_field(user_id, "notification_preferences", cbd_state)
 
-        await back(update, context)
+        await context.bot.send_message(
+            chat_id=update.effective_chat.id,
+            text="✅ Your <b>notification setting</b> has been successfully updated!",
+            parse_mode=ParseMode.HTML,
+        )
         
+        return END
     else:
         cbd_state[cbd] = not cbd_state[cbd]
         await query.edit_message_reply_markup(get_markup(cbd_state))

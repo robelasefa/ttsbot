@@ -80,7 +80,7 @@ def build_checkbox_menu(
         else:
             menu.insert(0, [header_buttons])
     if footer_buttons:
-        if isinstance(header_buttons, list):
+        if isinstance(footer_buttons, list):
             for footer_button in footer_buttons:
                 menu.append([footer_button])
         else:
