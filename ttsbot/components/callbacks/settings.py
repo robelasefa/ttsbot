@@ -87,7 +87,7 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
 
     tutor = await load_tutor(user.id)
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
-    cbd_text = {cbd: cbd.upper() if cbd == "sms" else cbd.title() for cbd in cbd_state}
+    cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
     footer_buttons = [
         InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
@@ -114,7 +114,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
 
     tutor = await load_tutor(user.id)
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
-    cbd_text = {cbd: cbd.upper() if cbd == "sms" else cbd.title() for cbd in cbd_state}
+    cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
     footer_buttons = [
         InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),

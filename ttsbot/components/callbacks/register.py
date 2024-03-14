@@ -457,10 +457,9 @@ async def ask_for_acadamic_status(update: Update, context: ContextTypes.DEFAULT_
     conv_data["acadamic_status"] = user_input
 
     await message.reply_html(
-        "Please share your "
-        "Cumulative Grade Point Average (CGPA) so far. This "
-        "helps us understand your academic achivements and "
-        "qualifications for tutoring opportunities.\n"
+        "Please share your Cumulative Grade Point Average (CGPA) so "
+        "far. This helps us understand your academic achivements "
+        "and qualifications for tutoring opportunities.\n"
         "e.g, <b>3.6</b>",
         reply_markup=ReplyKeyboardRemove(),
     )
@@ -713,7 +712,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         )
 
         cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
-        cbd_text = {cbd: cbd.upper() if cbd == "sms" else cbd.title() for cbd in cbd_state}
+        cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
         footer_button = InlineKeyboardButton(
             "Done", callback_data=f"{str(SETUP_NOTIFICATIONS)} done_{user.id}",
@@ -786,7 +785,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
     _, cbd = query.data.split()
 
     cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
-    cbd_text = {cbd: cbd.upper() if cbd == "sms" else cbd.title() for cbd in cbd_state}
+    cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
     footer_button = InlineKeyboardButton(
         "Done", callback_data=f"{str(SETUP_NOTIFICATIONS)} done_{user.id}",

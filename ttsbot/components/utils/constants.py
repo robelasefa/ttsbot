@@ -23,7 +23,7 @@ SUPPORT_GROUP_CHAT_ID = "@" + SUPPORT_GROUP_USERNAME
 JOB_POST_CHANNEL_CHAT_ID = -1001739930150
 
 # Regexes and patterns
-JOB_POST_START = "Job Opportunity"
+JOB_POST_START = "^Job Opportunity"
 FIELD_VALIDATORS: Dict[str, Pattern] = {
     "name": r"^([A-Za-z]+) ([A-Za-z]+)$",
     "gender": "^(Male|Female)$",
