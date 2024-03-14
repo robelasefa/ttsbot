@@ -133,6 +133,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         await query.edit_message_text(
             text="✅ Your <b>notification setting</b> has been successfully updated!",
             parse_mode=ParseMode.HTML,
+            reply_markup=ReplyKeyboardRemove(),
         )
         
         return END

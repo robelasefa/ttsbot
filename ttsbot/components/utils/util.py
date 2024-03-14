@@ -11,9 +11,10 @@ from telegram import (
 from telegram.ext import ContextTypes, ApplicationHandlerStop
 
 from components.utils.constants import (
-    JOB_POST_CHANNEL_CHAT_ID,
     ADMIN_USER_CHAT_IDS,
+    ERROR_CHANNEL_CHAT_ID,
     FIELD_VALIDATORS,
+    JOB_POST_CHANNEL_CHAT_ID,
 )
 
 
@@ -39,12 +40,17 @@ def build_commad_list(
     if private:
         return base_commands
     
-async def preliminary_checks(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
     Perform preliminary checks before processing any update received from Telegram server.
     It acts as the initial gatekeeper for incoming updates validating them before any other
     handlers registered in the bot are invoked.
     """
+    # Don't handle messages that were sent in the error channel
+    if (chat := update.effective_chat):
+        if chat.id == ERROR_CHANNEL_CHAT_ID:
+            await raise_app_handler_stop(update, context)
+    
     # Restrict bot functionality to members of the job posting channel,
     # prompting non-members to join before proceeding.
     if (chat := update.effective_chat):

@@ -35,8 +35,7 @@ from components.utils import (
     build_commad_list,
     error_handler,
     get_dtm_str,
-    preliminary_checks,
-    raise_app_handler_stop,
+    top_handler,
     JOB_POST_CHANNEL_CHAT_ID,
 )
 
@@ -106,14 +105,8 @@ def main():
         .build()
     )
 
-    # Respond to updates only from channel subscribers
-    app.add_handler(TypeHandler(Update, preliminary_checks), group=-2)
-
-    # Don't handle messages that were sent in the error channel
-    app.add_handler(
-        MessageHandler(filters.Chat(chat_id=ERROR_CHANNEL_CHAT_ID), raise_app_handler_stop),
-        group=-2,
-    )
+    # Handle updates from Telegram first before any other handler is checked
+    app.add_handler(TypeHandler(Update, top_handler), group=-2)
 
     # Command handlers
     app.add_handler(CommandHandler("start", start))
