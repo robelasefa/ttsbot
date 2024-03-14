@@ -11,6 +11,8 @@ from telegram import (
     ReplyKeyboardMarkup,
     ReplyKeyboardRemove,
 )
+from telegram.constants import ParseMode, ChatAction
+from telegram.error import BadRequest
 from telegram.ext import (
     ContextTypes,
     CommandHandler,
@@ -19,7 +21,6 @@ from telegram.ext import (
     ConversationHandler,
     filters,
 )
-from telegram.constants import ParseMode, ChatAction
 
 from components.core.functions.dbfunctions import (
     check_unique_fields,
@@ -27,7 +28,7 @@ from components.core.functions.dbfunctions import (
     register_tutor,
     update_tutor_field,
 )
-from components.utils.constants import SUPPORT_GROUP_CHAT_ID
+from components.utils.constants import SUPPORT_GROUP_USERNAME
 from components.core.functions.decorators import typing, wait
 from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
@@ -103,7 +104,6 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
         )
         return END
 
-    support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
     reply_markup = InlineKeyboardMarkup.from_button(
         InlineKeyboardButton(text="🚀 Start", callback_data=str(START_CONVERSATION))
     )
@@ -127,7 +127,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
             "When you're ready to get started, simply click the <b>Start</b> button below. Alternatively, "
             "if you wish to cancel the conversation, feel free to use the command <b>/cancel</b>\n\n"
             "Please don't hesitate to ask for clarification or assistance at any point during the process. "
-            f'<b><a href="{support_group_chat.link}">We are here</a></b> to guide you every step of the way.'   
+            f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">We are here</a></b> to guide you every step of the way.'   
         )
         await context.bot.send_message(
             chat_id=update.effective_chat.id,
@@ -742,7 +742,6 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     
     is_unique = await check_unique_fields(conv_data)
     if not is_unique:
-        support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
         text = (
             "It seems like we already have similar contact information "
             "on file.\n\n"
@@ -751,7 +750,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
             "Please verify the accuracy of your details and consider checking "
             "for any typos. If you believe there may have been a mistake or "
             "need further assistance, feel free to reach out to our "
-            f'<b><a href="{support_group_chat.link}">Support Team</a></b>\n\n'
+            f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">Support Team</a></b>\n\n'
             "Thank you for your understanding!"
         )
         await query.edit_message_text(
@@ -800,8 +799,12 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
         
         return END
     else:
-        cbd_state[cbd] = not cbd_state[cbd]
-        await query.edit_message_reply_markup(get_markup(cbd_state))
+        try:
+            await query.edit_message_reply_markup(reply_markup=get_markup(cbd_state))
+        except BadRequest as exc:
+            # Ignore users clicking the button too quickly
+            if "Message is not modified" not in exc.message:
+                raise exc
     
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancel a conversation and clear conversation data."""
