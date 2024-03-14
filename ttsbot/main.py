@@ -35,7 +35,7 @@ from components.utils import (
     build_commad_list,
     error_handler,
     get_dtm_str,
-    members_only,
+    preliminary_checks,
     raise_app_handler_stop,
     JOB_POST_CHANNEL_CHAT_ID,
 )
@@ -107,7 +107,7 @@ def main():
     )
 
     # Respond to updates only from channel subscribers
-    app.add_handler(TypeHandler(Update, members_only), group=-2)
+    app.add_handler(TypeHandler(Update, preliminary_checks), group=-2)
 
     # Don't handle messages that were sent in the error channel
     app.add_handler(

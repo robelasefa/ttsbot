@@ -2,7 +2,7 @@ import datetime
 from typing import List, Pattern
 
 from telegram import (
-    Update, 
+    Update,
     BotCommand,
     ChatMember,
     InlineKeyboardMarkup,
@@ -39,11 +39,14 @@ def build_commad_list(
     if private:
         return base_commands
     
-async def members_only(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+async def preliminary_checks(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
-    Restrict bot functionality to members of the job posting channel,
-    prompting non-members to join before proceeding.
+    Perform preliminary checks before processing any update received from Telegram server.
+    It acts as the initial gatekeeper for incoming updates validating them before any other
+    handlers registered in the bot are invoked.
     """
+    # Restrict bot functionality to members of the job posting channel,
+    # prompting non-members to join before proceeding.
     if (chat := update.effective_chat):
         if not chat.type == chat.PRIVATE:
             return
@@ -99,9 +102,10 @@ def get_validator_pattern(field: str) -> Pattern:
     
 def format_field_name(field: str) -> str:
     """Format a field name for display."""
-    lowercase_words = {"in", "of"}  # Add other small words if needed
+    lowercase_words = {"of"}  # Add other small words if needed
+    uppercase_words = {"cgpa", "sms"}
     
     return " ".join(
-        word.upper() if word == "cgpa" else (word.lower() if word in lowercase_words else word.title())
+        word.upper() if word in uppercase_words else (word.lower() if word in lowercase_words else word.title())
         for word in field.replace("_", " ").split()
     )

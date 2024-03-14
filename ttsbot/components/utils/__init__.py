@@ -16,7 +16,7 @@ from components.utils.util import (
     format_field_name,
     get_dtm_str,
     get_validator_pattern,
-    members_only,
+    preliminary_checks,
     raise_app_handler_stop,
     truncate_str,
 )
@@ -36,7 +36,7 @@ __all__ = [
     "format_field_name",
     "get_dtm_str",
     "get_validator_pattern",
-    "members_only",
+    "preliminary_checks",
     "raise_app_handler_stop",
     "truncate_str",
     "error_handler",
