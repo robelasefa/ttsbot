@@ -128,16 +128,15 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         user_id = int(cbd.split("_")[-1])
         await update_tutor_field(user_id, "notification_preferences", cbd_state)
 
-        await query.answer("👍 Your notification setting has been successfully updated!")
         await back(update, context)
         
     else:
         cbd_state[cbd] = not cbd_state[cbd]
-        await update.callback_query.edit_message_reply_markup(get_markup(cbd_state))
-
+        await query.edit_message_reply_markup(get_markup(cbd_state))
+        
 @wait(randomize=True)
 @typing
-async def edit_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     message = update.message
     user = message.from_user
     
@@ -147,7 +146,6 @@ async def edit_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
         "tutor_id",
         "tg_username",
         "notification_preferences",
-        "profile_last_edit_timestamp",
         "joined_at",
     ]
         

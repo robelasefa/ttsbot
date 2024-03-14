@@ -138,7 +138,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
         )
     else:
         text = (
-            "Don't worry at all! I'm here to help "
+            "Don't worry at all! We're here to help "
             "you get everything right. <strong>Make sure you "
             "provide your information accurately this time.</strong>"
         )
@@ -157,12 +157,10 @@ async def describing_self(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     query = update.callback_query
 
     text = (
-        "To get started, could you please provide me with your full name "
-        "as it appears on official documents?"
+        "To get started, please provide your full name."
     )
     await query.answer()
-    await query.edit_message_reply_markup(None)
-    await query.edit_message_text(text)
+    await query.edit_message_text(text, reply_markup=None)
 
     return ASK_NAME
 
@@ -623,7 +621,6 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
     conv_data["emergency_contact_information"] = user_input
 
     await message.reply_html(
-       "You've almost completed the registration process! "
        "As a final step, let's dive a bit deeper into who you are. Please "
        "take a moment to write an essay (between 500 to 800 words) introducing "
        "yourself, your background, your passion for tutoring, and any other detail "
@@ -670,7 +667,7 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
         ]
     )
     await message.reply_html(
-       f"This is the information you have shared with me:\n\n___\n\n"
+       f"This is the information you have shared with us:\n\n___\n\n"
        f"{format_credentials(conv_data)}\n\n___\n\n"
        f"🔍 Please review the information provided. If everthing is correct, press "
        "<b>Contniue</b> to proceed. If you need to make changes or start over, "
