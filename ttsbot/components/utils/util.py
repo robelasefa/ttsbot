@@ -31,10 +31,10 @@ def build_commad_list(
 ) -> List[BotCommand]:
     """Generate a list of `BotCommand` objects representing the available commands for the bot."""
     base_commands = [
-        BotCommand("start", "Start"),
-        BotCommand("register", "Register"),
-        BotCommand("settings", "Settings"),
-        BotCommand("help", "Help"),
+        BotCommand("start", "✨ Start"),
+        BotCommand("register", "👩 Register"),
+        BotCommand("settings", "⚙ Settings"),
+        BotCommand("help", "❓ Help"),
     ]
     if private:
         return base_commands

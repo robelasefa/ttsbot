@@ -37,8 +37,8 @@ END = ConversationHandler.END
 )= map(chr, range(4, 7))
 
 main_menu = [
-    ["Manage Notifications", "Edit Profile"],
-    ["Done"],
+    ["🔔 Manage Notifications", "📝 Edit Profile"],
+    ["✔ Done"],
 ]
 
 async def load_tutor(tutor_id: int) -> OrderedDict[str, Any]:
@@ -338,9 +338,9 @@ settings_conv_handler = ConversationHandler(
         entry_points=[CommandHandler("settings", settings)],
         states={
             SELECTING_SETTINGS: [
-                MessageHandler(filters.Regex("^Manage Notifications$"), manage_notifications),
-                MessageHandler(filters.Regex("^Edit Profile$"), edit_profile),
-                MessageHandler(filters.Regex("^Done$"), done),
+                MessageHandler(filters.Regex("^🔔 Manage Notifications$"), manage_notifications),
+                MessageHandler(filters.Regex("^📝 Edit Profile$"), edit_profile),
+                MessageHandler(filters.Regex("^✔ Done$"), done),
             ],
             MANAGE_NOTIFICATIONS: [
                 CallbackQueryHandler(manage_notifications_callback, pattern="^MANAGE_NOTIFICATIONS"),
