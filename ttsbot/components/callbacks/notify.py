@@ -4,7 +4,7 @@ from telegram.error import BadRequest, Forbidden
 
 from components.core.functions.dbfunctions import get_all_tutors
 from components.modules.get_notification_for import get_notification_for
-from components.utils.constants import JOB_POST_START, COORDINATOR_CHAT_IDS
+from components.utils.constants import JOB_POST_START
 
 
 async def notifiy_via_telegram(
@@ -39,10 +39,9 @@ async def notify_via_sms(
 async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Notifies job posts to relevant tutors."""
     job_post = update.channel_post
-    posted_by = job_post.from_user
     post = job_post.text
 
-    if posted_by.id not in COORDINATOR_CHAT_IDS or not post.startswith(JOB_POST_START):
+    if not post.startswith(JOB_POST_START):
         return
     
     if (tutors := (await get_all_tutors())):
