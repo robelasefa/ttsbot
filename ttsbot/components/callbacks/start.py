@@ -1,4 +1,4 @@
-from telegram import Update
+from telegram import Update, LinkPreviewOptions
 from telegram.ext import ContextTypes
 
 from components.utils.constants import JOB_POST_CHANNEL_CHAT_ID
@@ -19,4 +19,4 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "simply use the /register command to get started.\n\n"
         "🚀 Let's work together to empower students and shape the future of education! 💪📚"
     )
-    await message.reply_html(start_msg)
+    await message.reply_html(start_msg, link_preview_options=LinkPreviewOptions(is_disabled=True))

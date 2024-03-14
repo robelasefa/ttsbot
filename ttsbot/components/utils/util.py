@@ -67,7 +67,7 @@ async def members_only(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             name="bot-initiated-channel-subscription-link",
         )
         reply_markup = InlineKeyboardMarkup.from_button(
-            InlineKeyboardButton("📢 Join Our Channnel 📢", url=invite_link)
+            InlineKeyboardButton("📢 Join Our Channnel 📢", url=invite_link.invite_link)
         )
         await update.message.reply_text(
             "To use the bot, please subscribe to our channel first and give it another try.",

@@ -106,7 +106,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     )
     if not conv_data.get(START_OVER):
         text = (
-            f"Hi {user.first_name}! Let's get to you know better!\n\n"
+            f"👋 Hi <b>{user.first_name}!</b> Let's get to you know better!\n\n"
             "Please provide some details to personalize your experience with us. "
             "We kindly ask that you fill out all required information as there "
             "are no optional fileds. Each piece of information is crucial for "
@@ -126,8 +126,10 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
             "Please don't hesitate to ask for clarification or assistance at any point during the process. "
             f'We are <b><a href="{support_group_chat.link}">here</a></b> to guide you every step of the way.'   
         )
-        await message.reply_html(
+        await context.bot.send_message(
+            chat_id=update.effective_chat.id,
             text=text,
+            parse_mode=ParseMode.HTML,
             reply_markup=reply_markup,
             link_preview_options=LinkPreviewOptions(is_disabled=True),
         )
@@ -601,7 +603,7 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
         or match.group(4) == conv_data["phone_2"]
     ):
         text = (
-            "The emergency contact phone number cannot be the same as your"
+            "The emergency contact phone number cannot be the same as your "
             "Phone 1 or Phone 2. Please provide distinct phone numbers."
         )
         await message.reply_text(
