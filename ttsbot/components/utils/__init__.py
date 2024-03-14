@@ -1,7 +1,5 @@
 from components.utils.constants import (
     ADMIN_USER_CHAT_IDS,
-    BOT_ABOUT_TEXT,
-    BOT_DESCRIPTION_TEXT,
     ERROR_CHANNEL_CHAT_ID,
     FIELD_VALIDATORS,
     JOB_POST_CHANNEL_CHAT_ID,
@@ -23,8 +21,6 @@ from components.utils.util import (
 
 __all__ = [
     "ADMIN_USER_CHAT_IDS",
-    "BOT_ABOUT_TEXT",
-    "BOT_DESCRIPTION_TEXT",
     "ERROR_CHANNEL_CHAT_ID",
     "FIELD_VALIDATORS",
     "JOB_POST_CHANNEL_CHAT_ID",

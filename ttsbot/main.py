@@ -30,8 +30,6 @@ from components.callbacks import (
 )
 from components.utils import (
     ERROR_CHANNEL_CHAT_ID,
-    BOT_DESCRIPTION_TEXT,
-    BOT_ABOUT_TEXT,
     build_commad_list,
     error_handler,
     get_dtm_str,
@@ -62,8 +60,8 @@ async def post_init(app: Application) -> None:
 
     if not TEST_MODE:
         await bot.send_message(
-            ERROR_CHANNEL_CHAT_ID,
-            f"<strong>{get_dtm_str()}\n\nStarting...</strong>",
+            chat_id=ERROR_CHANNEL_CHAT_ID,
+            text=f"<strong>{get_dtm_str()}\n\nStarting...</strong>",
             parse_mode=ParseMode.HTML,
         )
 
@@ -73,20 +71,14 @@ async def post_init(app: Application) -> None:
         scope=BotCommandScopeAllPrivateChats(),
     )
 
-    # Set description text
-    await bot.set_my_description(BOT_DESCRIPTION_TEXT)
-
-    # Set about text
-    await bot.set_my_short_description(BOT_ABOUT_TEXT)
-
 async def post_stop(app: Application) -> None:
     """Stop the application and send a shutdown message to the developer's telegram channel."""
     bot = cast(Bot, app.bot)
     
     if not TEST_MODE:
         await bot.send_message(
-            ERROR_CHANNEL_CHAT_ID,
-            f"<strong>{get_dtm_str()}\n\nShutting down...</strong>",
+            chat_id=ERROR_CHANNEL_CHAT_ID,
+            text=f"<strong>{get_dtm_str()}\n\nShutting down...</strong>",
             parse_mode=ParseMode.HTML,
         )
 

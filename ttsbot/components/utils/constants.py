@@ -2,14 +2,6 @@ import re
 from typing import Dict, Pattern
 
 
-# Bot data
-BOT_DESCRIPTION_TEXT = (
-    "Description"
-)
-BOT_ABOUT_TEXT = (
-    "About"
-)
-
 # Chat IDs
 ADMIN_USER_CHAT_IDS = (
     5347094985, # Robel
