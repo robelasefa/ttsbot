@@ -1,15 +1,18 @@
-from telegram import Update
+import re
+from typing import Dict, Union
+
+from telegram import Update, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 from telegram.error import BadRequest, Forbidden
 
 from components.core.functions.dbfunctions import get_all_tutors
 from components.modules.get_notification_for import get_notification_for
-from components.utils.constants import JOB_POST_START
+from components.utils.constants import JOB_POST_START, TUTORS_GROUP_CHAT_ID
 
 
 async def notifiy_via_telegram(
     user_id: int,
-    notification: str,
+    notification: Dict[str, Union[str, InlineKeyboardMarkup]],
     reason: str,
     context: ContextTypes.DEFAULT_TYPE,
 ) -> None:
@@ -17,7 +20,8 @@ async def notifiy_via_telegram(
     try:
         await context.bot.send_message(
             chat_id=user_id,
-            text=notification,
+            text=notification["job_post_str"],
+            reply_markup=notification["reply_markup"],
         )
     except BadRequest as exc:
         error_message = (
@@ -31,7 +35,7 @@ async def notifiy_via_telegram(
 
 async def notify_via_sms(
     phone: str,
-    notification: str,
+    notification: Dict[str, Union[str, InlineKeyboardMarkup]],
 ) -> None:
     """Notifies a user via SMS with the given notification."""
     pass  # Not implemented yet
@@ -41,13 +45,14 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     job_post = update.channel_post
     post = job_post.text
 
-    if not post.startswith(JOB_POST_START):
+    if not re.match(JOB_POST_START, post):
         return
     
+    tutors_group_chat = await context.bot.get_chat(TUTORS_GROUP_CHAT_ID)
     if (tutors := (await get_all_tutors())):
         for tutor in tutors:
             if tutor["notification_preferences"]["telegram"]:
-                notification = await get_notification_for(post, "telegram")
+                notification = get_notification_for(post, "telegram", tutors_group_chat.invite_link)
                 await notifiy_via_telegram(tutor["tutor_id"], notification, "job post", context)
                 
             if tutor["notification_preferences"]["sms"]:
