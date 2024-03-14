@@ -76,8 +76,16 @@ def build_checkbox_menu(
     ]
     
     if header_buttons:
-        menu.insert(0, header_buttons if isinstance(header_buttons, list) else [header_buttons])
+        if isinstance(header_buttons, list):
+            for header_button in reversed(header_buttons):
+                menu.insert(0, header_button)
+        else:
+            menu.insert(0, [header_buttons])
     if footer_buttons:
-        menu.append(footer_buttons if isinstance(header_buttons, list) else [footer_buttons])
+        if isinstance(header_buttons, list):
+            for footer_button in footer_buttons:
+                menu.append(footer_button)
+        else:
+            menu.append([footer_buttons])
 
     return InlineKeyboardMarkup(menu)
