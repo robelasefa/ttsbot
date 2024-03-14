@@ -81,9 +81,8 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
 
     facts = []
     for key, value in conv_data.items():
-        key = key.upper() if key == "cgpa" else key.title().replace('_', ' ')
         if isinstance(value, (str, int, float)) and not isinstance(value, bool):
-            facts.append(f"<b>{format_field_name(key)}</: {value}")
+            facts.append(f"<b>{format_field_name(key)}</b>: {value}")
 
     return "\n\n".join(facts)
 
