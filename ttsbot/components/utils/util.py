@@ -1,5 +1,5 @@
 import datetime
-from typing import Any, Dict, List, Union
+from typing import List, Union, Pattern
 
 from telegram import (
     Update, 
@@ -10,7 +10,11 @@ from telegram import (
 )
 from telegram.ext import ContextTypes, ApplicationHandlerStop
 
-from components.utils.constants import JOB_POST_CHANNEL_CHAT_ID, ADMIN_USER_CHAT_IDS
+from components.utils.constants import (
+    JOB_POST_CHANNEL_CHAT_ID,
+    ADMIN_USER_CHAT_IDS,
+    FIELD_VALIDATORS,
+)
 
 
 def truncate_str(string: str, max_length: int) -> str:
@@ -71,21 +75,33 @@ async def members_only(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             reply_markup=reply_markup,
         )
         await raise_app_handler_stop(update, context)
-
-def can_edit_profile(settings_data: Dict[str, Any]) -> Union[bool, int]:
-    """Check if a tutor can edit their profile based on the last edit timestamp."""
-    last_edit_timestamp = settings_data.get("profile_last_edit_timestamp")
-    if not last_edit_timestamp:
-        return True
     
-    last_edit_date = datetime.datetime.strptime(
-        last_edit_timestamp, "%Y-%m-%d, %I:%M%p"
+def get_validator_pattern(field: str) -> Pattern:
+    """Retrieve the regex pattern associated with the `field`, resolving any aliases if present."""
+    FIELD_ALIASES = {
+        "phone_1": "phone",
+        "phone_2": "phone",
+        "date_of_birth": "dob",
+        "emergency_contact_information": "emergency_contact_info",
+    }
+    
+    if field in FIELD_VALIDATORS:
+        return FIELD_VALIDATORS[field]
+    
+    try:
+        while field in FIELD_ALIASES:
+            resolved_field = FIELD_ALIASES[field]
+            
+        if resolved_field in FIELD_VALIDATORS:
+            return FIELD_VALIDATORS[resolved_field]
+    except UnboundLocalError:
+        return ".*"
+    
+def format_field_name(field: str) -> str:
+    """Format a field name for display."""
+    lowercase_words = {"in", "of"}  # Add other small words if needed
+    
+    return " ".join(
+        word.upper() if word == "cgpa" else (word.lower() if word in lowercase_words else word.title())
+        for word in field.replace("_", " ").split()
     )
-    current_date = datetime.datetime.now()
-    days_since_last_edit = (current_date - last_edit_date).days
-
-    if days_since_last_edit >= 15:
-        return True
-    else:
-        days_remaining = 15 - days_since_last_edit
-        return days_remaining

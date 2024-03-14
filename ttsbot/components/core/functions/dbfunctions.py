@@ -1,16 +1,18 @@
 from typing import Any, Dict, List, Union
+
 from components.core.clients.mongodb import connect_to_mongodb
+from components.utils.util import get_dtm_str
 
 client = connect_to_mongodb()
 db = client["ttsbot-db"]
 collection = db["applied_tutors"]
 
-async def get_tutor(tutor_id: int) -> Dict[str, Union[str, int, float, List, Dict]]:
+async def get_tutor(tutor_id: int) -> Dict[str, Any]:
     """Retrieve tutor data from the database based on a unique tutor ID."""
     tutor = await collection.find_one({"tutor_id": tutor_id})
     return tutor
 
-async def get_all_tutors() -> List[Dict[str, Union[str, int, float, List, Dict]]]:
+async def get_all_tutors() -> List[Dict[str, Any]]:
     """Retrieves all tutors' data from the database collection."""
     all_tutors = await collection.find().to_list(length=None)
     return all_tutors
@@ -38,6 +40,7 @@ async def register_tutor(tutor_data: Dict) -> None:
         "emergency_contact_info": tutor_data["emergency_contact_info"],
         "self_introduction_essay": tutor_data["self_introduction_essay"],
         "notification_preferences": tutor_data["notification_preferences"],
+        "joined_at": get_dtm_str(),
     }
     await collection.insert_one(new_tutor)
 

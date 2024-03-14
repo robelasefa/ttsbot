@@ -1,15 +1,15 @@
-import re
 import datetime
 import html
+import re
 from typing import Any, Dict, Match, cast
 
 from telegram import (
     Update,
     InlineKeyboardMarkup,
     InlineKeyboardButton,
+    LinkPreviewOptions,
     ReplyKeyboardMarkup,
     ReplyKeyboardRemove,
-    LinkPreviewOptions,
 )
 from telegram.ext import (
     ContextTypes,
@@ -27,12 +27,10 @@ from components.core.functions.dbfunctions import (
     register_tutor,
     update_tutor_field,
 )
-
-from components.utils.constants import FIELD_VALIDATORS
-from components.core.functions.decorators import typing, wait
-from components.utils.util import truncate_str
 from components.utils.constants import SUPPORT_GROUP_CHAT_ID
+from components.core.functions.decorators import typing, wait
 from components.utils.keyboard import build_checkbox_menu
+from components.utils.util import truncate_str, get_validator_pattern
 
 
 END = ConversationHandler.END
@@ -85,6 +83,7 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
 
     return "\n\n".join(facts)
 
+@typing
 async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Register a tutor through an interactive conversation, collecting necessary information."""
     message = update.message
@@ -94,9 +93,6 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
         context.user_data.setdefault("registeration_conv", {}),
     )
     
-    # Check if the user is already registered
-    # Note: This is replaced by the line below until bot persistence is implemented
-    # if context.user_data.get("is_registered"):
     if (await get_tutor(user.id)):
         await message.reply_text(
             "You have already registered. If you wish to edit your "
@@ -105,7 +101,6 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
         return END
 
     support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
-    
     reply_markup = InlineKeyboardMarkup.from_button(
         InlineKeyboardButton(text="🚀 Start", callback_data=str(START_CONVERSATION))
     )
@@ -125,17 +120,16 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
             "expected format. Kindly provide your information <strong>exactly as shown in the "
             "examples</strong> to ensure accuracy.\n\n"
             "After entering your information, you'll have the opportunity to review and revise "
-            "any details before finalizing. Your data privacy and accuracy are important to us!\n\n"
+            "any details before finalizing. Your data accuracy is important to us!\n\n"
             "When you're ready to get started, simply click the <b>Start</b> button below. Alternatively, "
             "if you wish to cancel the conversation, feel free to use the command <b>/cancel</b>\n\n"
             "Please don't hesitate to ask for clarification or assistance at any point during the process. "
             f'We are <b><a href="{support_group_chat.link}">here</a></b> to guide you every step of the way.'   
         )
-        await message.reply_text(
+        await message.reply_html(
             text=text,
-            parse_mode=ParseMode.HTML,
-            link_preview_options=LinkPreviewOptions(is_disabled=True),
             reply_markup=reply_markup,
+            link_preview_options=LinkPreviewOptions(is_disabled=True),
         )
     else:
         text = (
@@ -171,15 +165,10 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = FIELD_VALIDATORS["name"]
+    pattern = get_validator_pattern("name")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your name. Please "
-                "enter both your first and last name."
-            )
-        elif " " not in user_input:
+        if " " not in user_input:
             text = (
                 "Invalid format. Make sure to provide both your "
                 "first name and last name separated by space."
@@ -212,21 +201,23 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
             reply_keyboard,
             resize_keyboard=True,
             one_time_keyboard=True,
-            input_field_placeholder="Male or Female"
-        ),
+            input_field_placeholder="Male or Female",
+        )
     )
 
     return ASK_GENDER
 
 async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
+    user_input = message.text
     conv_data = context.user_data["registeration_conv"]
+    
     gender = {
         "Male": "M",
         "Female": "F",
-    }[message.text]
-
+    }[user_input]
     conv_data["gender"] = gender
+    
     await message.reply_text(
         "Please enter your age in YYYY-MM-DD format:",
         reply_markup=ReplyKeyboardRemove(),
@@ -239,15 +230,10 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
     
-    pattern = FIELD_VALIDATORS["dob"]
+    pattern = get_validator_pattern("dob")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your age. Please "
-                "enter your age as a positive integer."
-            )
-        elif not user_input.isdigit():
+        if not user_input.isdigit():
             text = (
                 "Invalid input. Please provide your date of birth in YYYY-MM-DD format."
             )
@@ -259,10 +245,14 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
         await message.reply_text(text)
         return
     
-    today = datetime.date.today()
+    current_date = datetime.date.today()
     year, month, day = map(int, user_input.split('-'))
     tutor_dob = datetime.date(year, month, day)
-    tutor_age = today.year - tutor_dob.year - ((today.month, today.day) < (tutor_dob.month, tutor_dob.day))
+    tutor_age = (
+        current_date.year
+        - tutor_dob.year
+        - ((current_date.month, current_date.day) < (tutor_dob.month, tutor_dob.day))
+    )
    
     if int(tutor_age) < 18:
         text = (
@@ -291,15 +281,10 @@ async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = FIELD_VALIDATORS["phone"]
+    pattern = get_validator_pattern("phone_1")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your phone number. Please enter "
-                "a valid phone number with the country code included."
-            )
-        elif not user_input.startswith("+251"):
+        if not user_input.startswith("+251"):
             text = (
                 "Invalid phone number format. Make sure "
                 "it starts with the country code (+251)."
@@ -326,15 +311,10 @@ async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = FIELD_VALIDATORS["phone"]
+    pattern = get_validator_pattern("phone_2")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your phone number. Please enter "
-                "a valid phone number with the country code included."
-            )
-        elif not user_input.startswith("+251"):
+        if not user_input.startswith("+251"):
             text = (
                 "Invalid phone number format. Make sure "
                 "it starts with the country code (+251)."
@@ -366,18 +346,12 @@ async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> s
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = FIELD_VALIDATORS["email"]
+    pattern = get_validator_pattern("email")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your email address. "
-                "Please enter a valid email address."
-            )
-        else:
-            text = (
-                "Invalid email address format. Please enter a valid email address."
-            )
+        text = (
+            "Invalid email address format. Please enter a valid email address."
+        )
         await message.reply_text(text)
         return
 
@@ -392,25 +366,15 @@ async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    if len(user_input.strip()) == 0:
-        text = (
-            "You didn't provide your location. "
-            "Please enter a valid location details."
-        )
-        await message.reply_text(text)
-        return
-    
     conv_data["location"] = user_input
 
-    reply_keyboard = [
-        ["I don't live in a dormitory."],
-    ]
+    reply_keyboard = [["I don't live in a dormitory."]]
     await message.reply_text(
         "If you reside in a dormitory, provide the "
         "name or the details of your dormitory. This information helps "
         "us match you with relevant job opportunities based on your location.",
         reply_markup=ReplyKeyboardMarkup(
-            reply_keyboard, resize_keyboard=True, one_time_keyboard=True,
+            reply_keyboard, resize_keyboard=True, one_time_keyboard=True
         ),
     )
 
@@ -452,18 +416,12 @@ async def ask_for_tutoring_locations(update: Update, context: ContextTypes.DEFAU
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = FIELD_VALIDATORS["tutoring_locations"]
+    pattern = get_validator_pattern("tutoring_locations")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your tutoring locations. Please "
-                "enter your tutoring locations separated by commas."
-            )
-        else:
-            text = (
-                "Invalid tutoring locations format. Please separate each location by a comma."
-            )
+        text = (
+            "Invalid tutoring locations format. Please separate each location by a comma."
+        )
         await message.reply_text(text)
         return
 
@@ -508,18 +466,12 @@ async def ask_for_cgpa(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = FIELD_VALIDATORS["cgpa"]
+    pattern = get_validator_pattern("cgpa")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your CGPA. "
-                "Please enter your CGPA between 1 and 4."
-            )
-        else:
-            text = (
-                "Invalid CGPA format. Please enter a valid CGPA between 1 and 4."
-            )
+        text = (
+            "Invalid CGPA format. Please enter a valid CGPA between 1 and 4."
+        )
         await message.reply_text(text)
         return
     
@@ -538,16 +490,8 @@ async def ask_for_field_of_study(update: Update, context: ContextTypes.DEFAULT_T
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
-
-    if len(user_input.strip()) == 0:
-        text = (
-            "You didn't provide your field of study. "
-            "Please enter your field of study using "
-            "alphabetic characters, spaces, and hyphens."
-        )
-        await message.reply_text(text)
-        return
-    elif len(user_input) > 50:
+    
+    if len(user_input) > 50:
         text = (
             "Field of study is too long. Please provide a "
             "field of study with fewer than 50 characters."
@@ -570,14 +514,7 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    if len(user_input.strip()) == 0:
-        text = (
-            "You didn't provide your college name. "
-            "Please provide your college name."
-        )
-        await message.reply_text(text)
-        return
-    elif len(user_input) > 50:
+    if len(user_input) > 50:
         text = (
             "College name is too long. Please provide a "
             "field of study with fewer than 50 characters."
@@ -599,19 +536,13 @@ async def ask_for_tutoring_grade_levels(update: Update, context: ContextTypes.DE
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
     
-    pattern = FIELD_VALIDATORS["tutoring_grade_levels"]
+    pattern = get_validator_pattern("tutoring_grade_levels")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your tutoring grade levels. Please "
-                "enter your tutoring grade levels separated by commas."
-            )
-        else:
-            text = (
-                "Invalid tutoring grade levels format. Please "
-                "enter each grade level in the correct format."
-            )
+        text = (
+            "Invalid tutoring grade levels format. Please "
+            "enter each grade level in the correct format."
+        )
         await message.reply_text(text)
         return
 
@@ -629,18 +560,12 @@ async def ask_for_tutoring_subjects(update: Update, context: ContextTypes.DEFAUL
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = FIELD_VALIDATORS["tutoring_subjects"]
+    pattern = get_validator_pattern("tutoring_subjects")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide your tutoring subjects. Please "
-                "enter your tutoring subjects separated by commas."
-            )
-        else:
-            text = (
-                "Invalid tutoring subjects format. Please separate each subject by a comma."
-            )
+        text = (
+            "Invalid tutoring subjects format. Please separate each subject by a comma."
+        )
         await message.reply_text(text)
         return
 
@@ -661,19 +586,13 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = FIELD_VALIDATORS["emergency_contact_info"]
+    pattern = get_validator_pattern("emergency_contact_info")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
-        if len(user_input.strip()) == 0:
-            text = (
-                "You didn't provide the emergency contact information. "
-                "Please enter it in the specified format."
-            )
-        else:
-            text = (
-                "Invalid format for emergency contact information. Please follow "
-                "the format: <code>Name of the person | Relation | Phone number</code>"
-            )
+        text = (
+            "Invalid format for emergency contact information. Please follow "
+            "the format: <code>Name of the person | Relation | Phone number</code>"
+        )
         await message.reply_html(text)
         return
 
@@ -694,7 +613,7 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
         "relation": match.group(3).capitalize(),
         "phone": match.group(4),
     }
-    conv_data["emergency_contact_information"] = message.text
+    conv_data["emergency_contact_information"] = user_input
 
     await message.reply_html(
        "You've almost completed the registration process! "
@@ -776,12 +695,9 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     conv_data = context.user_data["registeration_conv"]
     
     async def finalize_credentials(conv_data: Dict[str, Any]) -> None:
-        """Finalize the credentials for a tutor and sets the registration status."""        
+        """Finalize the credentials for a tutor and set the registration status."""        
         await register_tutor(conv_data)
-        
-        # Temporarily commenting out the line below until bot persistence is implemented
-        # context.user_data["is_registered"] = True 
-        
+                
         await context.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.TYPING)
         await context.bot.send_message(
             chat_id=update.effective_chat.id,
@@ -789,13 +705,13 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         )
 
         cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
-        cbd_text = {data: data.upper() if data == "sms" else data.title() for data in cbd_state}
+        cbd_text = {cbd: cbd.upper() if cbd == "sms" else cbd.title() for cbd in cbd_state}
 
         footer_button = InlineKeyboardButton(
-            "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}",
+            "Done", callback_data=f"{str(SETUP_NOTIFICATIONS)} done_{user.id}",
         )
         reply_markup = build_checkbox_menu(
-            cbd_state, cbd_text, "SETUP_NOTIFICATIONS", footer_buttons=footer_button
+            cbd_state, cbd_text, str(SETUP_NOTIFICATIONS), footer_buttons=footer_button
         )
 
         await context.bot.send_message(
@@ -823,7 +739,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     is_unique = await check_unique_fields(conv_data)
     if not is_unique:
         support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
-        await query.edit_message_text(
+        text = (
             "Oops! It seems like we already have similar contact information "
             "on file.\n\n"
             "Your provided phone number(s) or email address might already be "
@@ -832,7 +748,10 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
             "for any typos. If you believe there may have been a mistake or "
             "need further assistance, feel free to reach out to our "
             f'<b><a href="{support_group_chat.link}">Support Team</a></b>\n\n'
-            "Thank you for your understanding!",
+            "Thank you for your understanding!"
+        )
+        await query.edit_message_text(
+            text=text,
             parse_mode=ParseMode.HTML,
             link_preview_options=LinkPreviewOptions(is_disabled=True),
         )
@@ -856,20 +775,20 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
     conv_data = context.user_data["registeration_conv"]
 
     await query.answer()
-    _, data = query.data.split()
+    _, cbd = query.data.split()
 
     cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
-    cbd_text = {data: data.upper() if data == "sms" else data.title() for data in cbd_state}
+    cbd_text = {cbd: cbd.upper() if cbd == "sms" else cbd.title() for cbd in cbd_state}
 
     footer_button = InlineKeyboardButton(
-        "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}",
+        "Done", callback_data=f"{str(SETUP_NOTIFICATIONS)} done_{user.id}",
     )
     get_markup = lambda cbd_state: (
-        build_checkbox_menu(cbd_state, cbd_text, "SETUP_NOTIFICATIONS", footer_buttons=footer_button) 
+        build_checkbox_menu(cbd_state, cbd_text, str(SETUP_NOTIFICATIONS), footer_buttons=footer_button) 
     )
 
-    if data.startswith("done"):
-        user_id = int(data.split("_")[-1])
+    if cbd.startswith("done"):
+        user_id = int(cbd.split("_")[-1])
         await update_tutor_field(user_id, "notification_preferences", cbd_state)
         
         await query.answer("👍 Your notification setting has been successfully updated!")
@@ -877,15 +796,15 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
         
         return END
     else:
-        cbd_state[data] = not cbd_state[data]
+        cbd_state[cbd] = not cbd_state[cbd]
         await query.edit_message_reply_markup(get_markup(cbd_state))
     
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancel a conversation and clear conversation data."""
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
-    conv_data.clear()
     
+    conv_data.clear()
     await message.reply_text("Registration cancelled.")
     
     return END
@@ -904,7 +823,7 @@ registeration_conv_handler = ConversationHandler(
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_name)
             ],
             ASK_GENDER: [
-                MessageHandler(filters.Regex(FIELD_VALIDATORS["gender"]), ask_for_gender)
+                MessageHandler(filters.Regex(get_validator_pattern("gender")), ask_for_gender)
             ],
             ASK_DOB: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_dob)
@@ -928,7 +847,7 @@ registeration_conv_handler = ConversationHandler(
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_tutoring_locations)
             ],
             ASK_ACADAMIC_STATUS: [
-                MessageHandler(filters.Regex(FIELD_VALIDATORS["acadamic_status"]), ask_for_acadamic_status)
+                MessageHandler(filters.Regex(get_validator_pattern("acadamic_status")), ask_for_acadamic_status)
             ],
             ASK_CGPA: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_cgpa)
@@ -955,7 +874,6 @@ registeration_conv_handler = ConversationHandler(
                 CallbackQueryHandler(restart_conv, pattern="^" + str(START_OVER) + "$"),
                 CallbackQueryHandler(validate_credentials, pattern="^" + str(VALIDATE_CREDENTIALS) + "$"),
             ],
-
             SETUP_NOTIFICATIONS: [
                 CallbackQueryHandler(setup_notifications, pattern="^" + str(SETUP_NOTIFICATIONS))
             ],

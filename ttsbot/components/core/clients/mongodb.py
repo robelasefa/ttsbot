@@ -1,8 +1,8 @@
-import motor
 from motor.motor_asyncio import AsyncIOMotorClient
 from retry import retry
 
-from components import config
+from components import MONGODB_CONN_STRING
+
 
 MAX_RETRIES = 10
 RETRY_WAIT = 2
@@ -12,6 +12,6 @@ def connect_to_mongodb():
     """
     Connect to MongoDB using the provided connection string and return the client object.
     """
-    client = AsyncIOMotorClient(config.MONGODB_CONN_STRING)
+    client = AsyncIOMotorClient(MONGODB_CONN_STRING)
     
     return client

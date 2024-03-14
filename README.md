@@ -51,14 +51,14 @@
 
 ## Usage
 
-1. Set your Telegram bot token and other credentials in `ttsbot/config.py`.
+1. Set your Telegram bot token and other credentials in `ttsbot/config/.env`.
 2. Run the bot using `python ttsbot/main.py`.
 
 ## Bot Functionalities
 
 * **Monitors Telegram Channel:** Continuously monitors a designated Telegram channel for new job postings.
 * **Parses Job Postings:** Extracts relevant details from new job postings.
-* **Matches Tutors with Jobs (To be implemented):** Identifies tutors whose skills and experience align with the job requirements.
+* **Matches Tutors with Jobs (To be implemented):** Identifies tutors whose location, skills and experience align with the job requirements.
 * **SMS Notification (To be implemented):** Sends automated SMS alerts to matching tutors with job details.
 
 ## Supported Commands

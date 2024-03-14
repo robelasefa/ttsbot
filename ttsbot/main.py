@@ -16,7 +16,11 @@ from telegram.ext import (
 )
 from telegram.constants import ParseMode
 
-from components import config
+from components import (
+    TELEGRAM_API_TOKEN,
+    TEST_TELEGRAM_API_TOKEN,
+    TEST_MODE,
+)
 from components.callbacks import (
     start,
     help,
@@ -37,7 +41,7 @@ from components.utils import (
 )
 
 # Enable logging
-if (TEST_MODE := config.TEST_MODE):
+if not TEST_MODE:
     logging.basicConfig(
         level=logging.DEBUG,
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -90,9 +94,9 @@ async def post_stop(app: Application) -> None:
 def main():
     """Set up and run the main application"""
     if not TEST_MODE:
-        telegram_api_token = config.TELEGRAM_API_TOKEN
+        telegram_api_token = TELEGRAM_API_TOKEN
     else:
-        telegram_api_token = config.TEST_TELEGRAM_API_TOKEN
+        telegram_api_token = TEST_TELEGRAM_API_TOKEN
         
     app = (
         ApplicationBuilder()

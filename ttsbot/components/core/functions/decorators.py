@@ -10,6 +10,35 @@ from telegram.constants import ChatAction, ParseMode
 from components.utils.constants import SUPPORT_GROUP_CHAT_ID
 from components.core.functions.dbfunctions import get_tutor
 
+
+def send_action(action: ChatAction):
+    """
+    Decorator that sends a chat action to indicate ongoing processing before 
+    executing the decorated function.
+
+    Args:
+        action (`ChatAction`): The type of chat action to send.
+
+    Returns:
+        Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The decorated
+            function with the added chat action functionality.
+    """
+    def send_action_decorator(
+        func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
+    ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
+        @wraps(func)
+        async def wrapper_send_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
+            await context.bot.send_chat_action(
+                chat_id=update.effective_chat.id,
+                action=action,
+            )
+            return await func(update, context)
+        return wrapper_send_action
+    return send_action_decorator
+
+typing = send_action(ChatAction.TYPING)
+"""Send `typing` action while processing `func` callback."""
+
 def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
 ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
@@ -25,6 +54,7 @@ def registration_required(
         function with registration check and redirection logic.
     """
     @wraps(func)
+    @typing
     async def wrapper_registration_required(update: Update, context: ContextTypes.DEFAULT_TYPE):
         support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
         
@@ -77,12 +107,12 @@ def wait(
                     "Wait a minute...",
                     "Just a moment...",
                     "Just a sec...",
-                    "I'm working on it..."
+                    "I'm working on it...",
                     "Your patience is appreciated...",
                 ]
             
             if randomize:
-                if msg is None:
+                if msg is not None:
                     raise ValueError("`msg` must be `None` if `radomize` is set to `True`.")
                 
                 wait_msg = random.choice(wait_messages)
@@ -107,31 +137,3 @@ def wait(
             return value
         return wrapper_wait
     return wait_decorator
-
-def send_action(action: ChatAction):
-    """
-    Decorator that sends a chat action to indicate ongoing processing before 
-    executing the decorated function.
-
-    Args:
-        action (`ChatAction`): The type of chat action to send.
-
-    Returns:
-        Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The decorated
-            function with the added chat action functionality.
-    """
-    def send_action_decorator(
-        func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
-    ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
-        @wraps(func)
-        async def wrapper_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-            await context.bot.send_chat_action(
-                chat_id=update.effective_chat.id,
-                action=action,
-            )
-            return await func(update, context)
-        return wrapper_command
-    return send_action_decorator
-
-typing = send_action(ChatAction.TYPING)
-"""Send `typing` action while processing `func` callback."""

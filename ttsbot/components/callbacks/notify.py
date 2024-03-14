@@ -10,6 +10,7 @@ from components.utils.constants import JOB_POST_START, COORDINATOR_CHAT_IDS
 async def notifiy_via_telegram(
     user_id: int,
     notification: str,
+    reason: str,
     context: ContextTypes.DEFAULT_TYPE,
 ) -> None:
     """Notifies a user via Telegram with the given notification."""
@@ -20,7 +21,7 @@ async def notifiy_via_telegram(
         )
     except BadRequest as exc:
         error_message = (
-            f"Unable to reach user[{user_id}] with job post notification.\n\n"
+            f"Unable to reach user[{user_id}] with {reason} notification.\n\n"
             f"Here is why: \n{exc}"
         )
         raise BadRequest(error_message) from exc
@@ -48,7 +49,7 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         for tutor in tutors:
             if tutor["notification_preferences"]["telegram"]:
                 notification = await get_notification_for(post, "telegram")
-                await notifiy_via_telegram(tutor["tutor_id"], notification, context)
+                await notifiy_via_telegram(tutor["tutor_id"], notification, "job post", context)
                 
             if tutor["notification_preferences"]["sms"]:
                 notification = await get_notification_for(post, "sms")
