@@ -106,7 +106,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     )
     if not conv_data.get(START_OVER):
         text = (
-            f"Hi {user.first_name}! Let's get to you know better! "
+            f"Hi {user.first_name}! Let's get to you know better!\n\n"
             "Please provide some details to personalize your experience with us. "
             "We kindly ask that you fill out all required information as there "
             "are no optional fileds. Each piece of information is crucial for "

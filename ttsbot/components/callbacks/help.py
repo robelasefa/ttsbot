@@ -1,11 +1,22 @@
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from components.utils.constants import SUPPORT_GROUP_CHAT_ID
 
-async def help(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
+
+async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.message
     
+    support_group_chat = await context.bot.get_chat(SUPPORT_GROUP_CHAT_ID)
     help_msg = (
-        "HELP"
+        f"{context.bot.first_name} Help\n\n"
+        "Here are some commands you can use:\n"
+        "- /start: Start the bot.\n"
+        "- /register: Register with the bot.\n"
+        "- /settings: Configure your settings and preferences."
+        "- /help: Get assistance on using bot features.\n\n"
+        "🔍 Need more help or have questions? Join our vibrant "
+        f'<b><a href="{support_group_chat.link}">support group</a></b> '
+        "for personalized assistance and tips! 🌟💬"
     )
-    await message.reply_text(help_msg)
+    await message.reply_html(help_msg)
