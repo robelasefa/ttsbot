@@ -30,7 +30,11 @@ from components.core.functions.dbfunctions import (
 from components.utils.constants import SUPPORT_GROUP_CHAT_ID
 from components.core.functions.decorators import typing, wait
 from components.utils.keyboard import build_checkbox_menu
-from components.utils.util import truncate_str, get_validator_pattern
+from components.utils.util import (
+    truncate_str,
+    get_validator_pattern,
+    format_field_name,
+)
 
 
 END = ConversationHandler.END
@@ -79,7 +83,7 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
     for key, value in conv_data.items():
         key = key.upper() if key == "cgpa" else key.title().replace('_', ' ')
         if isinstance(value, (str, int, float)) and not isinstance(value, bool):
-            facts.append(f"<b>{key}</b>: {value}")
+            facts.append(f"<b>{format_field_name(key)}</: {value}")
 
     return "\n\n".join(facts)
 
