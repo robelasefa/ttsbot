@@ -2,11 +2,11 @@ from typing import Literal, Union, Dict
 
 from telegram import InlineKeyboardMarkup, InlineKeyboardButton
 
+from components.utils.constants import TUTORS_GROUP_USERNAME
 
 def get_notification_for(
     post: str,
     for_: Literal["telegram", "sms"],
-    tutors_group_chat_link: str,
 ) -> Dict[str, Union[str, InlineKeyboardMarkup]]:
     """
     Generate a notification message for a job posting, tailored for either Telegram or SMS delivery.
@@ -18,8 +18,8 @@ def get_notification_for(
         )
         post = post + "\n\n" + footer
         reply_markup = InlineKeyboardMarkup.from_button(
-                InlineKeyboardButton("🔗 Apply", url=tutors_group_chat_link),
-            )
+            InlineKeyboardButton("🔗 Apply", url=f"https://t.me/{TUTORS_GROUP_USERNAME}"),
+        )
 
         return {
             "job_post_str": post,
@@ -29,8 +29,8 @@ def get_notification_for(
     if for_ == "sms":
         footer = (
             "If the location is near for you or simply the "
-            "job gets you well, click the link below to apply."
-            f"\n\n{tutors_group_chat_link}"
+            "job gets you well, click the link below to apply.\n\n"
+            f"https://t.me/{TUTORS_GROUP_USERNAME}"
         )
         post = post + "\n\n" + footer
 

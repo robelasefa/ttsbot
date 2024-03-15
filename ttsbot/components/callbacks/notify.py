@@ -48,11 +48,10 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     if not re.match(JOB_POST_START, post):
         return
     
-    tutors_group_chat = await context.bot.get_chat(TUTORS_GROUP_CHAT_ID)
     if (tutors := (await get_all_tutors())):
         for tutor in tutors:
             if tutor["notification_preferences"]["telegram"]:
-                notification = get_notification_for(post, "telegram", tutors_group_chat.invite_link)
+                notification = get_notification_for(post, "telegram")
                 await notifiy_via_telegram(tutor["tutor_id"], notification, "job post", context)
                 
             if tutor["notification_preferences"]["sms"]:
