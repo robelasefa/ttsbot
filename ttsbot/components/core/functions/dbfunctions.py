@@ -3,6 +3,7 @@ from typing import Any, Dict, List, Union
 from components.core.clients.mongodb import connect_to_mongodb
 from components.utils.util import get_dtm_str
 
+
 client = connect_to_mongodb()
 db = client["ttsbot-db"]
 collection = db["applied_tutors"]
@@ -57,17 +58,21 @@ async def update_tutor_field(
 
 async def check_unique_fields(tutor_data: Dict) -> bool:
     """Check the uniqueness of specified fields for a new tutor."""
-    existing_tutors = await collection.find({
-        "$or": [
+    # Aggregation pipeline to check if the provided phone or email already exists
+    match_pipeline = [
+        {"$match": {"$or": [
             {"tutor_id": tutor_data["tutor_id"]},
             {"phone.0": tutor_data["phone"][0]},
             {"phone.1": tutor_data["phone"][1]},
             {"email": tutor_data["email"]},
-            {"emergency_contact_info.phone": tutor_data["emergency_contact_info"]["phone"]},
-        ]
-    }).to_list(length=None)
-    
+            {"emergency_contact_info.phone": tutor_data["emergency_contact_info"]["phone"]}
+        ]}},
+        {"$group": {"_id": None, "count": {"$sum": 1}}}
+    ]
+
+    result = await collection.aggregate(match_pipeline).to_list(length=1)
+
     # If any documents are found, the specified fields are not unique
-    if not existing_tutors:
+    if not result or result[0]["count"] == 0:
         return True
     return False
