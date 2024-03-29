@@ -160,7 +160,7 @@ async def describing_self(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
         "To get started, please provide your full name."
     )
     await query.answer()
-    await query.edit_message_text(text, reply_markup=None)
+    await query.edit_message_text(text)
 
     return ASK_NAME
 
@@ -722,10 +722,10 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
         footer_button = InlineKeyboardButton(
-            "Done", callback_data=f"{str(SETUP_NOTIFICATIONS)} done_{user.id}",
+            "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}",
         )
         reply_markup = build_checkbox_menu(
-            cbd_state, cbd_text, str(SETUP_NOTIFICATIONS), footer_buttons=footer_button
+            cbd_state, cbd_text, "SETUP_NOTIFICATIONS", footer_buttons=footer_button
         )
 
         await context.bot.send_message(
@@ -794,10 +794,10 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
     footer_button = InlineKeyboardButton(
-        "Done", callback_data=f"{str(SETUP_NOTIFICATIONS)} done_{user.id}",
+        "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}",
     )
     get_markup = lambda cbd_state: (
-        build_checkbox_menu(cbd_state, cbd_text, str(SETUP_NOTIFICATIONS), footer_buttons=footer_button) 
+        build_checkbox_menu(cbd_state, cbd_text, "SETUP_NOTIFICATIONS", footer_buttons=footer_button) 
     )
 
     if cbd.startswith("done"):
@@ -896,7 +896,7 @@ registeration_conv_handler = ConversationHandler(
                 CallbackQueryHandler(validate_credentials, pattern="^" + str(VALIDATE_CREDENTIALS) + "$"),
             ],
             SETUP_NOTIFICATIONS: [
-                CallbackQueryHandler(setup_notifications, pattern="^" + str(SETUP_NOTIFICATIONS))
+                CallbackQueryHandler(setup_notifications, pattern="^SETUP_NOTIFICATIONS")
             ],
         },
         fallbacks=[CommandHandler("cancel", cancel)],
