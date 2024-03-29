@@ -55,5 +55,5 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 await notifiy_via_telegram(tutor["tutor_id"], notification, "job post", context)
                 
             if tutor["notification_preferences"]["sms"]:
-                notification = await get_notification_for(post, "sms")
+                notification = get_notification_for(post, "sms")
                 await notify_via_sms(tutor["phone"][0], notification)
