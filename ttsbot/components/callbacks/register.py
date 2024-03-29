@@ -803,7 +803,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
     if cbd.startswith("done"):
         user_id = int(cbd.split("_")[-1])
         await update_tutor_field(user_id, "notification_preferences", cbd_state)
-                
+
         await query.delete_message()
         await context.bot.send_message(
             chat_id=update.effective_chat.id,
