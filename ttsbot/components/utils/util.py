@@ -108,8 +108,12 @@ def get_validator_pattern(field: str) -> Pattern:
     
 def format_field_name(field: str) -> str:
     """Format a field name for display."""
-    lowercase_words = {"of"}  # Add other small words if needed
+    lowercase_words = {"of"}
     uppercase_words = {"cgpa", "sms"}
+    DISPLAY_ALIASES = {"dob": "date_of_birth"}
+    
+    if field in DISPLAY_ALIASES:
+        field = DISPLAY_ALIASES[field]
     
     return " ".join(
         word.upper() if word in uppercase_words else (word.lower() if word in lowercase_words else word.title())
