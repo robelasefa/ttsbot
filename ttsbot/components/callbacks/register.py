@@ -251,7 +251,17 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
     
     current_date = datetime.date.today()
     year, month, day = map(int, user_input.split('-'))
-    tutor_dob = datetime.date(year, month, day)
+    
+    try:
+        tutor_dob = datetime.date(year, month, day)
+    except ValueError:
+        text = (
+                "There was an issue with the format of your age. "
+                "Please enter your date of birth in YYYY-MM-DD format."
+            )
+        await message.reply_text(text, do_quote=True)
+        return
+    
     tutor_age = (
         current_date.year
         - tutor_dob.year
