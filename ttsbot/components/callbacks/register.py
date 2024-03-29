@@ -715,7 +715,8 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         await context.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.TYPING)
         await context.bot.send_message(
             chat_id=update.effective_chat.id,
-            text="🎉 Congratulations! You've been registered as a tutor with us.",
+            text="🎉 <b>Congratulations! You've been registered as a tutor with us.</b>",
+            parse_mode=ParseMode.HTML,
         )
 
         cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
