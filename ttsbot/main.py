@@ -6,6 +6,7 @@ from telegram import (
     Bot,
     BotCommandScopeAllPrivateChats,
 )
+from telegram.constants import ParseMode
 from telegram.ext import (
     Application,
     ApplicationBuilder,
@@ -14,7 +15,6 @@ from telegram.ext import (
     TypeHandler,
     filters,
 )
-from telegram.constants import ParseMode
 
 from components import (
     TELEGRAM_API_TOKEN,
@@ -30,11 +30,11 @@ from components.callbacks import (
 )
 from components.utils import (
     ERROR_CHANNEL_CHAT_ID,
+    JOB_POST_CHANNEL_CHAT_ID,
     build_commad_list,
     error_handler,
     get_dtm_str,
     top_handler,
-    JOB_POST_CHANNEL_CHAT_ID,
 )
 
 # Enable logging
@@ -83,7 +83,7 @@ async def post_stop(app: Application) -> None:
         )
 
 def main():
-    """Set up and run the main application"""
+    """Set up and run the main application."""
     if not TEST_MODE:
         telegram_api_token = TELEGRAM_API_TOKEN
     else:
@@ -97,7 +97,7 @@ def main():
         .build()
     )
 
-    # Handle updates from Telegram first before any other handler is checked
+    # Handle updates first before any other handler is checked
     app.add_handler(TypeHandler(Update, top_handler), group=-2)
 
     # Command handlers
