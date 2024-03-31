@@ -51,7 +51,7 @@ END = ConversationHandler.END
 (
     ASK_NAME,
     ASK_GENDER,
-    ASK_DOB,
+    ASK_DATE_OF_BIRTH,
     ASK_PHONE_1,
     ASK_PHONE_2,
     ASK_EMAIL,
@@ -227,14 +227,14 @@ async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         reply_markup=ReplyKeyboardRemove(),
     )
 
-    return ASK_DOB
+    return ASK_DATE_OF_BIRTH
 
-async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+async def ask_for_date_of_birth(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
     
-    pattern = get_validator_pattern("dob")
+    pattern = get_validator_pattern("date_of_birth")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         if not user_input.isdigit():
@@ -256,9 +256,9 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
         tutor_dob = datetime.date(year, month, day)
     except ValueError:
         text = (
-                "There was an issue with the format of your age. "
-                "Please enter your date of birth in YYYY-MM-DD format."
-            )
+            "There was an issue with the format of your age. "
+            "Please enter your date of birth in YYYY-MM-DD format."
+        )
         await message.reply_text(text, do_quote=True)
         return
     
@@ -282,7 +282,7 @@ async def ask_for_dob(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str
         await message.reply_text(text, do_quote=True)
         return
 
-    conv_data["dob"] = match.string
+    conv_data["date_of_birth"] = match.string
     
     await message.reply_html(
         "Please enter your phone number with the country code included."
@@ -847,8 +847,8 @@ registeration_conv_handler = ConversationHandler(
             ASK_GENDER: [
                 MessageHandler(filters.Regex(get_validator_pattern("gender")), ask_for_gender)
             ],
-            ASK_DOB: [
-                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_dob)
+            ASK_DATE_OF_BIRTH: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_date_of_birth)
             ],
             ASK_PHONE_1: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_phone_1)

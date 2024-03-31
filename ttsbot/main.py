@@ -37,6 +37,7 @@ from components.utils import (
     top_handler,
 )
 
+
 # Enable logging
 if not TEST_MODE:
     logging.basicConfig(

@@ -26,7 +26,7 @@ async def register_tutor(tutor_data: Dict) -> None:
         "last_name": tutor_data["last_name"],
         "tg_username": tutor_data["tg_username"],
         "gender": tutor_data["gender"],
-        "dob": tutor_data["dob"],
+        "date_of_birth": tutor_data["date_of_birth"],
         "phone": tutor_data["phone"],
         "email": tutor_data["email"],
         "location": tutor_data["location"],

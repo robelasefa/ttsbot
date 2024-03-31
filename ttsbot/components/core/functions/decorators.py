@@ -87,7 +87,7 @@ def wait(
     
     Args:
         msg (`str` | List[`str`], optional): Message or list of messages to display during the wait.
-        randomize (`bool`, optional): If True, randomly chooses whether to display the message (50% chance).
+        randomize (`bool`, optional): If True, randomly chooses whether to display the message.
         sleep (`int`, optional): Number of seconds to pause execution before calling the decorated function.
         
     Returns:
@@ -102,10 +102,7 @@ def wait(
             wait_messages = [
                     "Please wait...",
                     "Wait a minute...",
-                    "Just a moment...",
                     "Just a sec...",
-                    "I'm working on it...",
-                    "Your patience is appreciated...",
                 ]
             
             if randomize:
@@ -118,7 +115,7 @@ def wait(
                     text=wait_msg,
                 )
                 if sleep:
-                    asyncio.sleep(sleep)
+                    await asyncio.sleep(sleep)
                         
             else:
                 wait_msg = msg if msg else wait_messages[0]
@@ -127,7 +124,7 @@ def wait(
                     text=wait_msg,
                 )
                 if sleep:
-                    asyncio.sleep(sleep)
+                    await asyncio.sleep(sleep)
                 
             value = await func(update, context)
             await wait_message.delete()

@@ -54,7 +54,6 @@ async def load_tutor(tutor_id: int) -> OrderedDict[str, Any]:
         "M": "Male",
         "F": "Female",
     }[tutor["gender"]]
-    tutor["date_of_birth"] = tutor.pop("dob")
     tutor["tutoring_locations"] = ", ".join(tutor.pop("tutoring_locations"))
     tutor["tutoring_grade_levels"] = ", ".join(tutor.pop("tutoring_grade_levels"))
     tutor["tutoring_subjects"] = ", ".join(tutor.pop("tutoring_subjects"))
@@ -174,7 +173,7 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional
     footer_button = (
         InlineKeyboardButton("🔙 Back", callback_data=str(BACK_TO_MAIN_MENU))
     )
-    menu = arrange_menu(buttons=field_buttons, n_cols=2, footer_buttons=footer_button) 
+    menu = arrange_menu(field_buttons, 2, footer_buttons=footer_button) 
     await message.reply_text(
         "Select the field you want to edit:",
         reply_markup=InlineKeyboardMarkup(menu),
@@ -244,10 +243,7 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
             "Female": "F",
         }[new_value]
         await update_tutor_field(user.id, selected_field, gender)
-        
-    elif selected_field == "dob":
-        await update_tutor_field(user.id, selected_field, new_value)
-        
+                
     elif selected_field == "phone_1":
         if new_value != tutor["phone_2"]:
             await update_tutor_field(user.id, "phone.0", new_value)

@@ -1,13 +1,15 @@
+import asyncio
 import re
-from typing import Dict, Union
+from typing import Dict, Optional, Union
 
 from telegram import Update, InlineKeyboardMarkup
+from telegram.constants import ParseMode
 from telegram.ext import ContextTypes
 from telegram.error import BadRequest, Forbidden
 
 from components.core.functions.dbfunctions import get_all_tutors
 from components.modules.get_notification_for import get_notification_for
-from components.utils.constants import JOB_POST_START, TUTORS_GROUP_CHAT_ID
+from components.utils.constants import JOB_POST_START
 
 
 async def notifiy_via_telegram(
@@ -15,18 +17,32 @@ async def notifiy_via_telegram(
     notification: Dict[str, Union[str, InlineKeyboardMarkup]],
     reason: str,
     context: ContextTypes.DEFAULT_TYPE,
+    pin: Optional[bool] = False,
 ) -> None:
     """Notifies a user via Telegram with the given notification."""
     try:
-        await context.bot.send_message(
-            chat_id=user_id,
-            text=notification["job_post_str"],
-            reply_markup=notification["reply_markup"],
-        )
+        if not notification.get("photo_file_id"):
+            sent_message = await context.bot.send_message(
+                chat_id=user_id,
+                text=notification["text"],
+                parse_mode=ParseMode.HTML,
+                reply_markup=notification["reply_markup"],
+            )
+        else:
+            sent_message = await context.bot.send_photo(
+                chat_id=user_id,
+                photo=notification["photo_file_id"],
+                caption=notification["text"],
+                reply_markup=notification["reply_markup"],
+                parse_mode=ParseMode.HTML,
+            )
+
+        if pin:
+            await sent_message.pin()
     except BadRequest as exc:
         error_message = (
             f"Unable to reach user[{user_id}] with {reason} notification.\n\n"
-            f"Here is why: \n{exc}"
+            f"Error:\n{exc}"
         )
         raise BadRequest(error_message) from exc
     except Forbidden as exc:
@@ -45,15 +61,22 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     job_post = update.channel_post
     post = job_post.text
 
-    if not re.match(JOB_POST_START, post):
+    if not re.match(JOB_POST_START, post, re.IGNORECASE):
         return
     
     if (tutors := (await get_all_tutors())):
+        notification = get_notification_for(post, "telegram")
+        
+        context.application.create_task(
+            asyncio.gather(
+                *(
+                    notifiy_via_telegram(
+                        tutor["tutor_id"], notification, "job post", context
+                    ) for tutor in tutors if tutor["notification_preferences"]["telegram"]
+                )
+            )
+        )
         for tutor in tutors:
-            if tutor["notification_preferences"]["telegram"]:
-                notification = get_notification_for(post, "telegram")
-                await notifiy_via_telegram(tutor["tutor_id"], notification, "job post", context)
-                
             if tutor["notification_preferences"]["sms"]:
                 notification = get_notification_for(post, "sms")
                 await notify_via_sms(tutor["phone"][0], notification)

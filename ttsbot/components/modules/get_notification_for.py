@@ -22,7 +22,7 @@ def get_notification_for(
         )
 
         return {
-            "job_post_str": post,
+            "text": post,
             "reply_markup": reply_markup,
         }
 
@@ -35,5 +35,5 @@ def get_notification_for(
         post = post + "\n\n" + footer
 
         return {
-           "job_post_str": post,
+           "text": post,
         }

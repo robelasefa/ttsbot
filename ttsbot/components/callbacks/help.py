@@ -18,4 +18,7 @@ async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">support group</a></b> '
         "for personalized assistance and tips! 🌟💬"
     )
-    await message.reply_html(help_msg, link_preview_options=LinkPreviewOptions(is_disabled=True))
+    await message.reply_html(
+        text=help_msg,
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )

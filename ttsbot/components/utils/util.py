@@ -15,6 +15,7 @@ from components.utils.constants import (
     ERROR_CHANNEL_CHAT_ID,
     FIELD_VALIDATORS,
     JOB_POST_CHANNEL_CHAT_ID,
+    JOB_POST_CHANNEL_USERNAME,
 )
 
 
@@ -71,12 +72,8 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         ChatMember.OWNER,
         ChatMember.MEMBER,
     ]:
-        invite_link = await context.bot.create_chat_invite_link(
-            chat_id=JOB_POST_CHANNEL_CHAT_ID,
-            name="bot-initiated-channel-subscription-link",
-        )
         reply_markup = InlineKeyboardMarkup.from_button(
-            InlineKeyboardButton("📢 Join Our Channnel 📢", url=invite_link.invite_link)
+            InlineKeyboardButton("📢 Join Our Channnel 📢", url=f"https://t.me/{JOB_POST_CHANNEL_USERNAME}")
         )
         await update.message.reply_text(
             "To use the bot, please subscribe to our channel first and give it another try.",
@@ -90,7 +87,6 @@ def get_validator_pattern(field: str) -> Pattern:
     FIELD_ALIASES = {
         "phone_1": "phone",
         "phone_2": "phone",
-        "date_of_birth": "dob",
         "emergency_contact_information": "emergency_contact_info",
     }
     
@@ -110,11 +106,7 @@ def format_field_name(field: str) -> str:
     """Format a field name for display."""
     lowercase_words = {"of"}
     uppercase_words = {"cgpa", "sms"}
-    DISPLAY_ALIASES = {"dob": "date_of_birth"}
-    
-    if field in DISPLAY_ALIASES:
-        field = DISPLAY_ALIASES[field]
-    
+        
     return " ".join(
         word.upper() if word in uppercase_words else (word.lower() if word in lowercase_words else word.title())
         for word in field.replace("_", " ").split()
