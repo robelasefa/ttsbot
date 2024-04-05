@@ -145,8 +145,8 @@ async def main():
         try:
             await app.update_queue.put(Update.de_json(data=request.json, bot=app.bot))
             return Response(status=HTTPStatus.OK)
-        except Exception as e:
-            print(f"Error processing update: {e}")
+        except Exception as exc:
+            logger.exception(f"Error processing update: {exc}")
             return Response(status=HTTPStatus.INTERNAL_SERVER_ERROR)
     
     @flaskapp.get("/healthcheck")
@@ -159,13 +159,13 @@ async def main():
         response.mimetype = "text/html"
         return response
 
-    # Create an Uvicorn ASGI server instance:
+    # Create an Uvicorn ASGI server instance
     webserver = uvicorn.Server(
         config=uvicorn.Config(
             app=WsgiToAsgi(flaskapp),
             port=PORT,
             use_colors=False,
-            host="127.0.0.1",  # Not configured
+            host="127.0.0.1",  # Not configured yet
         )
     )
 
