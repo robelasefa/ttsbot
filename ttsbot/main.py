@@ -165,8 +165,8 @@ async def main():
             app=WsgiToAsgi(flaskapp),
             port=PORT,
             use_colors=False,
-            # Not configured yet
-            host="127.0.0.1",
+            # Host configuration to be determined during deployment
+            host="127.0.0.1",  # Placeholder for local development
         )
     )
 
