@@ -5,7 +5,7 @@ from components.utils.util import get_dtm_str
 
 
 client = connect_to_mongodb()
-db = client["ttsbot-db"]
+db = client["ttsbot_db"]
 collection = db["applied_tutors"]
 
 async def get_tutor(tutor_id: int) -> Dict[str, Any]:
