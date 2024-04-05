@@ -111,3 +111,10 @@ def format_field_name(field: str) -> str:
         word.upper() if word in uppercase_words else (word.lower() if word in lowercase_words else word.title())
         for word in field.replace("_", " ").split()
     )
+
+async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
+    """Inform the user that the button is no longer available."""
+    query = update.callback_query
+
+    await query.answer("⚠ Couldn't process this button click", cache_time=3)
+    await query.delete_message()

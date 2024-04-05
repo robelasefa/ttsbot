@@ -12,6 +12,8 @@ from telegram.ext import (
     ApplicationBuilder,
     CommandHandler,
     MessageHandler,
+    CallbackQueryHandler,
+    InvalidCallbackData,
     TypeHandler,
     filters,
 )
@@ -34,6 +36,7 @@ from components.utils import (
     build_commad_list,
     error_handler,
     get_dtm_str,
+    handle_invalid_button,
     top_handler,
 )
 
@@ -95,6 +98,7 @@ def main():
         .token(telegram_api_token)
         .post_init(post_init)
         .post_stop(post_stop)
+        .arbitrary_callback_data(True)
         .build()
     )
 
@@ -113,6 +117,11 @@ def main():
             & ~filters.IS_AUTOMATIC_FORWARD,
             notify_job_post,
         )
+    )
+    
+    # Callback query handler
+    app.add_handler(
+        CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData)
     )
 
     # Conversational handlers
