@@ -166,7 +166,7 @@ async def main():
             port=PORT,
             use_colors=False,
             # Host configuration to be determined during deployment
-            host="127.0.0.1",  # Placeholder for local development
+            host="0.0.0.0",
         )
     )
 
