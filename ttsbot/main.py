@@ -130,8 +130,13 @@ async def main():
     # Error handler
     app.add_error_handler(error_handler)
     
-    await cast(Bot, app.bot).set_webhook(url=f"{WEBHOOK_URL}/telegram", allowed_updates=Update.ALL_TYPES)
+    # Set the webhook URL with the Telegram Bot API
+    await cast(Bot, app.bot).set_webhook(
+        url=f"{WEBHOOK_URL}/telegram",
+        allowed_updates=Update.ALL_TYPES,
+    )
 
+    # Flask application instance
     flaskapp = Flask(__name__)
 
     @flaskapp.post("/telegram")
