@@ -71,7 +71,7 @@
 * `/help`: Provides users with information and instructions on how to use the bot's functionalities.
 
 ## License
-This project is licensed under the MIT License - see the **[LICENSE.md](https://github.com/robelasefa/ttsbot/blob/main/ttsbot/LICENSE)** file for details.
+This project is licensed under the MIT License - see the **[LICENSE.md](https://github.com/robelasefa/ttsbot/blob/main/LICENSE)** file for details.
 
 <div align="right">
   <b><a href="#top">↥ Back To Top</a></b>
