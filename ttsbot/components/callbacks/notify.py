@@ -59,13 +59,12 @@ async def notify_via_sms(
 async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Notifies job posts to relevant tutors."""
     job_post = update.channel_post
-    post = job_post.text
 
-    if not re.match(JOB_POST_START, post, re.IGNORECASE):
+    if not re.match(JOB_POST_START, job_post.text, re.IGNORECASE):
         return
     
     if (tutors := (await get_all_tutors())):
-        notification = get_notification_for(post, "telegram")
+        notification = get_notification_for(job_post, "telegram")
         
         context.application.create_task(
             asyncio.gather(
@@ -78,5 +77,5 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         )
         for tutor in tutors:
             if tutor["notification_preferences"]["sms"]:
-                notification = get_notification_for(post, "sms")
+                notification = get_notification_for(job_post, "sms")
                 await notify_via_sms(tutor["phone"][0], notification)

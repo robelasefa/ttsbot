@@ -7,8 +7,6 @@ from components.utils.constants import (
     JOB_POST_START,
     SUPPORT_GROUP_CHAT_ID,
     SUPPORT_GROUP_USERNAME,
-    TUTORS_GROUP_CHAT_ID,
-    TUTORS_GROUP_USERNAME,
 )
 from components.utils.error_handler import error_handler
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
@@ -32,8 +30,6 @@ __all__ = [
     "JOB_POST_START",
     "SUPPORT_GROUP_CHAT_ID",
     "SUPPORT_GROUP_USERNAME",
-    "TUTORS_GROUP_CHAT_ID",
-    "TUTORS_GROUP_USERNAME",
     "error_handler",
     "arrange_menu",
     "build_checkbox_menu",
