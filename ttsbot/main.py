@@ -25,8 +25,8 @@ from telegram.ext import (
 
 from components import (
     TELEGRAM_API_TOKEN,
-    TEST_TELEGRAM_API_TOKEN,
-    TEST_MODE,
+    DEV_TELEGRAM_API_TOKEN,
+    DEV_MODE,
     PORT,
     WEBHOOK_URL,
 )
@@ -49,7 +49,7 @@ from components.utils import (
 
 
 # Enable logging
-if not TEST_MODE:
+if not DEV_MODE:
     logging.basicConfig(
         level=logging.DEBUG,
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -69,7 +69,7 @@ async def post_init(app: Application) -> None:
     """Initialize the app with the given Application instance."""
     bot = cast(Bot, app.bot)
 
-    if not TEST_MODE:
+    if not DEV_MODE:
         await bot.send_message(
             chat_id=ERROR_CHANNEL_CHAT_ID,
             text=f"<strong>{get_dtm_str()}\n\nStarting...</strong>",
@@ -86,7 +86,7 @@ async def post_stop(app: Application) -> None:
     """Stop the application and send a shutdown message to the developer's telegram channel."""
     bot = cast(Bot, app.bot)
     
-    if not TEST_MODE:
+    if not DEV_MODE:
         await bot.send_message(
             chat_id=ERROR_CHANNEL_CHAT_ID,
             text=f"<strong>{get_dtm_str()}\n\nShutting down...</strong>",
@@ -95,10 +95,10 @@ async def post_stop(app: Application) -> None:
 
 async def main():
     """Set up and run the main application."""
-    if not TEST_MODE:
+    if not DEV_MODE:
         telegram_api_token = TELEGRAM_API_TOKEN
     else:
-        telegram_api_token = TEST_TELEGRAM_API_TOKEN
+        telegram_api_token = DEV_TELEGRAM_API_TOKEN
         
     app = (
         ApplicationBuilder()

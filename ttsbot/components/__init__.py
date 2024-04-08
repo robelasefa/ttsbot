@@ -11,12 +11,12 @@ MONGODB_CONN_STRING: str = config_env["MONGODB_CONN_STRING"]
 TELEGRAM_API_TOKEN: str = config_env["TELEGRAM_API_TOKEN"]
 """The Telegram API Token used to authenticate and interact with Telegram Bot API."""
 
-TEST_TELEGRAM_API_TOKEN: str = config_env["TEST_TELEGRAM_API_TOKEN"]
+DEV_TELEGRAM_API_TOKEN: str = config_env["DEV_TELEGRAM_API_TOKEN"]
 """
 The Telegram API Token used specifically for testing purposes to separate tesing interactions from production ones.
 """
 
-TEST_MODE: bool = config_env["TEST_MODE"] == "True"
+DEV_MODE: bool = config_env["DEV_MODE"] == "True"
 """
 A boolean constant that determines whether the code execution is in test mode or production level:
 - `True`: Indicates that the code is running in test mode.
