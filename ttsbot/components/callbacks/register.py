@@ -22,7 +22,7 @@ from telegram.ext import (
     filters,
 )
 
-from components.core.functions.dbfunctions import (
+from ttsbot.components.core.functions.database import (
     check_unique_fields,
     get_tutor,
     register_tutor,

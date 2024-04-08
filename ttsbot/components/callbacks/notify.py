@@ -7,7 +7,7 @@ from telegram.constants import ParseMode
 from telegram.ext import ContextTypes
 from telegram.error import BadRequest, Forbidden
 
-from components.core.functions.dbfunctions import get_all_tutors, get_tutor
+from ttsbot.components.core.functions.database import get_all_tutors, get_tutor
 from components.modules.get_notification_for import get_notification_for
 from components.utils.constants import JOB_POST_START
 

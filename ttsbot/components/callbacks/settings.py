@@ -20,7 +20,7 @@ from telegram.ext import (
     filters,
 )
 
-from components.core.functions.dbfunctions import get_tutor, update_tutor_field
+from ttsbot.components.core.functions.database import get_tutor, update_tutor_field
 from components.core.functions.decorators import registration_required, wait, typing
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
 from components.utils.util import format_field_name, get_validator_pattern
