@@ -109,7 +109,7 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
 
 async def manage_notifications_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
-    user = query.from_user
+    user = update.effective_user
 
     await query.answer()
     _, cbd = query.data.split()
@@ -182,7 +182,7 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional
 
 async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     query = update.callback_query
-    user = query.from_user
+    user = update.effective_user
     conv_data = context.user_data["settings_conv"]
 
     await query.answer()

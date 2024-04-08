@@ -701,7 +701,7 @@ async def restart_conv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
 async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
     """Validate tutor credentials and update tutor data."""
     query = update.callback_query
-    user = query.from_user
+    user = update.effective_user
     
     await query.answer()
     await query.edit_message_reply_markup(None)
@@ -738,8 +738,8 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
             reply_markup=reply_markup,
         )
 
-    conv_data["tutor_id"] = update.effective_user.id
-    conv_data["tg_username"] = update.effective_user.username
+    conv_data["tutor_id"] = user.id
+    conv_data["tg_username"] = user.username
     conv_data["dormitory"] = None if conv_data["dormitory"] == "Not using" else conv_data["dormitory"]
     conv_data["phone"] = [conv_data["phone_1"], conv_data["phone_2"]]
     conv_data["tutoring_locations"] = cast(str, conv_data["tutoring_locations"]).split(", ")
@@ -785,7 +785,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
           preferences once the registration is finished.
     """
     query = update.callback_query
-    user = query.from_user
+    user = update.effective_user
     conv_data = context.user_data["registeration_conv"]
 
     await query.answer()
