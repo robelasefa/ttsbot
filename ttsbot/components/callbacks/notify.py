@@ -7,7 +7,7 @@ from telegram.constants import ParseMode
 from telegram.ext import ContextTypes
 from telegram.error import BadRequest, Forbidden
 
-from components.core.functions.dbfunctions import get_all_tutors
+from components.core.functions.dbfunctions import get_all_tutors, get_tutor
 from components.modules.get_notification_for import get_notification_for
 from components.utils.constants import JOB_POST_START
 
@@ -20,11 +20,13 @@ async def notifiy_via_telegram(
     pin: Optional[bool] = False,
 ) -> None:
     """Notifies a user via Telegram with the given notification."""
+    user = await get_tutor(user_id)
+    
     try:
         if not notification.get("photo_file_id"):
             sent_message = await context.bot.send_message(
                 chat_id=user_id,
-                text=notification["text"],
+                text=notification["text"].format(user=user["first_name"]),
                 parse_mode=ParseMode.HTML,
                 reply_markup=notification["reply_markup"],
             )
