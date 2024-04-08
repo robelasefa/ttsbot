@@ -11,7 +11,7 @@ from components.utils.constants import (
 from components.utils.error_handler import error_handler
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
 from components.utils.util import (
-    build_commad_list,
+    build_command_list,
     format_field_name,
     get_dtm_str,
     get_validator_pattern,
@@ -33,7 +33,7 @@ __all__ = [
     "error_handler",
     "arrange_menu",
     "build_checkbox_menu",
-    "build_commad_list",
+    "build_command_list",
     "format_field_name",
     "get_dtm_str",
     "get_validator_pattern",

@@ -15,6 +15,7 @@ from telegram.constants import ParseMode
 from telegram.ext import (
     Application,
     ApplicationBuilder,
+    AIORateLimiter,
     CommandHandler,
     MessageHandler,
     CallbackQueryHandler,
@@ -40,7 +41,7 @@ from components.callbacks import (
 from components.utils import (
     ERROR_CHANNEL_CHAT_ID,
     JOB_POST_CHANNEL_CHAT_ID,
-    build_commad_list,
+    build_command_list,
     error_handler,
     get_dtm_str,
     handle_invalid_button,
@@ -78,10 +79,10 @@ async def post_init(app: Application) -> None:
 
     # Set commands
     await bot.set_my_commands(
-        build_commad_list(private=True),
+        build_command_list(private=True),
         scope=BotCommandScopeAllPrivateChats(),
     )
-
+    
 async def post_stop(app: Application) -> None:
     """Stop the application and send a shutdown message to the developer's telegram channel."""
     bot = cast(Bot, app.bot)
@@ -107,6 +108,7 @@ async def main():
         .post_init(post_init)
         .post_stop(post_stop)
         .arbitrary_callback_data(True)
+        .rate_limiter(AIORateLimiter(max_retries=10))
         .build()
     )
 

@@ -28,7 +28,7 @@ def get_dtm_str() -> str:
 async def raise_app_handler_stop(_: Update, __: ContextTypes.DEFAULT_TYPE) -> None:
     raise ApplicationHandlerStop
 
-def build_commad_list(
+def build_command_list(
     private: bool = False,
 ) -> List[BotCommand]:
     """Generate a list of `BotCommand` objects representing the available commands for the bot."""
