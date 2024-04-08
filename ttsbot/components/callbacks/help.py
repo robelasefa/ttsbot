@@ -7,7 +7,7 @@ from components.utils.constants import SUPPORT_GROUP_USERNAME
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.message
     
-    help_msg = (
+    help_message = (
         f"<b>{context.bot.first_name} Help</b>\n\n"
         "Here are some commands you can use:\n"
         "- /start: Start the bot.\n"
@@ -19,6 +19,6 @@ async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "for personalized assistance and tips! 🌟💬"
     )
     await message.reply_html(
-        text=help_msg,
+        text=help_message,
         link_preview_options=LinkPreviewOptions(is_disabled=True),
     )

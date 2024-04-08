@@ -160,7 +160,7 @@ async def describing_self(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
         "To get started, please provide your full name."
     )
     await query.answer()
-    await query.edit_message_text(text)
+    await query.edit_message_text(text, reply_markup=None)
 
     return ASK_NAME
 

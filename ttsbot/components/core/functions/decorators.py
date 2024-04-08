@@ -78,7 +78,7 @@ def registration_required(
     return wrapper_registration_required
 
 def wait(
-    msg: Optional[Union[str, List[str]]] = None,
+    text: Optional[Union[str, List[str]]] = None,
     randomize: Optional[bool] = False,
     sleep: Optional[int] = None,
 ):
@@ -86,7 +86,7 @@ def wait(
     Decorator displaying a temporary wait message before executing the decorated function.
     
     Args:
-        msg (`str` | List[`str`], optional): Message or list of messages to display during the wait.
+        text (`str` | List[`str`], optional): Message or list of messages to display during the wait.
         randomize (`bool`, optional): If True, randomly chooses whether to display the message.
         sleep (`int`, optional): Number of seconds to pause execution before calling the decorated function.
         
@@ -99,29 +99,29 @@ def wait(
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
         @wraps(func)
         async def wrapper_wait(update: Update, context: ContextTypes.DEFAULT_TYPE):
-            wait_messages = [
+            random_texts = [
                     "Please wait...",
                     "Wait a minute...",
                     "Just a sec...",
                 ]
             
             if randomize:
-                if msg is not None:
-                    raise ValueError("`msg` must be `None` if `radomize` is set to `True`.")
+                if text is not None:
+                    raise ValueError("`text` must be `None` if `radomize` is set to `True`.")
                 
-                wait_msg = random.choice(wait_messages)
+                text = random.choice(random_texts)
                 wait_message = await context.bot.send_message(
                     chat_id=update.effective_chat.id,
-                    text=wait_msg,
+                    text=text,
                 )
                 if sleep:
                     await asyncio.sleep(sleep)
                         
             else:
-                wait_msg = msg if msg else wait_messages[0]
+                text = text if text else random_texts[0]
                 wait_message = await context.bot.send_message(
                     chat_id=update.effective_chat.id,
-                    text=wait_msg,
+                    text=text,
                 )
                 if sleep:
                     await asyncio.sleep(sleep)
