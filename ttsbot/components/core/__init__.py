@@ -23,6 +23,6 @@ __all__ = [
     "update_tutor_field",
     "send_action",
     "typing",
-    "wait",
     "registration_required",
+    "wait",
 ]
