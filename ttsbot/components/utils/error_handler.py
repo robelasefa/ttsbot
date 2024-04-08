@@ -37,7 +37,7 @@ async def error_handler(update: Any, context: ContextTypes.DEFAULT_TYPE) -> None
         sent_message = await context.bot.send_message(
             chat_id=ERROR_CHANNEL_CHAT_ID, text=error_message_1, parse_mode=ParseMode.HTML
         )
-        await sent_message.reply_html(error_message_2)
+        await sent_message.reply_html(error_message_2, do_quote=True)
 
     except BadRequest as exc:
         if "too long" in exc.message.lower():
@@ -56,7 +56,8 @@ async def error_handler(update: Any, context: ContextTypes.DEFAULT_TYPE) -> None
             )
             for i, chunk in enumerate(error_chunks):
                 await sent_message.reply_html(
-                    f"<strong>Chunk {i+1}/{num_chunks}:</strong>\n\n<code>{chunk}</code>"
+                    text=f"<strong>Chunk {i+1}/{num_chunks}:</strong>\n\n<code>{chunk}</code>",
+                    do_quote=True,
                 )
         else:
             raise exc
