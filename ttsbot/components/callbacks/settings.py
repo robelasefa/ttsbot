@@ -110,6 +110,7 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
 async def manage_notifications_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     user = update.effective_user
+    chat = update.effective_chat
 
     await query.answer()
     _, cbd = query.data.split()
@@ -132,7 +133,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
 
         await query.delete_message()
         await context.bot.send_message(
-            chat_id=update.effective_chat.id,
+            chat_id=chat.id,
             text="✅ Your <b>notification setting</b> has been successfully updated!",
             parse_mode=ParseMode.HTML,
             reply_markup=ReplyKeyboardRemove(),
@@ -319,12 +320,13 @@ async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     to the `SELECTING_SETTINGS` state to get back to the main menu.
     """
     query = update.callback_query
+    chat = update.effective_chat
 
     await query.answer()
     await query.delete_message()
 
     await context.bot.send_message(
-        chat_id=update.effective_chat.id,
+        chat_id=chat.id,
         text="Settings",
         reply_markup=ReplyKeyboardMarkup(
             main_menu, resize_keyboard=True

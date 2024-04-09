@@ -92,6 +92,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Register a tutor through an interactive conversation, collecting necessary information."""
     message = update.message
     user = update.effective_user
+    chat = update.effective_chat
     conv_data = cast(
         Dict[str, Any],
         context.user_data.setdefault("registeration_conv", {}),
@@ -130,7 +131,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
             f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">We are here</a></b> to guide you every step of the way.'   
         )
         await context.bot.send_message(
-            chat_id=update.effective_chat.id,
+            chat_id=chat.id,
             text=text,
             parse_mode=ParseMode.HTML,
             reply_markup=reply_markup,
@@ -702,6 +703,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     """Validate tutor credentials and update tutor data."""
     query = update.callback_query
     user = update.effective_user
+    chat = update.effective_chat
     
     await query.answer()
     await query.edit_message_reply_markup(None)
@@ -709,12 +711,12 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     conv_data = context.user_data["registeration_conv"]
     
     async def finalize_credentials(conv_data: Dict[str, Any]) -> None:
-        """Finalize the credentials for a tutor and set the registration status."""        
+        """Finalize the credentials for a tutor and set the registration status."""    
         await register_tutor(conv_data)
                 
-        await context.bot.send_chat_action(chat_id=update.effective_chat.id, action=ChatAction.TYPING)
+        await context.bot.send_chat_action(chat_id=chat.id, action=ChatAction.TYPING)
         await context.bot.send_message(
-            chat_id=update.effective_chat.id,
+            chat_id=chat.id,
             text="🎉 <b>Congratulations! You've been registered as a tutor with us.</b>",
             parse_mode=ParseMode.HTML,
         )
@@ -730,7 +732,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         )
 
         await context.bot.send_message(
-            chat_id=update.effective_chat.id,
+            chat_id=chat.id,
             text=(
                 "Now, let's set up how you'd like to receive job post notifications. "
                 "Please select your preferred notification method:"
@@ -786,6 +788,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
     """
     query = update.callback_query
     user = update.effective_user
+    chat = update.effective_chat
     conv_data = context.user_data["registeration_conv"]
 
     await query.answer()
@@ -807,7 +810,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
 
         await query.delete_message()
         await context.bot.send_message(
-            chat_id=update.effective_chat.id,
+            chat_id=chat.id,
             text="✅ Your <b>notification setting</b> has been successfully updated!",
             parse_mode=ParseMode.HTML,
         )

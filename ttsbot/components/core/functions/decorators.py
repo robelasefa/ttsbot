@@ -28,8 +28,10 @@ def send_action(action: ChatAction):
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
         @wraps(func)
         async def wrapper_send_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
+            chat = update.effective_chat
+            
             await context.bot.send_chat_action(
-                chat_id=update.effective_chat.id,
+                chat_id=chat.id,
                 action=action,
             )
             return await func(update, context)
@@ -56,6 +58,9 @@ def registration_required(
     @wraps(func)
     @typing
     async def wrapper_registration_required(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        user = update.effective_user
+        chat = update.effective_chat
+        
         text = (
             "It seems like you haven't registered as a "
             "tutor yet. To access certain features and services, please "
@@ -66,9 +71,9 @@ def registration_required(
             "if you need any assistance along the way!"
         )
         
-        if not (await get_tutor(update.effective_user.id)):
+        if not (await get_tutor(user.id)):
             await context.bot.send_message(
-                chat_id=update.effective_chat.id,
+                chat_id=chat.id,
                 text=text,
                 parse_mode=ParseMode.HTML,
                 link_preview_options=LinkPreviewOptions(is_disabled=True),
@@ -99,11 +104,13 @@ def wait(
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
         @wraps(func)
         async def wrapper_wait(update: Update, context: ContextTypes.DEFAULT_TYPE):
+            chat = update.effective_chat
+            
             random_texts = [
-                    "Please wait...",
-                    "Wait a minute...",
-                    "Just a sec...",
-                ]
+                "Please wait...",
+                "Wait a minute...",
+                "Just a sec...",
+            ]
             
             if randomize:
                 if text is not None:
@@ -111,7 +118,7 @@ def wait(
                 
                 text = random.choice(random_texts)
                 wait_message = await context.bot.send_message(
-                    chat_id=update.effective_chat.id,
+                    chat_id=chat.id,
                     text=text,
                 )
                 if sleep:
@@ -120,7 +127,7 @@ def wait(
             else:
                 text = text if text else random_texts[0]
                 wait_message = await context.bot.send_message(
-                    chat_id=update.effective_chat.id,
+                    chat_id=chat.id,
                     text=text,
                 )
                 if sleep:
