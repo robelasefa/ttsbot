@@ -72,12 +72,8 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     context.user_data.setdefault("settings_conv", {})
 
-    await message.reply_text(
-        "Settings",
-        reply_markup=ReplyKeyboardMarkup(
-            main_menu, resize_keyboard=True
-        ),
-    )
+    reply_markup = ReplyKeyboardMarkup(main_menu, resize_keyboard=True)
+    await message.reply_text("Settings", reply_markup=reply_markup)
 
     return SELECTING_SETTINGS
 
@@ -86,8 +82,12 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user = message.from_user
-
     tutor = await load_tutor(user.id)
+    
+    text = (
+        "Choose the option that suits you best so you can stay "
+        "updated on new job opportunities:"
+    )
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
@@ -98,12 +98,7 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
     reply_markup = build_checkbox_menu(
         cbd_state, cbd_text, "MANAGE_NOTIFICATIONS", footer_buttons=footer_buttons
     )
-
-    await message.reply_text(
-        "Choose the option that suits you best so you can stay "
-        "updated on new job opportunities:",
-        reply_markup=reply_markup,
-    )
+    await message.reply_text(text, reply_markup=reply_markup)
 
     return MANAGE_NOTIFICATIONS
 
@@ -111,11 +106,11 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
+    tutor = await load_tutor(user.id)
 
     await query.answer()
     _, cbd = query.data.split()
 
-    tutor = await load_tutor(user.id)
     cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
@@ -154,8 +149,8 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
 async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     message = update.message
     user = message.from_user
-    
     tutor = await load_tutor(user.id)
+    
     UNEDITABLE_FIELDS = [
         "_id",
         "tutor_id",
@@ -163,7 +158,6 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional
         "notification_preferences",
         "joined_at",
     ]
-        
     field_buttons = [
         InlineKeyboardButton(
             text=f"Edit {format_field_name(field)}",
@@ -185,21 +179,22 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     query = update.callback_query
     user = update.effective_user
     conv_data = context.user_data["settings_conv"]
+    tutor = await load_tutor(user.id)
 
     await query.answer()
     _, field = query.data.split()
 
-    tutor = await load_tutor(user.id)
-    current_value = tutor[field]
     
+    current_value = tutor[field]
+    text = (
+        f"<b>{format_field_name(field)}</b>: {current_value}\n\n"
+        f"Enter your new {format_field_name(field).lower()}:"
+    )
     reply_markup = InlineKeyboardMarkup.from_button(
-        InlineKeyboardButton(text="Cancel", callback_data=str(BACK_TO_MAIN_MENU))
+        InlineKeyboardButton("Cancel", callback_data=str(BACK_TO_MAIN_MENU))
     )
     await query.edit_message_text(
-        f"<b>{format_field_name(field)}</b>: {current_value}\n\n"
-        f"Enter your new {format_field_name(field).lower()}:",
-        parse_mode=ParseMode.HTML,
-        reply_markup=reply_markup,
+        text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
     )
 
     conv_data["selected_field"] = field
@@ -211,8 +206,8 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     user = message.from_user
     new_value = message.text
     conv_data = context.user_data["settings_conv"]
-
     tutor = await load_tutor(user.id)
+
     selected_field = conv_data["selected_field"]
     if new_value == tutor[selected_field]:
         await message.reply_text(
@@ -230,7 +225,7 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     async def field_updated(field: str):
         """Send a message confirming field update."""
         await message.reply_html(
-            text=f"✅ Your <b>{format_field_name(field).lower()}</b> has been successfully updated!",
+            f"✅ Your <b>{format_field_name(field).lower()}</b> has been successfully updated!",
             reply_markup=ReplyKeyboardRemove(),
         )
 
@@ -276,12 +271,12 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
             match.group(4) == tutor["phone_1"]
             or match.group(4) == tutor["phone_2"]
         ):
+            text = (
+                "The emergency contact phone number cannot be the same as your "
+                "Phone 1 or Phone 2. Please provide distinct phone numbers."    
+            )
             await message.reply_text(
-                text=(
-                    "The emergency contact phone number cannot be the same as your "
-                    "Phone 1 or Phone 2. Please provide distinct phone numbers."    
-                ),
-                do_quote=message.build_reply_arguments(match.group(4)),
+                text, do_quote=message.build_reply_arguments(match.group(4))
             )
             return
         
@@ -307,10 +302,7 @@ async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """
     message = update.message
 
-    await message.reply_text(
-        message.text,
-        reply_markup=ReplyKeyboardRemove(),
-    )
+    await message.reply_text(message.text, reply_markup=ReplyKeyboardRemove())
     
     return END
 
@@ -325,12 +317,9 @@ async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     await query.answer()
     await query.delete_message()
 
+    reply_markup = ReplyKeyboardMarkup(main_menu, resize_keyboard=True)
     await context.bot.send_message(
-        chat_id=chat.id,
-        text="Settings",
-        reply_markup=ReplyKeyboardMarkup(
-            main_menu, resize_keyboard=True
-        )
+        chat.id, text="Settings", reply_markup=reply_markup
     )
 
     return SELECTING_SETTINGS
@@ -339,10 +328,7 @@ async def cancel(update: Update, _: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancel the conversation."""
     message = update.message
     
-    await message.reply_text(
-        "Cancelled",
-        reply_markup=ReplyKeyboardRemove(),
-    )
+    await message.reply_text("Cancelled", reply_markup=ReplyKeyboardRemove())
 
     return END
 
