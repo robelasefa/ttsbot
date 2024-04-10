@@ -34,6 +34,7 @@ def send_action(action: ChatAction):
                 chat_id=chat.id,
                 action=action,
             )
+            
             return await func(update, context)
         return wrapper_send_action
     return send_action_decorator
@@ -79,6 +80,7 @@ def registration_required(
                 link_preview_options=LinkPreviewOptions(is_disabled=True),
             )
             return None
+        
         return await func(update, context)
     return wrapper_registration_required
 
@@ -86,55 +88,56 @@ def wait(
     text: Optional[Union[str, List[str]]] = None,
     randomize: Optional[bool] = False,
     sleep: Optional[int] = None,
+    random_texts: Optional[List[str]] = ["Please wait...", "Wait a minute...", "Just a sec..."],
 ):
     """
     Decorator displaying a temporary wait message before executing the decorated function.
-    
+
     Args:
-        text (`str` | List[`str`], optional): Message or list of messages to display during the wait.
-        randomize (`bool`, optional): If True, randomly chooses whether to display the message.
-        sleep (`int`, optional): Number of seconds to pause execution before calling the decorated function.
-        
+        text (str | List[str], optional): Message or list of messages to display during the wait.
+            - If `randomize` is True, a random message is chosen from the list (or `random_texts` if not provided).
+            - If `randomize` is False, a single string message is displayed.
+        randomize (bool, optional): If True, randomly chooses a message from `text` (must be a list).
+                                    Defaults to False.
+        sleep (int, optional): Number of seconds to pause execution before calling the decorated function.
+                                Defaults to None.
+        random_texts (List[str], optional): Default list of messages to choose from if `text` is not provided 
+                                            and `randomize` is True. Defaults to ["Please wait...", "Wait a minute...", "Just a sec..."].
+
     Returns:
-        Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The decorated
-            function with the added wait message functionality.
+        Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: The decorated
+                function with the added wait message functionality.
     """
+
     def wait_decorator(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
         @wraps(func)
         async def wrapper_wait(update: Update, context: ContextTypes.DEFAULT_TYPE):
             chat = update.effective_chat
-            
-            random_texts = [
-                "Please wait...",
-                "Wait a minute...",
-                "Just a sec...",
-            ]
-            
+
+            # Validate and choose wait message
             if randomize:
-                if text is not None:
-                    raise ValueError("`text` must be `None` if `radomize` is set to `True`.")
-                
-                text = random.choice(random_texts)
-                wait_message = await context.bot.send_message(
-                    chat_id=chat.id,
-                    text=text,
-                )
-                if sleep:
-                    await asyncio.sleep(sleep)
-                        
+                if text:
+                    if not isinstance(text, list):
+                        raise ValueError("`text` must be a list if `randomize` is True.")
+                    wait_message_text = random.choice(text)
+                else:
+                    wait_message_text = random.choice(random_texts)
             else:
-                text = text if text else random_texts[0]
-                wait_message = await context.bot.send_message(
-                    chat_id=chat.id,
-                    text=text,
-                )
-                if sleep:
-                    await asyncio.sleep(sleep)
-                
+                if not isinstance(text, str):
+                    raise ValueError("`text` must be a string if `randomize` is False.")
+                wait_message_text = text
+
+            # Send wait message and sleep (if needed)
+            wait_message = await context.bot.send_message(chat.id, wait_message_text)
+            if sleep:
+                await asyncio.sleep(sleep)
+
+            # Execute the decorated function and delete wait message after
             value = await func(update, context)
             await wait_message.delete()
+            
             return value
         return wrapper_wait
     return wait_decorator
