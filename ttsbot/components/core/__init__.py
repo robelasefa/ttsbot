@@ -1,5 +1,5 @@
 from components.core.clients.mongodb import connect_to_mongodb
-from ttsbot.components.core.functions.database import (
+from components.core.functions.database import (
     check_unique_fields,
     get_all_tutors,
     get_tutor,

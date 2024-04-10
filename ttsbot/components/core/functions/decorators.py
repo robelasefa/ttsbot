@@ -8,7 +8,7 @@ from telegram.ext import ContextTypes
 from telegram.constants import ChatAction, ParseMode
 
 from components.utils.constants import SUPPORT_GROUP_USERNAME
-from ttsbot.components.core.functions.database import get_tutor
+from components.core.functions.database import get_tutor
 
 
 def send_action(action: ChatAction):

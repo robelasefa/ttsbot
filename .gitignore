@@ -1,4 +1,4 @@
-ttsbot/__pycache__/
+__pycache__/
 
 ttsbot/config/.env
 ttsbot/tests/
