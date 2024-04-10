@@ -22,9 +22,3 @@ A boolean constant that determines whether the code execution is in test mode or
 - `True`: Indicates that the code is running in test mode.
 - `False`: Indicates that the code is running in production mode.
 """
-
-PORT: int = int(config_env.get("PORT", 5000))  # Default port 5000 if not set
-"""The port number on which the Flask application will listen for incoming requests."""
-
-WEBHOOK_URL: str = config_env["WEBHOOK_URL"]
-"""The URL used for the Telegram Bot webhook."""

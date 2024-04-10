@@ -1,11 +1,6 @@
-import asyncio
-import uvicorn
 import logging
 from typing import cast
-from http import HTTPStatus
-from asgiref.wsgi import WsgiToAsgi
 
-from flask import Flask, Response, make_response, request
 from telegram import (
     Update,
     Bot,
@@ -28,8 +23,6 @@ from components import (
     TELEGRAM_API_TOKEN,
     DEV_TELEGRAM_API_TOKEN,
     DEV_MODE,
-    PORT,
-    WEBHOOK_URL,
 )
 from components.callbacks import (
     start,
@@ -94,7 +87,7 @@ async def post_stop(app: Application) -> None:
             parse_mode=ParseMode.HTML,
         )
 
-async def main():
+def main():
     """Set up and run the main application."""
     if not DEV_MODE:
         telegram_api_token = TELEGRAM_API_TOKEN
@@ -104,7 +97,6 @@ async def main():
     app = (
         ApplicationBuilder()
         .token(telegram_api_token)
-        .updater(None)
         .post_init(post_init)
         .post_stop(post_stop)
         .arbitrary_callback_data(True)
@@ -141,52 +133,10 @@ async def main():
     # Error handler
     app.add_error_handler(error_handler)
     
-    # Set the webhook URL with the Telegram Bot API
-    await cast(Bot, app.bot).set_webhook(
-        url=f"{WEBHOOK_URL}/telegram",
-        allowed_updates=Update.ALL_TYPES,
-    )
+    # Start polling for updates
+    app.run_polling(allowed_updates=Update.ALL_TYPES, close_loop=False)
 
-    # Flask application instance
-    flaskapp = Flask(__name__)
-
-    @flaskapp.post("/telegram")
-    async def telegram() -> Response:
-        """Handle incoming Telegram updates by putting them into the `update_queue`"""
-        try:
-            await app.update_queue.put(Update.de_json(data=request.json, bot=app.bot))
-            return Response(status=HTTPStatus.OK)
-        except Exception as exc:
-            logger.exception(f"Error processing update: {exc}")
-            return Response(status=HTTPStatus.INTERNAL_SERVER_ERROR)
-    
-    @flaskapp.get("/healthcheck")
-    async def health() -> Response:
-        """Respond to health check requests with a JSON object."""
-        response = make_response(
-            "<h1 style='color:green; text-align:center;'>The bot is still running fine :)</h1>",
-            HTTPStatus.OK
-        )
-        response.mimetype = "text/html"
-        return response
-
-    # Create an Uvicorn ASGI server instance
-    webserver = uvicorn.Server(
-        config=uvicorn.Config(
-            app=WsgiToAsgi(flaskapp),
-            port=PORT,
-            use_colors=False,
-            # Host configuration to be determined during deployment
-            host="0.0.0.0",
-        )
-    )
-
-    # Run application and webserver together
-    async with app:
-        await app.start()
-        await webserver.serve()
-        await app.stop()
 
 # Main entry point for script execution
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
