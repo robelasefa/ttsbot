@@ -18,10 +18,10 @@ def get_notification_for(
     
     if for_ == "telegram":
         footer = (
-            "If the location is suitable for you or if the job aligns "
-            "with your interests, click the button below to apply."
+            "<b>If the location is suitable for you or if the job aligns "
+            "with your interests, click the button below to apply.</b>"
         )
-        post_text = post.text + "\n\n" + footer
+        post_text = post.text + "\n\n" + "_" * 60 + "\n" + footer
         reply_markup = InlineKeyboardMarkup.from_button(
             InlineKeyboardButton("🔗 Apply", url=post_url),
         )
