@@ -114,7 +114,7 @@ def main():
     # Message handler
     app.add_handler(
         MessageHandler(
-            filters.Chat(chat_id=-1002049866546)
+            filters.Chat(chat_id=JOB_POST_CHANNEL_CHAT_ID)
             & filters.UpdateType.CHANNEL_POST
             & ~filters.IS_AUTOMATIC_FORWARD,
             notify_job_post,
