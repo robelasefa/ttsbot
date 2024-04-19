@@ -116,5 +116,4 @@ async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) ->
     """Inform the user that the button is no longer available."""
     query = update.callback_query
 
-    await query.answer("⚠ Couldn't process this button click", cache_time=3)
-    await query.delete_message()
+    await query.answer("⚠ Couldn't process this button click", show_alert=True)

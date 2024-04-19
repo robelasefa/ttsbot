@@ -392,7 +392,7 @@ async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     reply_markup = ReplyKeyboardMarkup(
         reply_keyboard, resize_keyboard=True, one_time_keyboard=True
     )
-    await message.reply_text(text, reply_makup=reply_markup)
+    await message.reply_text(text, reply_markup=reply_markup)
 
     return ASK_DORMITORY
 
