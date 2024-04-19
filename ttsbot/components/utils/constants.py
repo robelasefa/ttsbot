@@ -10,7 +10,7 @@ ADMIN_USER_CHAT_IDS = (
 ERROR_CHANNEL_CHAT_ID = -1002005786171
 JOB_POST_CHANNEL_USERNAME = "temaribet_tutoring"
 JOB_POST_CHANNEL_CHAT_ID = -1001739930150
-SUPPORT_GROUP_USERNAME = "temaribet_support"
+SUPPORT_GROUP_USERNAME = "temaribet_support/5"
 
 # Regexes and patterns
 JOB_POST_PATTERN = r"Job Opportunity"
