@@ -822,6 +822,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
         
         return END
     else:
+        cbd_state[cbd] = not cbd_state[cbd]
         try:
             await query.edit_message_reply_markup(reply_markup=get_markup(cbd_state))
         except BadRequest as exc:
