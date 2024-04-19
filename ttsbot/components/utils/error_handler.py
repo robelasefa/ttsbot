@@ -15,8 +15,11 @@ from components.utils.util import get_dtm_str
 
 logger = logging.getLogger(__name__)
 
-async def error_handler(update: Any, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Log the error and send a notification to the developer's telegram channel."""
+async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """
+    Log the error, format a detailed message, and send a notification
+    to the developer's Telegram channel for debugging purposes.
+    """
     # Log the error
     logger.error("Exception while handling an update:", exc_info=context.error)
 
