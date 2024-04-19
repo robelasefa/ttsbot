@@ -31,8 +31,7 @@ def send_action(action: ChatAction):
             chat = update.effective_chat
             
             await context.bot.send_chat_action(
-                chat_id=chat.id,
-                action=action,
+                chat_id=chat.id, action=action
             )
             
             return await func(update, context)
@@ -135,9 +134,8 @@ def wait(
                 await asyncio.sleep(sleep)
 
             # Execute the decorated function and delete wait message after
-            value = await func(update, context)
             await wait_message.delete()
             
-            return value
+            return await func(update, context)
         return wrapper_wait
     return wait_decorator
