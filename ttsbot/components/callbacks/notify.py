@@ -9,7 +9,7 @@ from telegram.error import BadRequest, Forbidden
 
 from components.core.functions.database import get_all_tutors, get_tutor
 from components.modules.get_notification_for import get_notification_for
-from components.utils.constants import JOB_POST_START
+from components.utils.constants import JOB_POST_PATTERN
 
 
 async def notifiy_via_telegram(
@@ -62,7 +62,7 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     """Notifies job posts to relevant tutors."""
     job_post = update.channel_post
 
-    if not re.match(JOB_POST_START, job_post.text, re.IGNORECASE):
+    if not re.search(JOB_POST_PATTERN, job_post.text, re.IGNORECASE):
         return
     
     if (tutors := (await get_all_tutors())):
