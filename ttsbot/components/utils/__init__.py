@@ -5,7 +5,6 @@ from components.utils.constants import (
     JOB_POST_CHANNEL_CHAT_ID,
     JOB_POST_CHANNEL_USERNAME,
     JOB_POST_PATTERN,
-    SUPPORT_GROUP_CHAT_ID,
     SUPPORT_GROUP_USERNAME,
 )
 from components.utils.error_handler import error_handler
@@ -28,7 +27,6 @@ __all__ = [
     "JOB_POST_CHANNEL_CHAT_ID",
     "JOB_POST_CHANNEL_USERNAME",
     "JOB_POST_PATTERN",
-    "SUPPORT_GROUP_CHAT_ID",
     "SUPPORT_GROUP_USERNAME",
     "error_handler",
     "arrange_menu",
