@@ -43,6 +43,7 @@ async def register_tutor(tutor_data: Dict) -> None:
         "notification_preferences": tutor_data["notification_preferences"],
         "joined_at": get_dtm_str().split(",")[0],
     }
+    
     await collection.insert_one(new_tutor)
 
 async def update_tutor_field(
@@ -50,7 +51,7 @@ async def update_tutor_field(
     field_key: str,
     new_value: Union[str, Any],
 ) -> None:
-    """Update any field in a tutor's document in the database."""
+    """Update a specific field in a tutor's document in the database."""
     await collection.update_one(
         {"tutor_id": tutor_id},
         {"$set": {field_key: new_value}},
