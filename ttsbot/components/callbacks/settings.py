@@ -34,7 +34,7 @@ END = ConversationHandler.END
     MANAGE_NOTIFICATIONS,
     EDIT_PROFILE,
     EDIT_PROFILE_RECEIVE,
-)= map(chr, range(2, 5))
+) = map(chr, range(2, 5))
 
 main_menu = [
     ["🔔 Manage Notifications", "📝 Edit Profile"],
@@ -48,24 +48,16 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
     """
     tutor = await get_tutor(tutor_id)
     
-    # Combine first and last names
+    # Transform data for a more convenient format
     full_name = f"{tutor['first_name']} {tutor['last_name']}"
-    
-    # Separate phone numbers
     phone_1, phone_2 = tutor["phone"]
-    
-    # Map gender code to human-readable format
     gender = {
         "M": "Male",
         "F": "Female",
     }[tutor["gender"]]
-    
-    # Join lists with commas
     tutoring_locations = ", ".join(tutor["tutoring_locations"])
     tutoring_grade_levels = ", ".join(tutor["tutoring_grade_levels"])
     tutoring_subjects = ", ".join(tutor["tutoring_subjects"])
-    
-    # Format emergency contact information
     emergency_contact = (
         f"{tutor['emergency_contact_info']['first_name']} | "
         f"{tutor['emergency_contact_info']['last_name']} | "
@@ -73,7 +65,25 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         f"{tutor['emergency_contact_info']['phone']}"
     )
 
-    return {
+     # Prepare a dict with potentially useful original data points
+    original_data_subset = {
+        "tutor_id": tutor["tutor_id"],
+        "tg_username": tutor["tg_username"],
+        "date_of_birth": tutor["date_of_birth"],
+        "email": tutor["email"],
+        "location": tutor["location"],
+        "dormitory": tutor["dormitory"],
+        "acadamic_status": tutor["acadamic_status"],
+        "cgpa": tutor["cgpa"],
+        "field_of_study": tutor["field_of_study"],
+        "college": tutor["college"],
+        "self_introduction_essay": tutor["self_introduction_essay"],
+        "notification_preferences": tutor["notification_preferences"],
+        "joined_at": tutor["joined_at"],
+    }
+
+    # Create the final dict with transformed data and selected original data
+    transformed_data = {
         "name": full_name,
         "phone_1": phone_1,
         "phone_2": phone_2,
@@ -83,6 +93,8 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         "tutoring_subjects": tutoring_subjects,
         "emergency_contact_information": emergency_contact,
     }
+
+    return {**transformed_data, **original_data_subset}
 
 @registration_required
 async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
@@ -110,7 +122,7 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
 
     footer_buttons = [
         InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
-        InlineKeyboardButton("🔙 Back", callback_data=str(BACK_TO_MAIN_MENU)),
+        InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU)),
     ]
     reply_markup = build_checkbox_menu(
         cbd_state, cbd_text, "MANAGE_NOTIFICATIONS", footer_buttons=footer_buttons
@@ -133,7 +145,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
 
     footer_buttons = [
         InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
-        InlineKeyboardButton("🔙 Back", callback_data=str(BACK_TO_MAIN_MENU)),
+        InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU)),
     ]
     get_markup = lambda cbd_state: (
         build_checkbox_menu(cbd_state, cbd_text, "MANAGE_NOTIFICATIONS", footer_buttons=footer_buttons)
@@ -183,7 +195,7 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional
     ]
 
     footer_button = (
-        InlineKeyboardButton("🔙 Back", callback_data=str(BACK_TO_MAIN_MENU))
+        InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU))
     )
     menu = arrange_menu(field_buttons, 2, footer_buttons=footer_button) 
     await message.reply_text(
