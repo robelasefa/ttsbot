@@ -681,7 +681,7 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
 
     text = (
         f"This is the information you have shared with us:\n\n___\n\n"
-        f"{format_credentials(conv_data)}\n\n___\n\n"
+        f"{format_credentials(conv_data)}\n\n<b>{"_" * 30}</b>\n\n"
         f"🔍 Please review the information provided. If everthing is correct, press "
         "<b>Contniue</b> to proceed. If you need to make changes or start over, "
         "press <b>Restart</b> to return to the beginning of the conversation."
