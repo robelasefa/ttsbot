@@ -1,6 +1,5 @@
 import re
-from collections import OrderedDict
-from typing import Any, Dict, OrderedDict, Optional, Match, cast
+from typing import Any, Dict, Optional, Match, cast
 
 from telegram import (
     Update,
@@ -42,30 +41,48 @@ main_menu = [
     ["☑ Done"],
 ]
 
-async def load_tutor(tutor_id: int) -> OrderedDict[str, Any]:
+async def load_tutor(tutor_id: int) -> Dict[str, Any]:
     """
-    Load tutor data from the database and perform data transformations to make it more convenient to work with.
+    Load tutor data from the database and perform data transformations 
+    to make it more convenient to work with.
     """
-    tutor = OrderedDict(await get_tutor(tutor_id))
+    tutor = await get_tutor(tutor_id)
     
-    tutor["name"] = tutor.pop("first_name") + " " + tutor.pop("last_name")
-    tutor["phone_1"], tutor["phone_2"] = tutor.pop("phone")
-    tutor["gender"] = {
+    # Combine first and last names
+    full_name = f"{tutor['first_name']} {tutor['last_name']}"
+    
+    # Separate phone numbers
+    phone_1, phone_2 = tutor["phone"]
+    
+    # Map gender code to human-readable format
+    gender = {
         "M": "Male",
         "F": "Female",
     }[tutor["gender"]]
-    tutor["tutoring_locations"] = ", ".join(tutor.pop("tutoring_locations"))
-    tutor["tutoring_grade_levels"] = ", ".join(tutor.pop("tutoring_grade_levels"))
-    tutor["tutoring_subjects"] = ", ".join(tutor.pop("tutoring_subjects"))
-    emergency_contact_info = tutor.pop("emergency_contact_info")
-    tutor["emergency_contact_information"] = (
-        emergency_contact_info["first_name"]
-        + " | " + emergency_contact_info["last_name"]
-        + " | " + emergency_contact_info["relation"]
-        + " | " + emergency_contact_info["phone"]
+    
+    # Join lists with commas
+    tutoring_locations = ", ".join(tutor["tutoring_locations"])
+    tutoring_grade_levels = ", ".join(tutor["tutoring_grade_levels"])
+    tutoring_subjects = ", ".join(tutor["tutoring_subjects"])
+    
+    # Format emergency contact information
+    emergency_contact = (
+        f"{tutor['emergency_contact_info']['first_name']} | "
+        f"{tutor['emergency_contact_info']['last_name']} | "
+        f"{tutor['emergency_contact_info']['relation']} | "
+        f"{tutor['emergency_contact_info']['phone']}"
     )
 
-    return tutor
+    return {
+        "name": full_name,
+        "phone_1": phone_1,
+        "phone_2": phone_2,
+        "gender": gender,
+        "tutoring_locations": tutoring_locations,
+        "tutoring_grade_levels": tutoring_grade_levels,
+        "tutoring_subjects": tutoring_subjects,
+        "emergency_contact_information": emergency_contact,
+    }
 
 @registration_required
 async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
