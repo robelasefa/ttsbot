@@ -43,6 +43,7 @@ def build_checkbox_menu(
     checkbox_emoji: Optional[str] = "✅",
     header_buttons: Optional[Union[InlineKeyboardButton, List[InlineKeyboardButton]]] = None,
     footer_buttons: Optional[Union[InlineKeyboardButton, List[InlineKeyboardButton]]] = None,
+    buttons_per_row: Optional[int] = 2,
 ) -> InlineKeyboardMarkup:
     """
     Construct an `InlineKeyboardMarkup` object with checkbox-style buttons reflecting
@@ -57,12 +58,15 @@ def build_checkbox_menu(
             A single `InlineKeyboardButton` or a list of buttons to be displayed as a header row above the menu.
         footer_buttons (`InlineKeyboardButton` | List[`InlineKeyboardButton`], optional):
             A single `InlineKeyboardButton` or a list of buttons to be displayed as a footer row below the menu.
-    
+        buttons_per_row (`int`, optional): The desired number of buttons per row in the menu. This argument
+            affects the arrangement of both `header_buttons` and `footer_buttons`.
+        
     Returns:
         `InlineKeyboardMarkup`: The constructed checkbox menu.
     """
     assert len(cbd_state) == len(cbd_text), "`cbd_state` and `cbd_text` must have the same length"
     
+    # Build checkbox buttons based on state and text dictionaries
     menu = [
         [
             InlineKeyboardButton(
@@ -73,17 +77,22 @@ def build_checkbox_menu(
         for cbd in cbd_text
     ]
     
+    # Arrange header buttons (if provided)
     if header_buttons:
         if isinstance(header_buttons, list):
-            for header_button in reversed(header_buttons):
-                menu.insert(0, [header_button])
+            for i in range(0, len(header_buttons), buttons_per_row):
+                row = header_buttons[i:i + buttons_per_row]
+                menu.insert(0, row)
         else:
             menu.insert(0, [header_buttons])
+            
+    # Arrange footer buttons (if provided)
     if footer_buttons:
         if isinstance(footer_buttons, list):
-            for footer_button in footer_buttons:
-                menu.append([footer_button])
+            for i in range(0, len(footer_buttons), buttons_per_row):
+                row = footer_buttons[i:i + buttons_per_row]
+                menu.append(row)
         else:
             menu.append([footer_buttons])
-
+            
     return InlineKeyboardMarkup(menu)
