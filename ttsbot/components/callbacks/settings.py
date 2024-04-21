@@ -121,8 +121,8 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
     footer_buttons = [
-        InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
         InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU)),
+        InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
     ]
     reply_markup = build_checkbox_menu(
         cbd_state, cbd_text, "MANAGE_NOTIFICATIONS", footer_buttons=footer_buttons
@@ -144,8 +144,8 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
     footer_buttons = [
-        InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
         InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU)),
+        InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
     ]
     get_markup = lambda cbd_state: (
         build_checkbox_menu(cbd_state, cbd_text, "MANAGE_NOTIFICATIONS", footer_buttons=footer_buttons)
@@ -194,8 +194,8 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional
         ) for field in tutor if field not in UNEDITABLE_FIELDS
     ]
 
-    footer_button = (
-        InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU))
+    footer_button = InlineKeyboardButton(
+        "« Back", callback_data=str(BACK_TO_MAIN_MENU)
     )
     menu = arrange_menu(field_buttons, 2, footer_buttons=footer_button) 
     await message.reply_text(
