@@ -118,6 +118,7 @@ def main():
             & filters.UpdateType.CHANNEL_POST
             & ~filters.IS_AUTOMATIC_FORWARD,
             notify_job_post,
+            block=False,
         )
     )
     
