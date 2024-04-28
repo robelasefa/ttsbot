@@ -98,18 +98,18 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
         context.user_data.setdefault("registeration_conv", {}),
     )
     
-    if (await get_tutor(user.id)):
-        text = (
-            "You have already registered. If you wish to edit your "
-            "profile, please use the /settings command."
-        )
-        await message.reply_text(text)
-        return END
-
     reply_markup = InlineKeyboardMarkup.from_button(
         InlineKeyboardButton("🚀 Start", callback_data=str(START_CONVERSATION))
     )
     if not conv_data.get(START_OVER):
+        if (await get_tutor(user.id)):
+            text = (
+                "You have already registered. If you wish to edit your "
+                "profile, please use the /settings command."
+            )
+            await message.reply_text(text)
+            return END
+
         text = (
             f"👋 Hi <b>{user.first_name}</b>! Let's get to you know better!\n\n"
             "Please provide some details to personalize your experience with us. "
@@ -150,17 +150,13 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
             text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
         )
 
-    conv_data[START_OVER] = False
     return DESCRIBING_SELF
 
 async def describing_self(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     query = update.callback_query
 
-    text = (
-        "To get started, please provide your full name."
-    )
     await query.answer()
-    await query.edit_message_text(text, reply_markup=None)
+    await query.edit_message_text("To get started, please provide your full name.")
 
     return ASK_NAME
 
@@ -680,8 +676,8 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
     conv_data["self_introduction_essay"] = [user_input]
 
     text = (
-        f"This is the information you have shared with us:\n\n___\n\n"
-        f"{format_credentials(conv_data)}\n\n<b>{"_" * 30}</b>\n\n"
+        f"This is the information you have shared with us:"
+        f"\n\n<b>{"_" * 30}</b>\n\n{format_credentials(conv_data)}\n\n<b>{"_" * 30}</b>\n\n"
         f"🔍 Please review the information provided. If everthing is correct, press "
         "<b>Contniue</b> to proceed. If you need to make changes or start over, "
         "press <b>Restart</b> to return to the beginning of the conversation."
@@ -696,9 +692,10 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
 
 async def restart_conv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Restart a conversation."""
-    conv_data = context.user_data["registeration_conv"]
-    conv_data[START_OVER] = True
+    conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
     
+    conv_data.clear()
+    conv_data[START_OVER] = True
     await register(update, context)
     
     return RESTART_CONVERSATION
