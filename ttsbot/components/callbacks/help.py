@@ -7,13 +7,20 @@ from components.utils.constants import SUPPORT_GROUP_USERNAME
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.message
     
+    commands_section = "\n".join(
+        f"• /{command}: {description}"
+        for command, description in [
+            ("start", "Start the bot."),
+            ("register", "Register with the bot."),
+            ("settings", "Configure your settings and preferences."),
+            ("help", "Get assistance on using bot features."),
+        ]
+    )
+    
     help_message = (
         f"<b>{context.bot.first_name} Help</b>\n\n"
         "Here are some commands you can use:\n"
-        "- /start: Start the bot.\n"
-        "- /register: Register with the bot.\n"
-        "- /settings: Configure your settings and preferences.\n"
-        "- /help: Get assistance on using bot features.\n\n"
+        f"{commands_section}\n\n"
         "🔍 Need more help or have questions? Join our vibrant "
         f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">support group</a></b> '
         "for personalized assistance and tips! 🌟💬"
