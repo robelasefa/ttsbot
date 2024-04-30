@@ -30,9 +30,7 @@ def send_action(action: ChatAction):
         async def wrapper_send_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
             chat = update.effective_chat
             
-            await context.bot.send_chat_action(
-                chat_id=chat.id, action=action
-            )
+            await chat.send_action(action)
             
             return await func(update, context)
         return wrapper_send_action
