@@ -34,7 +34,7 @@ async def notifiy_via_telegram(
             sent_message = await context.bot.send_photo(
                 chat_id=user_id,
                 photo=notification["photo_file_id"],
-                caption=notification["text"],
+                caption=notification["text"].format(user=user["first_name"]),
                 reply_markup=notification["reply_markup"],
                 parse_mode=ParseMode.HTML,
             )
