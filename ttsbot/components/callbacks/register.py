@@ -716,7 +716,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         """Finalize the credentials for a tutor and set the registration status."""    
         await register_tutor(conv_data)
                 
-        await context.bot.send_chat_action(chat_id=chat.id, action=ChatAction.TYPING)
+        await chat.send_action(ChatAction.TYPING)
         await context.bot.send_message(
             chat_id=chat.id,
             text="🎉 <b>Congratulations! You've been registered as a tutor with us.</b>",
