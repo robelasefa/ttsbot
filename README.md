@@ -1,6 +1,6 @@
 <div align="center" id="top">
   <a href="https://github.com/robelasefa/ttsbot">
-    <img src="assets/tts-logo.png" alt="TTS Bot Logo" width="150" height="150">
+    <img src="assets/ttsbot-logo.png" alt="TTS Bot Logo" width="180" height="180">
   </a>
   <hgroup>
       <h1>ttsbot</h1>
@@ -30,7 +30,7 @@
 
 ## About this Project
 
-`ttsbot` is a Python-based Telegram bot designed to streamline job notifications for Temaribet Tutoring Service (TTS). It continuously monitors a designated Telegram channel for new job postings and automatically sends SMS alerts to relevant tutors who have previously applied with TTS. This automates the notification process, ensuring timely updates reach qualified tutors without manual intervention.
+`ttsbot` is a Python-based Telegram bot designed to streamline job notifications for Temaribet Tutoring Service (TTS). It continuously monitors a designated Telegram channel for new job postings and automatically sends Telegram and SMS alerts to relevant tutors who have previously applied with TTS. This automates the notification process, ensuring timely updates reach qualified tutors without manual intervention.
 
 ## Installation
 
