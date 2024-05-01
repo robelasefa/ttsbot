@@ -4,6 +4,7 @@ from typing import cast
 from telegram import (
     Update,
     Bot,
+    BotCommandScopeChat,
     BotCommandScopeAllPrivateChats,
 )
 from telegram.constants import ParseMode
@@ -30,8 +31,10 @@ from components.callbacks import (
     notify_job_post,
     registeration_conv_handler,
     settings_conv_handler,
+    admin_handlers,
 )
 from components.utils import (
+    ADMIN_USER_CHAT_IDS,
     ERROR_CHANNEL_CHAT_ID,
     JOB_POST_CHANNEL_CHAT_ID,
     build_command_list,
@@ -39,6 +42,7 @@ from components.utils import (
     get_dtm_str,
     handle_invalid_button,
     top_handler,
+    unpin_message_onclick,
 )
 
 
@@ -76,6 +80,12 @@ async def post_init(app: Application) -> None:
         scope=BotCommandScopeAllPrivateChats(),
     )
     
+    for admin_id in ADMIN_USER_CHAT_IDS:
+        await bot.set_my_commands(
+            build_command_list(private=True, admins=True),
+            scope=BotCommandScopeChat(admin_id),
+        )
+    
 async def post_stop(app: Application) -> None:
     """Stop the application and send a shutdown message to the developer's telegram channel."""
     bot = cast(Bot, app.bot)
@@ -107,6 +117,9 @@ def main():
     # Handle updates first before any other handler is checked
     app.add_handler(TypeHandler(Update, top_handler), group=-2)
 
+    # Admin handlers
+    app.add_handlers(admin_handlers)
+    
     # Command handlers
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help))
@@ -114,7 +127,7 @@ def main():
     # Message handler
     app.add_handler(
         MessageHandler(
-            filters.Chat(chat_id=JOB_POST_CHANNEL_CHAT_ID)
+            filters.Chat(JOB_POST_CHANNEL_CHAT_ID)
             & filters.UpdateType.CHANNEL_POST
             & ~filters.IS_AUTOMATIC_FORWARD,
             notify_job_post,
@@ -126,6 +139,7 @@ def main():
     app.add_handler(
         CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData)
     )
+    app.add_handler(CallbackQueryHandler(unpin_message_onclick, pattern="UNPIN_ONCLICK"))
 
     # Conversational handlers
     app.add_handler(registeration_conv_handler)

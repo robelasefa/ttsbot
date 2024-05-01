@@ -30,6 +30,7 @@ async def raise_app_handler_stop(_: Update, __: ContextTypes.DEFAULT_TYPE) -> No
 
 def build_command_list(
     private: bool = False,
+    admins: bool = False,
 ) -> List[BotCommand]:
     """Generate a list of `BotCommand` objects representing the available commands for the bot."""
     base_commands = [
@@ -38,7 +39,11 @@ def build_command_list(
         BotCommand("settings", "⚙ Settings"),
         BotCommand("help", "❓ Help"),
     ]
-    if private:
+    admin_command = [BotCommand("admin", "👨‍💻 Admin")]
+    
+    if private and admins:
+        return base_commands + admin_command
+    elif private:
         return base_commands
     
 async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -98,7 +103,7 @@ def get_validator_pattern(field: str) -> Pattern:
             resolved_field = FIELD_ALIASES[field]
             
         if resolved_field in FIELD_VALIDATORS:
-            return FIELD_VALIDATORS[resolved_field]
+            return FIELD_VALIDATORS[resolved_field] 
     except UnboundLocalError:
         return ".*"
     
@@ -117,3 +122,10 @@ async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) ->
     query = update.callback_query
 
     await query.answer("⚠ Couldn't process this button click", show_alert=True)
+
+async def unpin_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
+    """Unpin pinned message containing inline button when the button is clicked."""
+    query = update.callback_query
+    
+    await query.answer()
+    await query.unpin_message()
