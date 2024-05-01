@@ -189,8 +189,7 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
         "Please select your gender:", reply_markup=reply_markup
     )
 
-    return ASK_GENDER
-
+    return ASK_PHONE_1
 
 async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
@@ -285,7 +284,7 @@ async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> s
 
     await message.reply_text("Please enter your current location:")
     
-    return ASK_LOCATION
+    return ASK_GENDER
 
 async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
@@ -364,7 +363,7 @@ async def ask_for_date_of_birth(update: Update, context: ContextTypes.DEFAULT_TY
         "Please enter your phone number with the country code included."
     )
 
-    return ASK_PHONE_1
+    return ASK_LOCATION
 
 async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
