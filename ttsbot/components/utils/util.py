@@ -89,11 +89,7 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     
 def get_validator_pattern(field: str) -> Pattern:
     """Retrieve the regex pattern associated with the `field`, resolving any aliases if present."""
-    FIELD_ALIASES = {
-        "phone_1": "phone",
-        "phone_2": "phone",
-        "emergency_contact_information": "emergency_contact_info",
-    }
+    FIELD_ALIASES = {"emergency_contact_information": "emergency_contact_info"}
     
     if field in FIELD_VALIDATORS:
         return FIELD_VALIDATORS[field]

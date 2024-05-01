@@ -28,7 +28,7 @@ from components.core.functions.database import (
     register_tutor,
     update_tutor_field,
 )
-from components.utils.constants import SUPPORT_GROUP_USERNAME
+from components.utils.constants import SUPPORT_GROUP_USERNAME, FIELD_NOT_PROVIDED
 from components.core.functions.decorators import typing, wait
 from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
@@ -295,7 +295,7 @@ async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
     text = (
         "If you have a second phone number for contact purposes, "
-        "please enter it below as an alternative contact method:"
+        "please enter it below. Otherwise, use /skip to proceed."
     )
     await message.reply_text(text)
 
@@ -336,6 +336,15 @@ async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
     return ASK_EMAIL
 
+async def skip_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.message
+    conv_data = context.user_data["registeration_conv"]
+    
+    conv_data["phone_2"] = FIELD_NOT_PROVIDED
+    await message.reply_text("Please enter your email:")
+    
+    return ASK_EMAIL
+
 async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user_input = message.text
@@ -364,15 +373,10 @@ async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     conv_data["location"] = user_input
 
     text = (
-        "If you reside in a dormitory, provide the name or the "
-        "details of your dormitory. This information helps us match "
-        "you with relevant job opportunities based on your location."
+        "If you reside in a dormitory, please provide your "
+        "dormitory details below. Otherwise, use /skip to proceed."
     )
-    reply_keyboard = [["Not a dorm resident"]]
-    reply_markup = ReplyKeyboardMarkup(
-        reply_keyboard, resize_keyboard=True, one_time_keyboard=True
-    )
-    await message.reply_text(text, reply_markup=reply_markup)
+    await message.reply_text(text)
 
     return ASK_DORMITORY
 
@@ -388,23 +392,38 @@ async def ask_for_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         )
         await message.reply_text(text, do_quote=True)
         return
-
-    if user_input == "Not a dorm resident":
-        conv_data["dormitory"] = "Unset"
-    else:
-        conv_data["dormitory"] = user_input
+    
+    conv_data["dormitory"] = user_input
 
     text = (
         "Please enter the names of places near you where you "
         "can easily provide tutoring. These locations should "
         "be within a distance that's not more than one taxi "
         "ride away in terms of both distance and cost from "
-        "Mexico-Bole in Addis Ababa. Proivded the names by "
+        "Mexico-Bole in Addis Ababa. Proivde the names by "
         "their common name for easier identification.\n"
         "e.g, <b>Tulu Dimtu, Kilinto, Kaliti</b>"
     )
-    await message.reply_html(text, reply_markup=ReplyKeyboardRemove())
+    await message.reply_html(text)
 
+    return ASK_TUTORING_LOCATIONS
+
+async def skip_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.message
+    conv_data = context.user_data["registeration_conv"]
+    
+    conv_data["dormitory"] = FIELD_NOT_PROVIDED
+    text = (
+        "Please enter the names of places near you where you "
+        "can easily provide tutoring. These locations should "
+        "be within a distance that's not more than one taxi "
+        "ride away in terms of both distance and cost from "
+        "Mexico-Bole in Addis Ababa. Proivde the names by "
+        "their common name for easier identification.\n"
+        "e.g, <b>Tulu Dimtu, Kilinto, Kaliti</b>"
+    )
+    await message.reply_html(text)
+    
     return ASK_TUTORING_LOCATIONS
 
 async def ask_for_tutoring_locations(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
@@ -743,7 +762,8 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     # Prepare final tutor data
     conv_data["tutor_id"] = user.id
     conv_data["username"] = user.username
-    conv_data["dormitory"] = None if conv_data["dormitory"] == "Unset" else conv_data["dormitory"]
+    conv_data["dormitory"] = None if conv_data["dormitory"] == FIELD_NOT_PROVIDED else conv_data["dormitory"]
+    conv_data["phone_2"] = None if conv_data["phone_2"] == FIELD_NOT_PROVIDED else conv_data["phone_2"]
     conv_data["phone"] = [conv_data["phone_1"], conv_data["phone_2"]]
     conv_data["tutoring_locations"] = cast(str, conv_data["tutoring_locations"]).split(", ")
     conv_data["tutoring_grade_levels"] = cast(str, conv_data["tutoring_grade_levels"]).split(", ")
@@ -885,7 +905,8 @@ registeration_conv_handler = ConversationHandler(
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_phone_1)
             ],
             ASK_PHONE_2: [
-                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_phone_2)
+                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_phone_2),
+                CommandHandler("skip", skip_phone_2),
             ],
             ASK_EMAIL: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_email)
@@ -894,7 +915,8 @@ registeration_conv_handler = ConversationHandler(
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_location)
             ],
             ASK_DORMITORY: [
-                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_dormitory)
+                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_dormitory),
+                CommandHandler("skip", skip_dormitory),
             ],
             ASK_TUTORING_LOCATIONS: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_tutoring_locations)

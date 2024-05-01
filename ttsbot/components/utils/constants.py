@@ -12,13 +12,17 @@ JOB_POST_CHANNEL_USERNAME = "temaribet_tutoring"
 JOB_POST_CHANNEL_CHAT_ID = -1001739930150
 SUPPORT_GROUP_USERNAME = "temaribet_support/5"
 
+# Defaults
+FIELD_NOT_PROVIDED = "---"
+
 # Regexes and patterns
 JOB_POST_PATTERN = r"Job Opportunity"
 FIELD_VALIDATORS: Dict[str, Pattern] = {
     "full_name": r"^([A-Za-z]+) ([A-Za-z]+)$",
     "gender": "^(Male|Female)$",
     "date_of_birth": r"\d{4}-\d{2}-\d{2}",
-    "phone": r"^\+251\d{9}$",
+    "phone_1": r"^\+251\d{9}$",
+    "phone_2": r"^(?:\+251\d{9}|" + FIELD_NOT_PROVIDED + r")$",
     "email": r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
     "tutoring_locations": r"^[\w\s-]+(?:, [\w\s-]+)*$",
     "acadamic_status": "^(College Student|Teacher|Graduate|Postgraduate)$",

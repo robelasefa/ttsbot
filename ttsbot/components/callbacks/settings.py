@@ -22,6 +22,7 @@ from telegram.ext import (
 from components.core.functions.database import get_tutor, update_tutor_field
 from components.core.functions.decorators import registration_required, typing
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
+from components.utils.constants import FIELD_NOT_PROVIDED
 from components.utils.util import format_field_name, get_validator_pattern
 
 
@@ -51,15 +52,16 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
     # Transform data for a more convenient format
     full_name = f"{tutor['first_name']} {tutor['last_name']}"
     phone_1, phone_2 = tutor["phone"]
+    phone_2 = phone_2 or FIELD_NOT_PROVIDED
     gender = {
         "M": "Male",
         "F": "Female",
     }[tutor["gender"]]
-    dormitory = tutor["dormitory"] if tutor["dormitory"] else "Unset"
+    dormitory = tutor["dormitory"] or FIELD_NOT_PROVIDED
     tutoring_locations = ", ".join(tutor["tutoring_locations"])
     tutoring_grade_levels = ", ".join(tutor["tutoring_grade_levels"])
     tutoring_subjects = ", ".join(tutor["tutoring_subjects"])
-    emergency_contact = (
+    emergency_contact_info = (
         f"{tutor['emergency_contact_info']['first_name']} | "
         f"{tutor['emergency_contact_info']['last_name']} | "
         f"{tutor['emergency_contact_info']['relation']} | "
@@ -92,7 +94,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         "tutoring_locations": tutoring_locations,
         "tutoring_grade_levels": tutoring_grade_levels,
         "tutoring_subjects": tutoring_subjects,
-        "emergency_contact_information": emergency_contact,
+        "emergency_contact_information": emergency_contact_info,
     }
 
     return {**transformed_data, **original_data_subset}
@@ -253,7 +255,7 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     new_value = message.text
     conv_data = context.user_data["settings_conv"]
     tutor = await load_tutor(user.id)
-
+    
     selected_field = conv_data["selected_field"]
     if new_value == tutor[selected_field]:
         await message.reply_text(
@@ -269,24 +271,10 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
             "You entered an invalid value. Please try again.", do_quote=True
         )
         return
-    
-    async def field_updated(field: str):
-        """Send a message confirming field update."""
-        await message.reply_html(
-            f"✅ Your <b>{format_field_name(field).lower()}</b> has been successfully updated!",
-            reply_markup=ReplyKeyboardRemove(),
-        )
 
     if selected_field == "full_name":
         await update_tutor_field(user.id, "first_name", match.group(1).capitalize())
         await update_tutor_field(user.id, "last_name", match.group(2).capitalize())
-        
-    elif selected_field == "gender":
-        gender = {
-            "Male": "M",
-            "Female": "F",
-        }[new_value]
-        await update_tutor_field(user.id, selected_field, gender)
                 
     elif selected_field == "phone_1":
         if new_value != tutor["phone_2"]:
@@ -308,6 +296,13 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
                 do_quote=True,
             )
 
+    elif selected_field == "gender":
+        gender = {
+            "Male": "M",
+            "Female": "F",
+        }[new_value]
+        await update_tutor_field(user.id, selected_field, gender)
+            
     elif selected_field in ["tutoring_locations", "tutoring_grade_levels", "tutoring_subjects"]:
         await update_tutor_field(user.id, selected_field, new_value.split(", "))
         
@@ -339,7 +334,10 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     else:
         await update_tutor_field(user.id, selected_field, new_value)
         
-    await field_updated(selected_field)
+    await message.reply_html(
+        f"✅ Your <b>{format_field_name(selected_field).lower()}</b> has been successfully updated!",
+        reply_markup=ReplyKeyboardRemove(),
+    )
     
     return END
 
