@@ -191,84 +191,6 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
 
     return ASK_GENDER
 
-async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    message = update.message
-    user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
-    
-    gender = {
-        "Male": "M",
-        "Female": "F",
-    }[user_input]
-    conv_data["gender"] = gender
-    
-    await message.reply_text(
-        "Please enter your age in YYYY-MM-DD format:",
-        reply_markup=ReplyKeyboardRemove(),
-    )
-
-    return ASK_DATE_OF_BIRTH
-
-async def ask_for_date_of_birth(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    message = update.message
-    user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
-    
-    pattern = get_validator_pattern("date_of_birth")
-    match = cast(Match[str], re.match(pattern, user_input))
-    if not match:
-        if not user_input.isdigit():
-            text = (
-                "Invalid input. Please provide your date of birth in YYYY-MM-DD format."
-            )
-        else:
-            text = (
-                "There was an issue with the format of your age. "
-                "Please enter your date of birth in YYYY-MM-DD format."
-            )
-        await message.reply_text(text, do_quote=True)
-        return
-    
-    current_date = datetime.date.today()
-    year, month, day = map(int, user_input.split('-'))
-    
-    try:
-        tutor_dob = datetime.date(year, month, day)
-    except ValueError:
-        text = (
-            "There was an issue with the format of your age. "
-            "Please enter your date of birth in YYYY-MM-DD format."
-        )
-        await message.reply_text(text, do_quote=True)
-        return
-    
-    tutor_age = (
-        current_date.year
-        - tutor_dob.year
-        - ((current_date.month, current_date.day) < (tutor_dob.month, tutor_dob.day))
-    )
-   
-    if int(tutor_age) < 18:
-        text = (
-            "You must be at least 18 years old to "
-            "proceed. Please provide a valid age."
-        )
-        await message.reply_text(text, do_quote=True)
-        return
-    elif int(tutor_age) > 120:
-        text = (
-            "Please provide a valid age below 120 years."
-        )
-        await message.reply_text(text, do_quote=True)
-        return
-
-    conv_data["date_of_birth"] = match.string
-    
-    await message.reply_html(
-        "Please enter your phone number with the country code included."
-    )
-
-    return ASK_PHONE_1
 
 async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
@@ -364,6 +286,85 @@ async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> s
     await message.reply_text("Please enter your current location:")
     
     return ASK_LOCATION
+
+async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+    message = update.message
+    user_input = message.text
+    conv_data = context.user_data["registeration_conv"]
+    
+    gender = {
+        "Male": "M",
+        "Female": "F",
+    }[user_input]
+    conv_data["gender"] = gender
+    
+    await message.reply_text(
+        "Please enter your age in YYYY-MM-DD format:",
+        reply_markup=ReplyKeyboardRemove(),
+    )
+
+    return ASK_DATE_OF_BIRTH
+
+async def ask_for_date_of_birth(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+    message = update.message
+    user_input = message.text
+    conv_data = context.user_data["registeration_conv"]
+    
+    pattern = get_validator_pattern("date_of_birth")
+    match = cast(Match[str], re.match(pattern, user_input))
+    if not match:
+        if not user_input.isdigit():
+            text = (
+                "Invalid input. Please provide your date of birth in YYYY-MM-DD format."
+            )
+        else:
+            text = (
+                "There was an issue with the format of your age. "
+                "Please enter your date of birth in YYYY-MM-DD format."
+            )
+        await message.reply_text(text, do_quote=True)
+        return
+    
+    current_date = datetime.date.today()
+    year, month, day = map(int, user_input.split('-'))
+    
+    try:
+        tutor_dob = datetime.date(year, month, day)
+    except ValueError:
+        text = (
+            "There was an issue with the format of your age. "
+            "Please enter your date of birth in YYYY-MM-DD format."
+        )
+        await message.reply_text(text, do_quote=True)
+        return
+    
+    tutor_age = (
+        current_date.year
+        - tutor_dob.year
+        - ((current_date.month, current_date.day) < (tutor_dob.month, tutor_dob.day))
+    )
+   
+    if int(tutor_age) < 18:
+        text = (
+            "You must be at least 18 years old to "
+            "proceed. Please provide a valid age."
+        )
+        await message.reply_text(text, do_quote=True)
+        return
+    elif int(tutor_age) > 120:
+        text = (
+            "Please provide a valid age below 120 years."
+        )
+        await message.reply_text(text, do_quote=True)
+        return
+
+    conv_data["date_of_birth"] = match.string
+    
+    await message.reply_html(
+        "Please enter your phone number with the country code included."
+    )
+
+    return ASK_PHONE_1
 
 async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
@@ -895,12 +896,6 @@ registeration_conv_handler = ConversationHandler(
             ASK_NAME: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_name)
             ],
-            ASK_GENDER: [
-                MessageHandler(filters.Regex(get_validator_pattern("gender")), ask_for_gender)
-            ],
-            ASK_DATE_OF_BIRTH: [
-                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_date_of_birth)
-            ],
             ASK_PHONE_1: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_phone_1)
             ],
@@ -910,6 +905,12 @@ registeration_conv_handler = ConversationHandler(
             ],
             ASK_EMAIL: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_email)
+            ],
+            ASK_GENDER: [
+                MessageHandler(filters.Regex(get_validator_pattern("gender")), ask_for_gender)
+            ],
+            ASK_DATE_OF_BIRTH: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_date_of_birth)
             ],
             ASK_LOCATION: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_location)
