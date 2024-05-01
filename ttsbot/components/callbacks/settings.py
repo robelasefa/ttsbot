@@ -65,7 +65,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         f"{tutor['emergency_contact_info']['phone']}"
     )
 
-     # Prepare a dict with potentially useful original data points
+    # Prepare a dict with potentially useful original data points
     original_data_subset = {
         "tutor_id": tutor["tutor_id"],
         "tg_username": tutor["tg_username"],
@@ -84,7 +84,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
 
     # Create the final dict with transformed data and selected original data
     transformed_data = {
-        "name": full_name,
+        "full_name": full_name,
         "phone_1": phone_1,
         "phone_2": phone_2,
         "gender": gender,
@@ -125,7 +125,10 @@ async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> 
         InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
     ]
     reply_markup = build_checkbox_menu(
-        cbd_state, cbd_text, "MANAGE_NOTIFICATIONS", footer_buttons=footer_buttons
+        cbd_state=cbd_state,
+        cbd_text=cbd_text,
+        cbd_prefix="MANAGE_NOTIFICATIONS",
+        footer_buttons=footer_buttons,
     )
     await message.reply_text(text, reply_markup=reply_markup)
 
@@ -135,25 +138,38 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
-    tutor = await load_tutor(user.id)
+    conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
 
     await query.answer()
     _, cbd = query.data.split()
 
-    cbd_state = cast(Dict[str, bool], tutor["notification_preferences"])
+    if conv_data.get("current_cbd_state"):
+        notification_preferences = conv_data["current_cbd_state"]
+    else:
+        tutor = await load_tutor(user.id)
+        notification_preferences = tutor["notification_preferences"]
+    
+    cbd_state = cast(Dict[str, bool], notification_preferences)
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
     footer_buttons = [
         InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU)),
         InlineKeyboardButton("Done", callback_data=f"MANAGE_NOTIFICATIONS done_{user.id}"),
     ]
-    get_markup = lambda cbd_state: (
-        build_checkbox_menu(cbd_state, cbd_text, "MANAGE_NOTIFICATIONS", footer_buttons=footer_buttons)
+    get_markup = lambda current_cbd_state: (
+        build_checkbox_menu(
+            cbd_state=current_cbd_state,
+            cbd_text=cbd_text,
+            cbd_prefix="MANAGE_NOTIFICATIONS",
+            footer_buttons=footer_buttons,
+        )
     )
 
     if cbd.startswith("done"):
         user_id = int(cbd.split("_")[-1])
+
         await update_tutor_field(user_id, "notification_preferences", cbd_state)
+        cast(Dict[str, bool], conv_data["current_cbd_state"]).clear()
 
         await query.delete_message()
         await context.bot.send_message(
@@ -166,6 +182,8 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         return END
     else:
         cbd_state[cbd] = not cbd_state[cbd]
+        conv_data["current_cbd_state"] = cbd_state
+
         try:
             await query.edit_message_reply_markup(reply_markup=get_markup(cbd_state))
         except BadRequest as exc:
@@ -213,7 +231,6 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     await query.answer()
     _, field = query.data.split()
 
-    
     current_value = tutor[field]
     text = (
         f"<b>{format_field_name(field)}</b>: {current_value}\n\n"
@@ -258,7 +275,7 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
             reply_markup=ReplyKeyboardRemove(),
         )
 
-    if selected_field == "name":
+    if selected_field == "full_name":
         await update_tutor_field(user.id, "first_name", match.group(1).capitalize())
         await update_tutor_field(user.id, "last_name", match.group(2).capitalize())
         

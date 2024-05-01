@@ -15,7 +15,7 @@ SUPPORT_GROUP_USERNAME = "temaribet_support/5"
 # Regexes and patterns
 JOB_POST_PATTERN = r"Job Opportunity"
 FIELD_VALIDATORS: Dict[str, Pattern] = {
-    "name": r"^([A-Za-z]+) ([A-Za-z]+)$",
+    "full_name": r"^([A-Za-z]+) ([A-Za-z]+)$",
     "gender": "^(Male|Female)$",
     "date_of_birth": r"\d{4}-\d{2}-\d{2}",
     "phone": r"^\+251\d{9}$",
