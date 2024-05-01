@@ -107,7 +107,7 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 
     return SELECTING_SETTINGS
 
-@wait(randomize=True)
+
 @typing
 async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
@@ -146,9 +146,11 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
 
     if conv_data.get("current_cbd_state"):
         notification_preferences = conv_data["current_cbd_state"]
+        is_selection_made = True  # User made a selection in this interaction
     else:
         tutor = await load_tutor(user.id)
         notification_preferences = tutor["notification_preferences"]
+        is_selection_made = False  # No selection made yet
     
     cbd_state = cast(Dict[str, bool], notification_preferences)
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
@@ -170,7 +172,8 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         user_id = int(cbd.split("_")[-1])
 
         await update_tutor_field(user_id, "notification_preferences", cbd_state)
-        cast(Dict[str, bool], conv_data["current_cbd_state"]).clear()
+        if is_selection_made:
+            cast(Dict[str, bool], conv_data["current_cbd_state"]).clear()
 
         await query.delete_message()
         await context.bot.send_message(
@@ -192,7 +195,6 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
             if "Message is not modified" not in exc.message:
                 raise exc
         
-@wait(randomize=True)
 @typing
 async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     message = update.message
@@ -213,9 +215,7 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional
         ) for field in tutor if field not in UNEDITABLE_FIELDS
     ]
 
-    footer_button = InlineKeyboardButton(
-        "« Back", callback_data=str(BACK_TO_MAIN_MENU)
-    )
+    footer_button = InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU))
     menu = arrange_menu(field_buttons, 2, footer_buttons=footer_button) 
     await message.reply_text(
         "Select the field you want to edit:",
