@@ -17,9 +17,9 @@ from telegram.ext import (
     filters,
 )
 
-from components.callbacks.notify import notifiy_via_telegram
 from components.core.functions.database import get_all_tutors
 from components.core.functions.decorators import wait, typing
+from components.modules.notification_channels import notify_via_telegram
 from components.utils.constants import ADMIN_USER_CHAT_IDS
 from components.utils.keyboard import arrange_menu
     
@@ -324,7 +324,7 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
             context.application.create_task(
                 asyncio.gather(
                     *(
-                        notifiy_via_telegram(
+                        notify_via_telegram(
                             user_id=user_id,
                             notification=notification,
                             reason="broadcast message",
@@ -397,7 +397,7 @@ async def notify_bot_update(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         context.application.create_task(
             asyncio.gather(
                 *(
-                    notifiy_via_telegram(
+                    notify_via_telegram(
                         user_id=user_id,
                         notificaiton=notification,
                         reason="bot update",
