@@ -20,7 +20,7 @@ from telegram.ext import (
 )
 
 from components.core.functions.database import get_tutor, update_tutor_field
-from components.core.functions.decorators import registration_required, wait, typing
+from components.core.functions.decorators import registration_required, typing
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
 from components.utils.util import format_field_name, get_validator_pattern
 
@@ -106,7 +106,6 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     await message.reply_text("Settings", reply_markup=reply_markup)
 
     return SELECTING_SETTINGS
-
 
 @typing
 async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:

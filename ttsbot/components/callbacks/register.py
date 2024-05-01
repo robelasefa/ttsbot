@@ -730,7 +730,6 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         footer_button = InlineKeyboardButton(
             "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}"
         )
-        
         reply_markup = build_checkbox_menu(
             cbd_state=cbd_state,
             cbd_text=cbd_text,
