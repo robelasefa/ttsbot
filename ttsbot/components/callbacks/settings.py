@@ -55,6 +55,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         "M": "Male",
         "F": "Female",
     }[tutor["gender"]]
+    dormitory = tutor["dormitory"] if tutor["dormitory"] else "Unset"
     tutoring_locations = ", ".join(tutor["tutoring_locations"])
     tutoring_grade_levels = ", ".join(tutor["tutoring_grade_levels"])
     tutoring_subjects = ", ".join(tutor["tutoring_subjects"])
@@ -72,7 +73,6 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         "date_of_birth": tutor["date_of_birth"],
         "email": tutor["email"],
         "location": tutor["location"],
-        "dormitory": tutor["dormitory"],
         "acadamic_status": tutor["acadamic_status"],
         "cgpa": tutor["cgpa"],
         "field_of_study": tutor["field_of_study"],
@@ -82,12 +82,13 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         "joined_at": tutor["joined_at"],
     }
 
-    # Create the final dict with transformed data and selected original data
+    # Create the final dict with transformed data
     transformed_data = {
         "full_name": full_name,
         "phone_1": phone_1,
         "phone_2": phone_2,
         "gender": gender,
+        "dormitory": dormitory,
         "tutoring_locations": tutoring_locations,
         "tutoring_grade_levels": tutoring_grade_levels,
         "tutoring_subjects": tutoring_subjects,
