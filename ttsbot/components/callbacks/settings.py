@@ -69,7 +69,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
     # Prepare a dict with potentially useful original data points
     original_data_subset = {
         "tutor_id": tutor["tutor_id"],
-        "tg_username": tutor["tg_username"],
+        "username": tutor["username"],
         "date_of_birth": tutor["date_of_birth"],
         "email": tutor["email"],
         "location": tutor["location"],
@@ -204,7 +204,7 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional
     UNEDITABLE_FIELDS = [
         "_id",
         "tutor_id",
-        "tg_username",
+        "username",
         "notification_preferences",
         "joined_at",
     ]
