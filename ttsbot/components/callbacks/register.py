@@ -40,14 +40,13 @@ from components.utils.util import (
 
 END = ConversationHandler.END
 (
-    START_OVER,
     START_CONVERSATION,
     RESTART_CONVERSATION,
     DESCRIBING_SELF,
     END_DESCRIBING,
     VALIDATE_CREDENTIALS,
     SETUP_NOTIFICATIONS,
-) = map(chr, range(7))
+) = map(chr, range(6))
 (
     ASK_NAME,
     ASK_GENDER,
@@ -66,7 +65,7 @@ END = ConversationHandler.END
     ASK_TUTORING_SUBJECTS,
     ASK_EMERGENCY_CONTACT_INFO,
     ASK_SELF_INTRODUCTION_ESSAY,
-) = map(chr, range(7, 24))
+) = map(chr, range(6, 23))
 
 def format_credentials(conv_data: Dict[str, Any]) -> str:
     """Helper function for formatting the gathered tutor info."""
@@ -93,62 +92,47 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user = update.effective_user
     chat = update.effective_chat
-    conv_data = cast(
-        Dict[str, Any],
-        context.user_data.setdefault("registeration_conv", {}),
-    )
+    context.user_data.setdefault("registeration_conv", {})
     
+    if (await get_tutor(user.id)):
+        text = (
+            "You have already registered. If you wish to edit your "
+            "profile, please use the /settings command."
+        )
+        await message.reply_text(text)
+        return END
+
+    text = (
+        f"👋 Hi <b>{user.first_name}</b>! Let's get to you know better!\n\n"
+        "Please provide some details to personalize your experience with us. "
+        "We kindly ask that you fill out all required information as there "
+        "are no optional fileds. Each piece of information is crucial for "
+        "us to assist you effectively.\n\n"
+        "As a friendly reminder, please ensure the accuracy of the information provided "
+        "as giving incorrect details is <strong>NOT</strong> permitted to maintain data integrity. "
+        "While changes may be allowed after the conversation ends, it's essential "
+        "to provide accurate details for an optimal experience. We encourage you to "
+        "double-check your information before finalizing.\n\n"
+        "Please note that for some fields, we have included examples to guide you on the "
+        "expected format. Kindly provide your information <strong>exactly as shown in the "
+        "examples</strong> to ensure accuracy.\n\n"
+        "After entering your information, you'll have the opportunity to review and revise "
+        "any details before finalizing. Your data accuracy is important to us!\n\n"
+        "When you're ready to get started, simply click the <b>Start</b> button below. Alternatively, "
+        "if you wish to cancel the conversation, feel free to use the command <b>/cancel</b>\n\n"
+        "Please don't hesitate to ask for clarification or assistance at any point during the process. "
+        f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">We are here</a></b> to guide you every step of the way.'   
+    )
     reply_markup = InlineKeyboardMarkup.from_button(
         InlineKeyboardButton("🚀 Start", callback_data=str(START_CONVERSATION))
     )
-    if not conv_data.get(START_OVER):
-        if (await get_tutor(user.id)):
-            text = (
-                "You have already registered. If you wish to edit your "
-                "profile, please use the /settings command."
-            )
-            await message.reply_text(text)
-            return END
-
-        text = (
-            f"👋 Hi <b>{user.first_name}</b>! Let's get to you know better!\n\n"
-            "Please provide some details to personalize your experience with us. "
-            "We kindly ask that you fill out all required information as there "
-            "are no optional fileds. Each piece of information is crucial for "
-            "us to assist you effectively.\n\n"
-            "As a friendly reminder, please ensure the accuracy of the information provided "
-            "as giving incorrect details is <strong>NOT</strong> permitted to maintain data integrity. "
-            "While changes may be allowed after the conversation ends, it's essential "
-            "to provide accurate details for an optimal experience. We encourage you to "
-            "double-check your information before finalizing.\n\n"
-            "Please note that for some fields, we have included examples to guide you on the "
-            "expected format. Kindly provide your information <strong>exactly as shown in the "
-            "examples</strong> to ensure accuracy.\n\n"
-            "After entering your information, you'll have the opportunity to review and revise "
-            "any details before finalizing. Your data accuracy is important to us!\n\n"
-            "When you're ready to get started, simply click the <b>Start</b> button below. Alternatively, "
-            "if you wish to cancel the conversation, feel free to use the command <b>/cancel</b>\n\n"
-            "Please don't hesitate to ask for clarification or assistance at any point during the process. "
-            f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">We are here</a></b> to guide you every step of the way.'   
-        )
-        await context.bot.send_message(
-            chat_id=chat.id,
-            text=text,
-            parse_mode=ParseMode.HTML,
-            reply_markup=reply_markup,
-            link_preview_options=LinkPreviewOptions(is_disabled=True),
-        )
-    else:
-        text = (
-            "Don't worry at all! We're here to help "
-            "you get everything right. <strong>Make sure you "
-            "provide your information accurately this time.</strong>"
-        )
-        query = update.callback_query
-        await query.answer()
-        await query.edit_message_text(
-            text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
-        )
+    await context.bot.send_message(
+        chat_id=chat.id,
+        text=text,
+        parse_mode=ParseMode.HTML,
+        reply_markup=reply_markup,
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )
 
     return DESCRIBING_SELF
 
@@ -165,7 +149,7 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    pattern = get_validator_pattern("name")
+    pattern = get_validator_pattern("full_name")
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         if " " not in user_input:
@@ -384,7 +368,7 @@ async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         "details of your dormitory. This information helps us match "
         "you with relevant job opportunities based on your location."
     )
-    reply_keyboard = [["I don't live in a dormitory."]]
+    reply_keyboard = [["Not a dorm resident"]]
     reply_markup = ReplyKeyboardMarkup(
         reply_keyboard, resize_keyboard=True, one_time_keyboard=True
     )
@@ -405,8 +389,8 @@ async def ask_for_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         await message.reply_text(text, do_quote=True)
         return
 
-    if user_input == "I don't live in a dormitory.":
-        conv_data["dormitory"] = "Not using"
+    if user_input == "Not a dorm resident":
+        conv_data["dormitory"] = "Unset"
     else:
         conv_data["dormitory"] = user_input
 
@@ -654,6 +638,7 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
 
 async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
+    chat = update.effective_chat
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
@@ -675,32 +660,46 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
 
     conv_data["self_introduction_essay"] = [user_input]
 
+    await chat.send_action(ChatAction.TYPING)
     text = (
         f"This is the information you have shared with us:"
-        f"\n\n<b>{"_" * 30}</b>\n\n{format_credentials(conv_data)}\n\n<b>{"_" * 30}</b>\n\n"
+        f"\n\n<b>{"_" * 35}</b>\n\n{format_credentials(conv_data)}\n\n<b>{"_" * 35}</b>\n\n"
         f"🔍 Please review the information provided. If everthing is correct, press "
         "<b>Contniue</b> to proceed. If you need to make changes or start over, "
         "press <b>Restart</b> to return to the beginning of the conversation."
     )
-    reply_markup = InlineKeyboardMarkup.from_column([
-        InlineKeyboardButton("🔄 Restart", callback_data=str(START_OVER)),
-        InlineKeyboardButton("▶ Continue", callback_data=str(VALIDATE_CREDENTIALS)),
-    ])
+    reply_markup = InlineKeyboardMarkup.from_column(
+        [
+            InlineKeyboardButton("Restart", callback_data=str(RESTART_CONVERSATION)),
+            InlineKeyboardButton("Continue", callback_data=str(VALIDATE_CREDENTIALS)),
+        ]
+    )
     await message.reply_html(text, reply_markup=reply_markup)
 
     return END_DESCRIBING
 
-async def restart_conv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+async def restart_conversation(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Restart a conversation."""
+    query = update.callback_query
     conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
-    
     conv_data.clear()
-    conv_data[START_OVER] = True
-    await register(update, context)
-    
-    return RESTART_CONVERSATION
 
-@wait("Validating Credentials...", sleep=3)
+    text = (
+        "Don't worry at all! We're here to help "
+        "you get everything right. <strong>Make sure you "
+        "provide your information accurately this time.</strong>"
+    )
+    reply_markup = InlineKeyboardMarkup.from_button(
+        InlineKeyboardButton("🚀 Start", callback_data=str(START_CONVERSATION))
+    )
+    await query.answer()
+    await query.edit_message_text(
+        text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
+    )
+    
+    return DESCRIBING_SELF
+
+@wait("Validating Credentials...", sleep=2)
 @typing
 async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
     """Validate tutor credentials and update tutor data."""
@@ -713,48 +712,46 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     await query.edit_message_reply_markup(None)
     
     async def finalize_credentials(conv_data: Dict[str, Any]) -> None:
-        """Finalize the credentials for a tutor and set the registration status."""    
+        """
+        Finalize tutor registration by storing data, setting notification preferences,
+        and prompting the user to select notification methods.
+        """
         await register_tutor(conv_data)
-                
-        await chat.send_action(ChatAction.TYPING)
-        await context.bot.send_message(
-            chat_id=chat.id,
-            text="🎉 <b>Congratulations! You've been registered as a tutor with us.</b>",
-            parse_mode=ParseMode.HTML,
-        )
 
         text = (
-            "Now, let's set up how you'd like to receive job post notifications. "
-            "Please select your preferred notification method:"
+            "Almost done!\n\nNow, let's set up how you'd like "
+            "to receive job post notifications. Please select "
+            "your preferred notification method:"
         )
-        
+        conv_data["notification_preferences"] = {"telegram": True, "sms": False}
         cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
         cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
-
+        
         footer_button = InlineKeyboardButton(
             "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}"
         )
+        
         reply_markup = build_checkbox_menu(
-            cbd_state, cbd_text, "SETUP_NOTIFICATIONS", footer_buttons=footer_button
+            cbd_state=cbd_state,
+            cbd_text=cbd_text,
+            cbd_prefix="SETUP_NOTIFICATIONS",
+            footer_buttons=footer_button,
         )
-
         await context.bot.send_message(
             chat.id, text=text, reply_markup=reply_markup
         )
 
+    # Prepare final tutor data
     conv_data["tutor_id"] = user.id
-    conv_data["tg_username"] = user.username
-    conv_data["dormitory"] = None if conv_data["dormitory"] == "Not using" else conv_data["dormitory"]
+    conv_data["username"] = user.username
+    conv_data["dormitory"] = None if conv_data["dormitory"] == "Unset" else conv_data["dormitory"]
     conv_data["phone"] = [conv_data["phone_1"], conv_data["phone_2"]]
     conv_data["tutoring_locations"] = cast(str, conv_data["tutoring_locations"]).split(", ")
     conv_data["tutoring_grade_levels"] = cast(str, conv_data["tutoring_grade_levels"]).split(", ")
     conv_data["tutoring_subjects"] = cast(str, conv_data["tutoring_subjects"]).split(", ")
     conv_data["self_introduction_essay"] = conv_data["self_introduction_essay"][0]
-    conv_data["notification_preferences"] = {
-            "telegram": True,
-            "sms": False,
-        }
     
+    # Check for unique fields
     is_unique = await check_unique_fields(conv_data)
     if not is_unique:
         text = (
@@ -775,51 +772,83 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         )
         return END
     
+    # Finalize registration process
     await finalize_credentials(conv_data)
     
     return SETUP_NOTIFICATIONS
 
 async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int | None:
     """
-    Sets up notifications for a tutor.
-    
-    Note:
-        - This function uses the same logic as in the `settings.py` file when the tutor wants 
-          to manage their notification settings. Here, it is used to set up notification 
-          preferences once the registration is finished.
+    Set up notifications for a tutor after finishing registration.
+
+    This function uses the same logic as in `settings.py` for managing notification preferences,
+    but here it's specifically used to set them up during registration completion.
     """
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
 
     await query.answer()
     _, cbd = query.data.split()
 
-    cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
+    if conv_data.get("current_cbd_state"):
+        notification_preferences = conv_data["current_cbd_state"]
+        is_selection_made = True  # User made a selection in this interaction
+    else:
+        notification_preferences = conv_data["notification_preferences"]
+        is_selection_made = False  # No selection made yet
+
+    cbd_state = cast(Dict[str, bool], notification_preferences)
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
     footer_button = InlineKeyboardButton(
         "Done", callback_data=f"SETUP_NOTIFICATIONS done_{user.id}",
     )
-    get_markup = lambda cbd_state: (
-        build_checkbox_menu(cbd_state, cbd_text, "SETUP_NOTIFICATIONS", footer_buttons=footer_button) 
+    get_markup = lambda current_cbd_state: (
+        build_checkbox_menu(
+            cbd_state=current_cbd_state,
+            cbd_text=cbd_text,
+            cbd_prefix="SETUP_NOTIFICATIONS",
+            footer_buttons=footer_button,
+        )
     )
 
     if cbd.startswith("done"):
         user_id = int(cbd.split("_")[-1])
-        await update_tutor_field(user_id, "notification_preferences", cbd_state)
 
-        await query.delete_message()
-        await context.bot.send_message(
-            chat_id=chat.id,
+        await update_tutor_field(user_id, "notification_preferences", cbd_state)
+        if is_selection_made:
+            cast(Dict[str, bool], conv_data["current_cbd_state"]).clear()
+
+        await query.edit_message_text(
             text="✅ Your <b>notification setting</b> has been successfully updated!",
             parse_mode=ParseMode.HTML,
         )
         
+        @wait(
+            "⌛️ <b>Finalizing your registration...  We'll notify you once it's complete.</b>",
+            sleep=6,
+        )
+        @typing
+        async def send_registration_congrats(_: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+            """Send a congratulations message to the tutor upon finishing registration."""
+            text = (
+                f"🎉 <b>Congratulations, {user.first_name}!\n\n"
+                "You have successfully completed your tutor registration process.</b>"
+            )
+            await context.bot.send_message(
+                chat.id, text=text, parse_mode=ParseMode.HTML
+            )
+        
+        # Send congratulations message
+        await send_registration_congrats(update, context)
+        
         return END
     else:
         cbd_state[cbd] = not cbd_state[cbd]
+        conv_data["current_cbd_state"] = cbd_state
+
         try:
             await query.edit_message_reply_markup(reply_markup=get_markup(cbd_state))
         except BadRequest as exc:
@@ -830,9 +859,9 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancel a conversation and clear conversation data."""
     message = update.message
-    conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
-    
+    conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])    
     conv_data.clear()
+
     await message.reply_text("Registration cancelled.")
     
     return END
@@ -841,9 +870,6 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 registeration_conv_handler = ConversationHandler(
         entry_points=[CommandHandler("register", register)],
         states={
-            RESTART_CONVERSATION: [
-                CallbackQueryHandler(register)
-            ],
             DESCRIBING_SELF: [
                 CallbackQueryHandler(describing_self, pattern="^" + str(START_CONVERSATION) + "$")
             ],
@@ -899,7 +925,7 @@ registeration_conv_handler = ConversationHandler(
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_self_introduction_essay)  
             ],
             END_DESCRIBING: [
-                CallbackQueryHandler(restart_conv, pattern="^" + str(START_OVER) + "$"),
+                CallbackQueryHandler(restart_conversation, pattern="^" + str(RESTART_CONVERSATION) + "$"),
                 CallbackQueryHandler(validate_credentials, pattern="^" + str(VALIDATE_CREDENTIALS) + "$"),
             ],
             SETUP_NOTIFICATIONS: [
