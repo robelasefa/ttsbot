@@ -40,7 +40,6 @@ async def register_tutor(tutor_data: Dict) -> None:
         "tutoring_subjects": tutor_data["tutoring_subjects"],
         "emergency_contact_info": tutor_data["emergency_contact_info"],
         "self_introduction_essay": tutor_data["self_introduction_essay"],
-        "notification_preferences": tutor_data["notification_preferences"],
         "joined_at": get_dtm_str().split(",")[0],
     }
     
