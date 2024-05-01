@@ -127,7 +127,9 @@ def wait(
                 wait_message_text = text
 
             # Send wait message and sleep (if needed)
-            wait_message = await context.bot.send_message(chat.id, wait_message_text)
+            wait_message = await context.bot.send_message(
+                chat.id, text=wait_message_text, parse_mode=ParseMode.HTML
+            )
             if sleep:
                 await asyncio.sleep(sleep)
 
