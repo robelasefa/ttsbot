@@ -141,7 +141,6 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
     chat = update.effective_chat
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
 
-    await query.answer()
     _, cbd = query.data.split()
 
     if conv_data.get("current_cbd_state"):
@@ -151,7 +150,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
         tutor = await load_tutor(user.id)
         notification_preferences = tutor["notification_preferences"]
         is_selection_made = False  # No selection made yet
-    
+
     cbd_state = cast(Dict[str, bool], notification_preferences)
     cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
@@ -171,19 +170,20 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
     if cbd.startswith("done"):
         user_id = int(cbd.split("_")[-1])
 
-        await update_tutor_field(user_id, "notification_preferences", cbd_state)
         if is_selection_made:
+            await update_tutor_field(user_id, "notification_preferences", cbd_state)
             cast(Dict[str, bool], conv_data["current_cbd_state"]).clear()
 
-        await query.delete_message()
-        await context.bot.send_message(
-            chat_id=chat.id,
-            text="✅ Your <b>notification setting</b> has been successfully updated!",
-            parse_mode=ParseMode.HTML,
-            reply_markup=ReplyKeyboardRemove(),
-        )
-        
-        return END
+            await query.delete_message()
+            await context.bot.send_message(
+                chat_id=chat.id,
+                text="✅ Your <b>notification setting</b> has been successfully updated!",
+                parse_mode=ParseMode.HTML,
+                reply_markup=ReplyKeyboardRemove(),
+            )
+            return END
+        else:
+            await query.answer("🤷‍♀️ No changes were detected. Try again!", cache_time=10)
     else:
         cbd_state[cbd] = not cbd_state[cbd]
         conv_data["current_cbd_state"] = cbd_state
@@ -194,7 +194,7 @@ async def manage_notifications_callback(update: Update, context: ContextTypes.DE
             # Ignore users clicking the button too quickly
             if "Message is not modified" not in exc.message:
                 raise exc
-        
+
 @typing
 async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     message = update.message
@@ -258,7 +258,9 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     selected_field = conv_data["selected_field"]
     if new_value == tutor[selected_field]:
         await message.reply_text(
-            "You didn't change anything. Please try again.", do_quote=True
+            "🤷‍♀️ No changes were detected. "
+            "Please make sure you've made some changes and try again.",
+            do_quote=True,
         )
         return
 
