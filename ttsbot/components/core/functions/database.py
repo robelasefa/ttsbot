@@ -57,7 +57,7 @@ async def update_tutor_field(
         {"$set": {field_key: new_value}},
     )
 
-async def check_unique_fields(tutor_data: Dict) -> bool:
+async def check_unique_fields(tutor_data: Dict[str, Any]) -> bool:
     """Check the uniqueness of specified fields for a new tutor."""
     # Aggregation pipeline to check if the provided phone or email already exists
     match_pipeline = [
