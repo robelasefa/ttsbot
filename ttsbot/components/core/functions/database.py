@@ -8,7 +8,7 @@ client = connect_to_mongodb()
 db = client["ttsbot_db"]
 collection = db["applied_tutors"]
 
-async def get_tutor(tutor_id: int) -> Dict[str, Any]:
+async def get_tutor(tutor_id: int) -> Dict[str, Any] | None:
     """Retrieve tutor data from the database based on a unique tutor ID."""
     tutor = await collection.find_one({"tutor_id": tutor_id})
     return tutor
