@@ -2,7 +2,6 @@ import html
 import json
 import logging
 import traceback
-from typing import Any
 
 from telegram import Update
 from telegram.ext import ContextTypes
