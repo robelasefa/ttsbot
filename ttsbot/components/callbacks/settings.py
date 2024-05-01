@@ -265,7 +265,8 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
         )
         return
 
-    match = cast(Match[str], re.search(get_validator_pattern(selected_field), new_value))
+    pattern = get_validator_pattern(selected_field)
+    match = cast(Match[str], re.search(pattern, new_value))
     if not match:
         await message.reply_text(
             "You entered an invalid value. Please try again.", do_quote=True
