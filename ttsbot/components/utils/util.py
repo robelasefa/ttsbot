@@ -1,7 +1,8 @@
 import os
 import html
+import logging
 import datetime
-from typing import Any, Dict, List, Pattern
+from typing import Any, Dict, List, Optional, Pattern
 
 from docx import Document
 from pypdf import PdfReader
@@ -14,7 +15,6 @@ from telegram import (
 )
 from telegram.ext import ContextTypes, ApplicationHandlerStop
 
-from components.core.functions.decorators import typing
 from components.utils.constants import (
     ADMIN_USER_CHAT_IDS,
     ERROR_CHANNEL_CHAT_ID,
@@ -24,12 +24,14 @@ from components.utils.constants import (
 )
 
 
+logger = logging.getLogger(__name__)
+
 def truncate_str(string: str, max_length: int) -> str:
     return (string[:max_length] + "...") if len(string) > max_length else string
 
 def get_dtm_str() -> str:
     return datetime.datetime.now().strftime("%Y-%m-%d, %I:%M%p")
-    
+
 async def raise_app_handler_stop(_: Update, __: ContextTypes.DEFAULT_TYPE) -> None:
     raise ApplicationHandlerStop
 
@@ -50,7 +52,7 @@ def build_command_list(
         return base_commands + admin_command
     elif private:
         return base_commands
-    
+
 async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
     Perform preliminary checks before processing any update received from Telegram server.
@@ -91,7 +93,7 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         )
         
         await raise_app_handler_stop(update, context)
-    
+
 def get_validator_pattern(field: str) -> Pattern:
     """Retrieve the regex pattern associated with the `field`, resolving any aliases if present."""
     FIELD_ALIASES = {"emergency_contact_information": "emergency_contact_info"}
@@ -114,20 +116,26 @@ def format_field_name(field: str) -> str:
     uppercase_words = {"cgpa", "sms"}
 
     return " ".join(
-        word.upper() if word in uppercase_words else (word.lower() if word in lowercase_words else word.title())
+        (
+            word.upper()
+            if word in uppercase_words
+            else (word.lower() if word in lowercase_words else word.title())
+        )
         for word in field.replace("_", " ").split()
     )
 
 def format_credentials(conv_data: Dict[str, Any]) -> str:
     """Helper function for formatting the gathered tutor info."""
-    # Refactor needed here - rename `escaped_dict`
+    # Refactor needed here
     escaped_dict = {}
     for key, value in conv_data.items():
         if isinstance(value, str):
             escaped_dict[key] = html.escape(value)
         else:
             escaped_dict[key] = value
-    escaped_dict["self_introduction_essay"] = truncate_str(conv_data["self_introduction_essay"], 150)
+    escaped_dict["self_introduction_essay"] = truncate_str(
+        escaped_dict["self_introduction_essay"], 150
+    )
 
     facts = []
     for key, value in escaped_dict.items():
@@ -136,8 +144,7 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
 
     return "\n\n".join(facts)
 
-@typing
-async def extract_self_introduction(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str | None:
+async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     """
     Extract self introduction essay text from a Telegram document file.
     Supported file formats: `.txt`, `.pdf`, `.docx`
@@ -152,59 +159,71 @@ async def extract_self_introduction(update: Update, context: ContextTypes.DEFAUL
         )
         return
 
-    # Get file information and download
-    file_info = await context.bot.get_file(message.document.file_id)
-    file_path = file_info.file_path
-    downloaded_file = await file_info.download_to_drive(
-        file_path=f"tutor_essay.{file_path.split('.')[-1]}"
-    )  # Download with custom filename
+    try:
+        # Get file information and download
+        file_info = await context.bot.get_file(message.document.file_id)
+        file_path = file_info.file_path
+        downloaded_file = await file_info.download_to_drive(
+            custom_path=f"tutor_essay.{file_path.split('.')[-1]}"
+        )  # Download with custom filename
 
-    # Validate file format
-    if not file_path.endswith((".txt", ".pdf", ".docx")):
+        # Validate file format
+        if not file_path.endswith((".txt", ".pdf", ".docx")):
+            await message.reply_text(
+                "Unsupported file format. Please use TXT, PDF, or DOCX.", do_quote=True
+            )
+            return
+
+        # Validate file size
+        file_size = os.stat(downloaded_file).st_size
+        if file_size > 10 * 1000000:
+            await message.reply_text(
+                "The uploaded file is too large! Maximum file size is 10MB.",
+                do_quote=True,
+            )
+            return
+
+        # Extract text based on file extension
+        essay_text = ""
+        if file_path.endswith(".txt"):
+            with open(downloaded_file, "r", encoding="utf-8") as f:
+                essay_text = f.read()
+        elif file_path.endswith(".pdf"):
+            with open(downloaded_file, "rb") as f:
+                pdf_reader = PdfReader(f)
+                content = [page.extract_text() for page in pdf_reader.pages]
+                essay_text = "\n".join(content)
+        elif file_path.endswith(".docx"):
+            with open(downloaded_file, "rb") as f:
+                document = Document(f)
+                content = [paragraph.text for paragraph in document.paragraphs]
+                essay_text = "\n".join(content)
+
+        # Validate word count
+        word_count = len(essay_text.split())
+        if word_count < 500 or word_count > 800:
+            text = (
+                f"Your essay is {word_count} words. "
+                "Please aim for a word count between 500 and 800 words."
+            )
+            await message.reply_text(text, do_quote=True)
+            return
+
+        # Successful extraction, return the essay text
+        return essay_text
+
+    except Exception as exc:
+        logger.error(f"Error extracting essay text: {exc}")
         await message.reply_text(
-            "Unsupported file format. Please use TXT, PDF, or DOCX.", do_quote=True
+            "An error occurred while processing your essay. Please try again.",
+            do_quote=True,
         )
-        return
+        return None
 
-    # Validate file size
-    file_size = os.stat(downloaded_file).st_size
-    if file_size < 2000000 or file_size > 10000000:
-        await message.reply_text("File size must be between 2MB and 10MB.", do_quote=True)
-        return
-
-    # Extract text based on file extension
-    essay_text = ""
-    if file_path.endswith(".txt"):
-        with open(downloaded_file, "r", encoding="utf-8") as f:
-            essay_text = f.read()
-    elif file_path.endswith(".pdf"):
-        with open(downloaded_file, "rb") as f:
-            pdf_reader = PdfReader(f)
-            content = [page.extract_text() for page in pdf_reader.pages]
-            essay_text = "\n".join(content)
-    elif file_path.endswith(".docx"):
-        with open(downloaded_file, "rb") as f:
-            document = Document(f)
-            content = [paragraph.text for paragraph in document.paragraphs]
-            essay_text = "\n".join(content)
-
-    # Validate word count
-    word_count = len(essay_text.split())
-    if word_count < 500 or word_count > 800:
-        text = (
-            f"Your essay is {word_count} words. "
-            "Please aim for a word count between 500 and 800 words."
-        )
-        await message.reply_text(text, do_quote=True)
-        return
-
-    # Remove downloaded file (if download was successful)
-    if os.path.exists(downloaded_file):
-        os.remove(downloaded_file)
-        
-    # Successful extraction, return the essay text
-    return essay_text
-
+    finally:
+        # Remove downloaded file (if download was successful)
+        if os.path.exists(downloaded_file):
+            os.remove(downloaded_file)
 
 async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     """Inform the user that the button is no longer available."""
