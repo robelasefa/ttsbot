@@ -69,7 +69,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
     )
 
     # Prepare a dict with potentially useful original data points
-    original_data_subset = {
+    original_data = {
         "tutor_id": tutor["tutor_id"],
         "username": tutor["username"],
         "date_of_birth": tutor["date_of_birth"],
@@ -97,7 +97,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         "emergency_contact_information": emergency_contact_info,
     }
 
-    return {**transformed_data, **original_data_subset}
+    return {**transformed_data, **original_data}
 
 @registration_required
 async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
