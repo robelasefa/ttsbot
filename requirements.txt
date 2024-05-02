@@ -1,5 +1,6 @@
 python-telegram-bot[callback-data, rate-limiter]==21.1.1
 motor[srv]==3.4.0
+mongopersistence==0.3.1
 python-dotenv==1.0.1
 retry==0.9.2
 pypdf==4.2.0

@@ -1,6 +1,7 @@
 import logging
 from typing import cast
 
+from mongopersistence import MongoPersistence
 from telegram import (
     Update,
     Bot,
@@ -24,6 +25,7 @@ from components import (
     TELEGRAM_API_TOKEN,
     DEV_TELEGRAM_API_TOKEN,
     DEV_MODE,
+    MONGODB_CONN_STRING,
 )
 from components.callbacks import (
     start,
@@ -104,6 +106,16 @@ def main():
     else:
         telegram_api_token = DEV_TELEGRAM_API_TOKEN
         
+    mongopersistence = MongoPersistence(
+        mongo_url=MONGODB_CONN_STRING,
+        db_name="ttsbot_db",
+        name_col_user_data="user_data",
+        name_col_chat_data="chat_data",
+        name_col_bot_data="bot_data",
+        create_col_if_not_exist=True,
+        ignore_general_data=["cache"],
+        load_on_flush=False,
+    )
     app = (
         ApplicationBuilder()
         .token(telegram_api_token)
