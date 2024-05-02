@@ -27,12 +27,15 @@ def send_action(action: ChatAction):
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
         @wraps(func)
-        async def wrapper_send_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        async def wrapper_send_action(
+            update: Update, context: ContextTypes.DEFAULT_TYPE, *args, **kwargs
+        ):
             chat = update.effective_chat
-            
+
             await chat.send_action(action)
-            
-            return await func(update, context)
+
+            return await func(update, context, *args, **kwargs)
+
         return wrapper_send_action
     return send_action_decorator
 
@@ -110,7 +113,9 @@ def wait(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
         @wraps(func)
-        async def wrapper_wait(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        async def wrapper_wait(
+            update: Update, context: ContextTypes.DEFAULT_TYPE, *args, **kwargs
+        ):
             chat = update.effective_chat
 
             # Validate and choose wait message
@@ -135,7 +140,8 @@ def wait(
 
             # Execute the decorated function and delete wait message after
             await wait_message.delete()
-            
-            return await func(update, context)
+
+            return await func(update, context, *args, **kwargs)
+
         return wrapper_wait
     return wait_decorator
