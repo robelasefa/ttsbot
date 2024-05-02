@@ -14,12 +14,14 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     """Notifies job posts to relevant tutors."""
     job_post = update.channel_post
 
-    if not re.search(JOB_POST_PATTERN, job_post.text, re.IGNORECASE):
+    if not job_post.text or not re.search(
+        JOB_POST_PATTERN, job_post.text, re.IGNORECASE
+    ):
         return
-    
+
     if (tutors := (await get_all_tutors())):
         notification = get_notification_for(job_post, "telegram")
-        
+
         context.application.create_task(
             asyncio.gather(
                 *(
