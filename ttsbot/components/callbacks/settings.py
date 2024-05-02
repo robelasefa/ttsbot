@@ -24,6 +24,7 @@ from components.core.functions.decorators import registration_required, typing
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
 from components.utils.constants import FIELD_NOT_PROVIDED
 from components.utils.util import (
+    extract_essay_text,
     format_field_name,
     get_validator_pattern,
     truncate_str,
@@ -237,7 +238,6 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     await query.answer()
     _, field = query.data.split()
 
-    # Refactor needed here
     current_value = tutor[field]
     if field == "self_introduction_essay":
         current_value = truncate_str(current_value, 150)
@@ -260,11 +260,20 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
 async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     message = update.message
     user = message.from_user
-    new_value = message.text
     conv_data = context.user_data["settings_conv"]
+    selected_field = conv_data["selected_field"]
     tutor = await load_tutor(user.id)
     
-    selected_field = conv_data["selected_field"]
+    # Handle self-introduction essay separately
+    if selected_field == "self_introduction_essay":
+        new_essay_text = await extract_essay_text(update, context)
+        if not new_essay_text:
+            return
+        new_value = new_essay_text
+    else:
+        new_value = message.text  
+    
+    # Check for unchanged value
     if new_value == tutor[selected_field]:
         text = (
             "🤷‍♀️ No changes were detected. "
@@ -297,6 +306,8 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
         
     elif selected_field == "phone_2":
         if new_value != tutor["phone_1"]:
+            if new_value == FIELD_NOT_PROVIDED:
+                new_value = None
             await update_tutor_field(user.id, "phone.1", new_value)
         else:
             text = (
@@ -312,6 +323,11 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
         }[new_value]
         await update_tutor_field(user.id, selected_field, gender)
             
+    elif selected_field == "dormitory":
+        if new_value == FIELD_NOT_PROVIDED:
+            new_value = None
+        await update_tutor_field(user.id, selected_field, new_value)
+        
     elif selected_field in ["tutoring_locations", "tutoring_grade_levels", "tutoring_subjects"]:
         await update_tutor_field(user.id, selected_field, new_value.split(", "))
         
