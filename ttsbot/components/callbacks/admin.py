@@ -40,7 +40,10 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     special_commands_section = "\n".join(
         f"• <code>!{command}</code> - {description}"
-        for command, description in [("stop", "Turn off the bot.")]
+        for command, description in [
+            ("maintenance", "Toggle the bot's maintenance mode."),
+            ("stop", "Turn off the bot."),
+        ]
     )
 
     admin_help_message = (
@@ -52,7 +55,6 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
     await message.reply_html(admin_help_message)
 
-@wait(randomize=True)
 @typing
 async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle maintenance mode functionality for the bot."""
@@ -69,7 +71,7 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         [
             InlineKeyboardButton(
                 f"Turn {"off" if maintenance_mode else "on"}",
-                callback_data=f"MAINTENANCE yes {1 if is_message else 2}",
+                callback_data=f"MAINTENANCE yes 1",
             ),
             InlineKeyboardButton("Cancel", callback_data="MAINTENANCE no _"),
         ]
