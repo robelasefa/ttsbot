@@ -52,7 +52,7 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
     await message.reply_html(admin_help_message)
 
-@wait(randomize=True, sleep=3)
+@wait(randomize=True)
 @typing
 async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle maintenance mode functionality for the bot."""
@@ -108,7 +108,7 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         else:
             await query.delete_message()
 
-@wait(randomize=True, sleep=2)
+@wait(randomize=True)
 @typing
 async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle the `!stop` command or callback query to stop the bot."""
