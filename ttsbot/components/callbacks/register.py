@@ -1,5 +1,4 @@
 import datetime
-import html
 import re
 from typing import Any, Dict, Match, cast
 
@@ -11,7 +10,7 @@ from telegram import (
     ReplyKeyboardMarkup,
     ReplyKeyboardRemove,
 )
-from telegram.constants import ParseMode, ChatAction
+from telegram.constants import ParseMode
 from telegram.error import BadRequest
 from telegram.ext import (
     ContextTypes,
@@ -32,9 +31,10 @@ from components.utils.constants import SUPPORT_GROUP_USERNAME, FIELD_NOT_PROVIDE
 from components.core.functions.decorators import typing, wait
 from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
-    truncate_str,
-    get_validator_pattern,
+    extract_self_introduction,
+    format_credentials,
     format_field_name,
+    get_validator_pattern,
 )
 
 
@@ -67,24 +67,6 @@ END = ConversationHandler.END
     ASK_SELF_INTRODUCTION_ESSAY,
 ) = map(chr, range(6, 23))
 
-def format_credentials(conv_data: Dict[str, Any]) -> str:
-    """Helper function for formatting the gathered tutor info."""
-    escaped_dict = {}
-    conv_data["essay"] = truncate_str(conv_data["self_introduction_essay"][0], 100)
-
-    for key, value in conv_data.items():
-        if isinstance(value, str):
-            escaped_dict[key] = html.escape(value)
-        else:
-            escaped_dict[key] = value
-    conv_data = escaped_dict
-
-    facts = []
-    for key, value in conv_data.items():
-        if isinstance(value, (str, int, float)) and not isinstance(value, bool):
-            facts.append(f"<b>{format_field_name(key)}</b>: {value}")
-
-    return "\n\n".join(facts)
 
 @typing
 async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
@@ -103,25 +85,14 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
         return END
 
     text = (
-        f"👋 Hi <b>{user.first_name}</b>! Let's get to you know better!\n\n"
-        "Please provide some details to personalize your experience with us. "
-        "We kindly ask that you fill out all required information as there "
-        "are no optional fileds. Each piece of information is crucial for "
-        "us to assist you effectively.\n\n"
-        "As a friendly reminder, please ensure the accuracy of the information provided "
-        "as giving incorrect details is <strong>NOT</strong> permitted to maintain data integrity. "
-        "While changes may be allowed after the conversation ends, it's essential "
-        "to provide accurate details for an optimal experience. We encourage you to "
-        "double-check your information before finalizing.\n\n"
-        "Please note that for some fields, we have included examples to guide you on the "
-        "expected format. Kindly provide your information <strong>exactly as shown in the "
-        "examples</strong> to ensure accuracy.\n\n"
-        "After entering your information, you'll have the opportunity to review and revise "
-        "any details before finalizing. Your data accuracy is important to us!\n\n"
-        "When you're ready to get started, simply click the <b>Start</b> button below. Alternatively, "
-        "if you wish to cancel the conversation, feel free to use the command <b>/cancel</b>\n\n"
-        "Please don't hesitate to ask for clarification or assistance at any point during the process. "
-        f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">We are here</a></b> to guide you every step of the way.'   
+        f"👋 Hi there, <b>{user.first_name}</b>!\n\n"
+        "To get started, answer some quick questions to personalize your experience. We'll ask "
+        "for some info to personalize your journey.\n\nHere's what to keep in mind:\n\n"
+        "Provide accurate details for a smooth experience. Double-check before finalizing! "
+        "We'll provide examples along the way for easy reference. "
+        "Ready to begin? Click <b>Start</b> or type /cancel to exit.\n\n"
+        "Got questions? Our support team is "
+        f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">here</a></b> to help'
     )
     reply_markup = InlineKeyboardMarkup.from_button(
         InlineKeyboardButton("🚀 Start", callback_data=str(START_CONVERSATION))
@@ -139,8 +110,14 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 async def describing_self(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     query = update.callback_query
 
+    text = (
+        "To get started, please provide your full name.\n\n"
+        "<b>Example</b>: Hirut Atlaw"
+    )
     await query.answer()
-    await query.edit_message_text("To get started, please provide your full name.")
+    await query.edit_message_text(
+        text, parse_mode=ParseMode.HTML
+    )
 
     return ASK_NAME
 
@@ -154,23 +131,22 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
     if not match:
         if " " not in user_input:
             text = (
-                "Invalid format. Make sure to provide both your "
-                "first name and last name separated by space."
+                "Looks like you're missing a space! Please enter "
+                "your first and last name separated by a space."
             )
         elif not user_input.replace(" ", "").isalpha():
             text = (
-                "Your name should only contain alphabetic characters. "
-                "Please check for any special characters or numbers. "
+                "Names can only have letters. Please "
+                "remove any special characters or numbers. "
             )
         elif len(user_input.split()) != 2:
             text = (
-                "Please provide exactly two names: your first "
-                "name and last name separated by a space."
+                "Just two names, please! Enter your first and last name separated by a space."
             )
         else:
             text = (
-                "There was an issue with the format of your name. "
-                "Please provide your first name and last name."
+                "Hmm, there seems to be an issue with your name "
+                "format. Please try entering your full name again"
             )
         await message.reply_text(text, do_quote=True)
         return
@@ -178,16 +154,11 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
     conv_data["first_name"] = match.group(1).capitalize()
     conv_data["last_name"] = match.group(2).capitalize()
 
-    reply_keyboard = [["Male", "Female"]]
-    reply_markup = ReplyKeyboardMarkup(
-        keyboard=reply_keyboard,
-        resize_keyboard=True,
-        one_time_keyboard=True,
-        input_field_placeholder="Male or Female",
+    text = (
+        "Please enter your phone number with the country code included.\n\n"
+        "<b>Example</b>: +251912345678"
     )
-    await message.reply_text(
-        "Please select your gender:", reply_markup=reply_markup
-    )
+    await message.reply_html(text)
 
     return ASK_PHONE_1
 
@@ -201,13 +172,13 @@ async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     if not match:
         if not user_input.startswith("+251"):
             text = (
-                "Invalid phone number format. Make sure "
-                "it starts with the country code (+251)."
+                "Phone numbers need a country code. Please "
+                "start with +251 and enter your full number."
             )
         else:
             text = (
-                "There was an issue with the format of your phone "
-                "number. Please provide a valid phone number."
+                "Hmm, there seems to be an issue with your phone "
+                "number format. Please try entering it again."
             )
         await message.reply_text(text, do_quote=True)
         return
@@ -232,28 +203,32 @@ async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     if not match:
         if not user_input.startswith("+251"):
             text = (
-                "Invalid phone number format. Make sure "
-                "it starts with the country code (+251)."
+                "Phone numbers need a country code. Please "
+                "start with +251 and enter your full number."
             )
         else:
             text = (
-                "There was an issue with the format of your phone "
-                "number. Please provide a valid phone number."
+                "Hmm, there seems to be an issue with your phone "
+                "number format. Please try entering it again."
             )
         await message.reply_text(text, do_quote=True)
         return
     
     if user_input == conv_data["phone_1"]:
         text = (
-            "Phone 2 cannot be the same as Phone 1. "
-            "Please provide distinct phone numbers."
+            "Looks like both phone numbers are identical. "
+            "Please enter a different phone number for Phone 2."
         )
         await message.reply_text(text, do_quote=True)
         return
 
     conv_data["phone_2"] = match.string
 
-    await message.reply_text("Please enter your email:")
+    text = (
+        "Please enter your email.\n\n"
+        "<b>Example</b>: example@domain.com"
+    )
+    await message.reply_html(text)
 
     return ASK_EMAIL
 
@@ -262,7 +237,12 @@ async def skip_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     conv_data = context.user_data["registeration_conv"]
     
     conv_data["phone_2"] = FIELD_NOT_PROVIDED
-    await message.reply_text("Please enter your email:")
+    
+    text = (
+        "Please enter your email.\n\n"
+        "<b>Example</b>: example@domain.com"
+    )
+    await message.reply_html(text)
     
     return ASK_EMAIL
 
@@ -275,31 +255,49 @@ async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> s
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         text = (
-            "Invalid email address format. Please enter a valid email address."
+            "That doesn't seem like a valid email address. Please double-check and try again."
         )
         await message.reply_text(text, do_quote=True)
         return
 
     conv_data["email"] = match.string
-
-    await message.reply_text("Please enter your current location:")
     
+    reply_keyboard = [["Male", "Female"]]
+    reply_markup = ReplyKeyboardMarkup(
+        keyboard=reply_keyboard,
+        resize_keyboard=True,
+        one_time_keyboard=True,
+        input_field_placeholder="Male or Female",
+    )
+    await message.reply_text(
+        "What's your gender identity? (Choose from buttons below)",
+        reply_markup=reply_markup,
+    )
+
     return ASK_GENDER
 
 async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
+
+    pattern = get_validator_pattern("gender")
+    match = cast(Match[str], re.match(pattern, user_input))
+    if not match:
+        text = (
+            "Please select your gender from the available options."
+        )
+        await message.reply_text(text, do_quote=True)
+        return
+
+    conv_data["gender"] = match.string
     
-    gender = {
-        "Male": "M",
-        "Female": "F",
-    }[user_input]
-    conv_data["gender"] = gender
-    
-    await message.reply_text(
-        "Please enter your age in YYYY-MM-DD format:",
-        reply_markup=ReplyKeyboardRemove(),
+    text = (
+        "Please enter your age in <code>YYYY-MM-DD</code> format.\n\n"
+        "<b>Example</b>: 1997-06-22"
+    )
+    await message.reply_html(
+        text, reply_markup=ReplyKeyboardRemove(),
     )
 
     return ASK_DATE_OF_BIRTH
@@ -314,14 +312,15 @@ async def ask_for_date_of_birth(update: Update, context: ContextTypes.DEFAULT_TY
     if not match:
         if not user_input.isdigit():
             text = (
-                "Invalid input. Please provide your date of birth in YYYY-MM-DD format."
+                "It looks like you entered something besides numbers. Please "
+                "enter your date of birth in <code>YYYY-MM-DD</code> format."
             )
         else:
             text = (
-                "There was an issue with the format of your age. "
-                "Please enter your date of birth in YYYY-MM-DD format."
+                "Hmm, that date format doesn't seem quite right. Please "
+                "enter your date of birth in <code>YYYY-MM-DD</code> format."
             )
-        await message.reply_text(text, do_quote=True)
+        await message.reply_html(text, do_quote=True)
         return
     
     current_date = datetime.date.today()
@@ -331,10 +330,10 @@ async def ask_for_date_of_birth(update: Update, context: ContextTypes.DEFAULT_TY
         tutor_dob = datetime.date(year, month, day)
     except ValueError:
         text = (
-            "There was an issue with the format of your age. "
-            "Please enter your date of birth in YYYY-MM-DD format."
+            "There was an issue with the format of your age. Please "
+            "enter your date of birth in <code>YYYY-MM-DD</code> format."
         )
-        await message.reply_text(text, do_quote=True)
+        await message.reply_html(text, do_quote=True)
         return
     
     tutor_age = (
@@ -345,23 +344,25 @@ async def ask_for_date_of_birth(update: Update, context: ContextTypes.DEFAULT_TY
    
     if int(tutor_age) < 18:
         text = (
-            "You must be at least 18 years old to "
-            "proceed. Please provide a valid age."
+            "To register as a tutor, you must be 18 years "
+            "old or older. Please enter a valid date of birth."
         )
         await message.reply_text(text, do_quote=True)
         return
     elif int(tutor_age) > 120:
         text = (
-            "Please provide a valid age below 120 years."
+            "The entered date of birth seems unlikely. Please enter a valid date of birth."
         )
         await message.reply_text(text, do_quote=True)
         return
 
     conv_data["date_of_birth"] = match.string
     
-    await message.reply_html(
-        "Please enter your phone number with the country code included."
+    text = (
+        "Please enter your current location.\n\n"
+        "<b>Example</b>: Ayat"
     )
+    await message.reply_html(text)
 
     return ASK_LOCATION
 
@@ -370,13 +371,24 @@ async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    conv_data["location"] = user_input
+    pattern = get_validator_pattern("location")
+    match = cast(Match[str], re.match(pattern, user_input))
+    if not match:
+        text = (
+            "Hmm, we couldn't recognize that location. "
+            "Please try entering a city or region."
+        )
+        await message.reply_text(text, do_quote=True)
+        return
+
+    conv_data["location"] = match.string
 
     text = (
         "If you reside in a dormitory, please provide your "
-        "dormitory details below. Otherwise, use /skip to proceed."
+        "dormitory details below. Otherwise, use /skip to proceed.\n\n"
+        "<b>Example</b>: 6 killo"
     )
-    await message.reply_text(text)
+    await message.reply_html(text)
 
     return ASK_DORMITORY
 
@@ -385,24 +397,28 @@ async def ask_for_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    if len(user_input) > 50:
-        text = (
-            "Dormitory name is too long. Please provide a "
-            "dormitory name with fewer than 50 characters."
-        )
+    pattern = get_validator_pattern("dormitory")
+    match = cast(Match[str], re.match(pattern, user_input))
+    if not match:
+        if len(user_input) > 50:
+            text = (
+                "The dormitory name seems a bit long! Please keep it under 50 characters."
+            )
+        else:
+            text = (
+                "We couldn't recognize that dormitory name. "
+                "Please try entering a valid dormitory name."
+            )
         await message.reply_text(text, do_quote=True)
         return
-    
-    conv_data["dormitory"] = user_input
+
+    conv_data["dormitory"] = match.string
 
     text = (
-        "Please enter the names of places near you where you "
-        "can easily provide tutoring. These locations should "
-        "be within a distance that's not more than one taxi "
-        "ride away in terms of both distance and cost from "
-        "Mexico-Bole in Addis Ababa. Proivde the names by "
-        "their common name for easier identification.\n"
-        "e.g, <b>Tulu Dimtu, Kilinto, Kaliti</b>"
+        "Where can you comfortably tutor students? Enter " 
+        "comma-separated common names of locations near you, "
+        "within a reasonable taxi ride from Mexico-Bole, Addis Ababa.\n\n"
+        "<b>Example</b>: Tulu Dimtu, Kilinto, Kaliti"
     )
     await message.reply_html(text)
 
@@ -413,14 +429,12 @@ async def skip_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     conv_data = context.user_data["registeration_conv"]
     
     conv_data["dormitory"] = FIELD_NOT_PROVIDED
+    
     text = (
-        "Please enter the names of places near you where you "
-        "can easily provide tutoring. These locations should "
-        "be within a distance that's not more than one taxi "
-        "ride away in terms of both distance and cost from "
-        "Mexico-Bole in Addis Ababa. Proivde the names by "
-        "their common name for easier identification.\n"
-        "e.g, <b>Tulu Dimtu, Kilinto, Kaliti</b>"
+        "Where can you comfortably tutor students? Enter " 
+        "comma-separated common names of locations near you, "
+        "within a reasonable taxi ride from Mexico-Bole, Addis Ababa.\n\n"
+        "<b>Example</b>: Tulu Dimtu, Kilinto, Kaliti"
     )
     await message.reply_html(text)
     
@@ -435,7 +449,8 @@ async def ask_for_tutoring_locations(update: Update, context: ContextTypes.DEFAU
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         text = (
-            "Invalid tutoring locations format. Please separate each location by a comma."
+            "The grade levels seem to be formatted incorrectly. "
+            "Please separate each grade level using commas."
         )
         await message.reply_text(text, do_quote=True)
         return
@@ -443,10 +458,7 @@ async def ask_for_tutoring_locations(update: Update, context: ContextTypes.DEFAU
     conv_data["tutoring_locations"] = match.string
 
     text = (
-        "Select one of the following options that best "
-        "describes your current acadamic status. This "
-        "information helps us understand your background "
-        "and expertise in tutoring."
+        "What's your current academic status? (Choose from buttons below)"
     )
     reply_keyboard = [
         ["College Student", "Teacher"],
@@ -464,13 +476,20 @@ async def ask_for_acadamic_status(update: Update, context: ContextTypes.DEFAULT_
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
     
-    conv_data["acadamic_status"] = user_input
+    pattern = get_validator_pattern("acadamic_status")
+    match = cast(Match[str], re.match(pattern, user_input))
+    if not match:
+        text = (
+            "Please select your academic status from the available options."
+        )
+        await message.reply_text(text, do_quote=True)
+        return
+
+    conv_data["acadamic_status"] = match.string
 
     text = (
-        "Please share your Cumulative Grade Point Average (CGPA) so "
-        "far. This helps us understand your academic achivements "
-        "and qualifications for tutoring opportunities.\n"
-        "e.g, <b>3.6</b>"
+        "What's your CGPA (GPA)?\n\n"
+        "<b>Example</b>: 3.7"
     )
     await message.reply_html(text, reply_markup=ReplyKeyboardRemove())
 
@@ -485,7 +504,7 @@ async def ask_for_cgpa(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         text = (
-            "Invalid CGPA format. Please enter a valid CGPA between 1 and 4."
+            "The CGPA seems to be outside the valid range. Please enter a CGPA between 1.0 and 4.0."
         )
         await message.reply_text(text, do_quote=True)
         return
@@ -493,10 +512,8 @@ async def ask_for_cgpa(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
     conv_data["cgpa"] = float(match.string)
 
     text = (
-        "Please specify your field of study or major. "
-        "This helps us match you with tutoring opportunities "
-        "that align with your acadamic background and expertise.\n"
-        "e.g, <b>Software Engineering</b>"
+        "What's your field of study (major)?\n\n"
+        "<b>Example</b>: Computer Science"
     )
     await message.reply_html(text)
 
@@ -507,22 +524,29 @@ async def ask_for_field_of_study(update: Update, context: ContextTypes.DEFAULT_T
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
     
-    if len(user_input) > 50:
-        text = (
-            "Field of study is too long. Please provide a "
-            "field of study with fewer than 50 characters."
-        )
+    pattern = get_validator_pattern("field_of_study")
+    match = cast(Match[str], re.match(pattern, user_input))
+    if not match:
+        if len(user_input) > 50:
+            text = (
+                "The field of study seems a bit long! Please keep it under 50 characters."
+            )
+        else:
+            text = (
+                "We couldn't recognize that field of study. "
+                "Please try entering a valid field."
+            )
         await message.reply_text(text, do_quote=True)
         return
+
+    conv_data["field_of_study"] = match.string
     
     text = (
         "Please enter the name of the college you "
-        "are currently attending or have attended.\n"
-        "e.g, <b>Ambo University</b>"
+        "are currently attending or have attended.\n\n"
+        "<b>Example</b>: Ambo University"
     )
     await message.reply_html(text)
-
-    conv_data["field_of_study"] = user_input
 
     return ASK_COLLEGE
 
@@ -531,19 +555,31 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    if len(user_input) > 50:
-        text = (
-            "College name is too long. Please provide a "
-            "field of study with fewer than 50 characters."
-        )
+    pattern = get_validator_pattern("college")
+    match = cast(Match[str], re.match(pattern, user_input))
+    if not match:
+        if len(user_input) > 50:
+            text = (
+                "The college name seems a bit long! Please keep it under 50 characters."
+            )
+        else:
+            text = (
+                "Hmm, we couldn't recognize that college name "
+                "Please try entering your college name again."
+            )
+            
         await message.reply_text(text, do_quote=True)
         return
 
-    conv_data["college"] = user_input
+    conv_data["college"] = match.string
 
     text = (
-        "Please indicate the grade levels you're interested in tutoring.\n"
-        "e.g, <b>11-12</b> or <b>KG-4</b> or <b>5-6, 9-10</b>"
+        "What grade levels are you comfortable tutoring? (Enter comma-separated values.)\n\n"
+        "<b>Examples</b>:\n"
+        "• 7: (Grade 7)\n"
+        "• 11-12: (Grades 11 to 12)\n"
+        "• KG-4: (Kindergarten to Grade 4)\n"
+        "• 5-6, 9-10: (Grades 5 to 6) and (Grades 9 to 10)\n"
     )
     await message.reply_html(text)
 
@@ -558,8 +594,7 @@ async def ask_for_tutoring_grade_levels(update: Update, context: ContextTypes.DE
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         text = (
-            "Invalid tutoring grade levels format. Please "
-            "enter each grade level in the correct format."
+            "The grade levels seem to be formatted incorrectly. Please try entering it again."
         )
         await message.reply_text(text, do_quote=True)
         return
@@ -567,8 +602,11 @@ async def ask_for_tutoring_grade_levels(update: Update, context: ContextTypes.DE
     conv_data["tutoring_grade_levels"] = match.string
 
     text = (
-        "Please list the subjects you excel in or are proficient at tutoring.\n"
-        "e.g, <b>Natural Science</b> or <b>History</b> or <b>Maths, Physics</b>"
+        "What subjects are you comfortable tutoring? (Enter comma-separated values)\n\n"
+        "<b>Examples</b>:\n"
+        "• Maths, Physics\n"
+        "• Natural Science\n"
+        "• Geography"
     )
     await message.reply_html(text)
 
@@ -583,7 +621,8 @@ async def ask_for_tutoring_subjects(update: Update, context: ContextTypes.DEFAUL
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         text = (
-            "Invalid tutoring subjects format. Please separate each subject by a comma."
+            "The subjects seem to be formatted incorrectly. "
+            "Please separate each subject by a comma."
         )
         await message.reply_text(text, do_quote=True)
         return
@@ -591,11 +630,10 @@ async def ask_for_tutoring_subjects(update: Update, context: ContextTypes.DEFAUL
     conv_data["tutoring_subjects"] = user_input
 
     text = (
-        "Please provide the contact information a person who "
-        "can be reached on your behalf in case of emergency. "
+        "In case of emergency, who can we contact?"
         "Enter the details in the following format:\n"
-        "<code>Name of the person | Relation | Phone number</code>\n"
-        "e.g, <b>Girum Haile | Uncle | +251994000000</b>"
+        "<code>Name | Relation | Phone Number</code>\n\n"
+        "<b>Example</b>: Girum Haile | Uncle | +251912345678"
     )
     await message.reply_html(text)
 
@@ -610,8 +648,8 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         text = (
-            "Invalid format for emergency contact information. Please follow "
-            "the format: <code>Name of the person | Relation | Phone number</code>"
+            "The emergency contact information seems to be missing some details. Please "
+            "enter it in this format:\n<code>Name | Relationship | Phone Number</code>"
         )
         await message.reply_html(text, do_quote=True)
         return
@@ -621,8 +659,8 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
         or match.group(4) == conv_data["phone_2"]
     ):
         text = (
-            "The emergency contact phone number cannot be the same as your "
-            "Phone 1 or Phone 2. Please provide distinct phone numbers."
+            "Looks like the emergency contact phone number matches one of your phone numbers. "
+            "Please provide a different phone number for your emergency contact."
         )
         await message.reply_text(
             text, do_quote=message.build_reply_arguments(match.group(4))
@@ -638,18 +676,20 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
     conv_data["emergency_contact_information"] = user_input
 
     text = (
-        "As a final step, let's dive a bit deeper into who you are. Please "
-        "take a moment to write an essay (between 500 to 800 words) introducing "
-        "yourself, your background, your passion for tutoring, and any other detail "
-        "you would like to share.\n\n"
-        "It would be great if you could include the following aspects in your essay:\n\n"
-        "1. <b>High School Education</b>: Please mention the name of the high school to "
-        "provide background on your educational journey.\n\n"
-        "2. <b>Skills</b>: Highlight any skills you possess, with a focus on your English "
-        "speaking proficiency.\n\n"
-        "3. <b>Teaching Philosophy</b>: Share your teaching philosophy or approach. This "
-        "could include your beliefs about education, methods you use to encourage students, "
-        "and your overall approach to tutoring."
+        "Tell us about yourself! (500-800 words)\n\n"
+        "We'd love to learn more about you beyond grades and qualifications. "
+        "Instead of typing an essay, you can upload a file (TXT, PDF, DOCX) "
+        "that introduces yourself and your passion for tutoring.\n\n"
+        "Here are some things you can cover:\n\n"
+        "• <b>Your background</b>: Briefly share your educational journey, "
+        "including your high school.\n"
+        "• <b>Your skills</b>: Highlight any skills that make you a great tutor, "
+        "especially your English proficiency.\n"
+        "• <b>Your teaching philosophy</b>: What's your approach to teaching and "
+        "motivating students?\n\n"
+        "Feel free to include any other details you think would be helpful for us to know!\n\n"
+        "<b>Allowed file formats</b>: TXT, PDF, DOCX\n"
+        "<b>Maximum file size</b>: [2MB - 10MB]"
     )
     await message.reply_html(text)
 
@@ -657,43 +697,35 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
 
 async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
-    chat = update.effective_chat
-    user_input = message.text
     conv_data = context.user_data["registeration_conv"]
 
-    word_count = len(user_input.split())
-    if word_count < 500:
-        text = (
-            "Your self-introduction essay is too short. "
-            "Please provide more details."
-        )
-        await message.reply_text(text, do_quote=True)
-        return
-    elif word_count > 800:
-        text = (
-            "Your self-introduction essay is too long. "
-            "Please limit your essay to 800 words."
-        )
-        await message.reply_text(text, do_quote=True)
+    # Call essay function to handle file upload and extraction
+    essay_text = await extract_self_introduction(update, context)
+    if essay_text is None:
         return
 
-    conv_data["self_introduction_essay"] = [user_input]
+    conv_data["self_introduction_essay"] = essay_text
 
-    await chat.send_action(ChatAction.TYPING)
-    text = (
-        f"This is the information you have shared with us:"
-        f"\n\n<b>{"_" * 35}</b>\n\n{format_credentials(conv_data)}\n\n<b>{"_" * 35}</b>\n\n"
-        f"🔍 Please review the information provided. If everthing is correct, press "
-        "<b>Contniue</b> to proceed. If you need to make changes or start over, "
-        "press <b>Restart</b> to return to the beginning of the conversation."
-    )
-    reply_markup = InlineKeyboardMarkup.from_column(
-        [
-            InlineKeyboardButton("Restart", callback_data=str(RESTART_CONVERSATION)),
-            InlineKeyboardButton("Continue", callback_data=str(VALIDATE_CREDENTIALS)),
-        ]
-    )
-    await message.reply_html(text, reply_markup=reply_markup)
+    @wait(randomize=True, sleep=1)
+    @typing
+    async def show_confirmation_message(conv_data: Dict[str, Any]) -> None:
+        text = (
+            f"This is the information you have shared with us:"
+            f"\n\n<b>{"_" * 35}</b>\n\n{format_credentials(conv_data)}\n\n<b>{"_" * 35}</b>\n\n"
+            f"🔍 Please review the information provided. If everthing is correct, press "
+            "<b>Contniue</b> to proceed. If you need to make changes or start over, "
+            "press <b>Restart</b> to return to the beginning of the conversation."
+        )
+        reply_markup = InlineKeyboardMarkup.from_column(
+            [
+                InlineKeyboardButton("Restart", callback_data=str(RESTART_CONVERSATION)),
+                InlineKeyboardButton("Continue", callback_data=str(VALIDATE_CREDENTIALS)),
+            ]
+        )
+        await message.reply_html(text, reply_markup=reply_markup)
+
+    # Display confirmation message
+    await show_confirmation_message(conv_data)
 
     return END_DESCRIBING
 
@@ -738,9 +770,8 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
         await register_tutor(conv_data)
 
         text = (
-            "Almost done!\n\nNow, let's set up how you'd like "
-            "to receive job post notifications. Please select "
-            "your preferred notification method:"
+            "Get notified about job openings!\n\n"
+            "Choose how you'd like to receive alerts for new tutoring opportunities:"
         )
         conv_data["notification_preferences"] = {"telegram": True, "sms": False}
         cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
@@ -765,23 +796,25 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     conv_data["dormitory"] = None if conv_data["dormitory"] == FIELD_NOT_PROVIDED else conv_data["dormitory"]
     conv_data["phone_2"] = None if conv_data["phone_2"] == FIELD_NOT_PROVIDED else conv_data["phone_2"]
     conv_data["phone"] = [conv_data["phone_1"], conv_data["phone_2"]]
+    conv_data["gender"] = {
+        "Male": "M",
+        "Female": "F",
+    }[conv_data["gender"]]
     conv_data["tutoring_locations"] = cast(str, conv_data["tutoring_locations"]).split(", ")
     conv_data["tutoring_grade_levels"] = cast(str, conv_data["tutoring_grade_levels"]).split(", ")
     conv_data["tutoring_subjects"] = cast(str, conv_data["tutoring_subjects"]).split(", ")
-    conv_data["self_introduction_essay"] = conv_data["self_introduction_essay"][0]
     
     # Check for unique fields
     is_unique = await check_unique_fields(conv_data)
     if not is_unique:
         text = (
-            "It seems like we already have similar contact information "
-            "on file.\n\n"
-            "Your provided phone number(s) or email address might already be "
-            "associated with another tutor in our database.\n\n"
-            "Please verify the accuracy of your details and consider checking "
-            "for any typos. If you believe there may have been a mistake or "
-            "need further assistance, feel free to reach out to our "
-            f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">Support Team</a></b>\n\n'
+            "Heads up! We might have a duplicate.\n\n"
+            "It looks like the phone number(s) or email address you provided "
+            "might already be associated with another tutor account.\n\n"
+            "Here's what you can do:\n\n"
+            "Double-check your information: Please review your details carefully for any typos. "
+            "Need help? If you're sure the information is correct or need further assistance, reach "
+            f'out to our <b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">Support Team</a></b>.\n\n'
             "Thank you for your understanding!"
         )
         await query.edit_message_text(

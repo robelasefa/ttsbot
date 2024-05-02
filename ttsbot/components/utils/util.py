@@ -1,6 +1,10 @@
+import os
+import html
 import datetime
-from typing import List, Pattern
+from typing import Any, Dict, List, Pattern
 
+from docx import Document
+from pypdf import PdfReader
 from telegram import (
     Update,
     BotCommand,
@@ -10,6 +14,7 @@ from telegram import (
 )
 from telegram.ext import ContextTypes, ApplicationHandlerStop
 
+from components.core.functions.decorators import typing
 from components.utils.constants import (
     ADMIN_USER_CHAT_IDS,
     ERROR_CHANNEL_CHAT_ID,
@@ -102,16 +107,104 @@ def get_validator_pattern(field: str) -> Pattern:
             return FIELD_VALIDATORS[resolved_field] 
     except UnboundLocalError:
         return ".*"
-    
+
 def format_field_name(field: str) -> str:
     """Format a field name for display."""
     lowercase_words = {"of"}
     uppercase_words = {"cgpa", "sms"}
-        
+
     return " ".join(
         word.upper() if word in uppercase_words else (word.lower() if word in lowercase_words else word.title())
         for word in field.replace("_", " ").split()
     )
+
+def format_credentials(conv_data: Dict[str, Any]) -> str:
+    """Helper function for formatting the gathered tutor info."""
+    # Refactor needed here - rename `escaped_dict`
+    escaped_dict = {}
+    for key, value in conv_data.items():
+        if isinstance(value, str):
+            escaped_dict[key] = html.escape(value)
+        else:
+            escaped_dict[key] = value
+    escaped_dict["self_introduction_essay"] = truncate_str(conv_data["self_introduction_essay"], 150)
+
+    facts = []
+    for key, value in escaped_dict.items():
+        if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+            facts.append(f"<b>{format_field_name(key)}</b>: {value}")
+
+    return "\n\n".join(facts)
+
+@typing
+async def extract_self_introduction(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str | None:
+    """
+    Extract self introduction essay text from a Telegram document file.
+    Supported file formats: `.txt`, `.pdf`, `.docx`
+    """
+    message = update.message
+
+    # Check if text is present or document is missing
+    if message.text or not message.document:
+        await message.reply_text(
+            "Please upload your self-introduction essay file (TXT, PDF, DOCX).",
+            do_quote=True,
+        )
+        return
+
+    # Get file information and download
+    file_info = await context.bot.get_file(message.document.file_id)
+    file_path = file_info.file_path
+    downloaded_file = await file_info.download_to_drive(
+        file_path=f"tutor_essay.{file_path.split('.')[-1]}"
+    )  # Download with custom filename
+
+    # Validate file format
+    if not file_path.endswith((".txt", ".pdf", ".docx")):
+        await message.reply_text(
+            "Unsupported file format. Please use TXT, PDF, or DOCX.", do_quote=True
+        )
+        return
+
+    # Validate file size
+    file_size = os.stat(downloaded_file).st_size
+    if file_size < 2000000 or file_size > 10000000:
+        await message.reply_text("File size must be between 2MB and 10MB.", do_quote=True)
+        return
+
+    # Extract text based on file extension
+    essay_text = ""
+    if file_path.endswith(".txt"):
+        with open(downloaded_file, "r", encoding="utf-8") as f:
+            essay_text = f.read()
+    elif file_path.endswith(".pdf"):
+        with open(downloaded_file, "rb") as f:
+            pdf_reader = PdfReader(f)
+            content = [page.extract_text() for page in pdf_reader.pages]
+            essay_text = "\n".join(content)
+    elif file_path.endswith(".docx"):
+        with open(downloaded_file, "rb") as f:
+            document = Document(f)
+            content = [paragraph.text for paragraph in document.paragraphs]
+            essay_text = "\n".join(content)
+
+    # Validate word count
+    word_count = len(essay_text.split())
+    if word_count < 500 or word_count > 800:
+        text = (
+            f"Your essay is {word_count} words. "
+            "Please aim for a word count between 500 and 800 words."
+        )
+        await message.reply_text(text, do_quote=True)
+        return
+
+    # Remove downloaded file (if download was successful)
+    if os.path.exists(downloaded_file):
+        os.remove(downloaded_file)
+        
+    # Successful extraction, return the essay text
+    return essay_text
+
 
 async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     """Inform the user that the button is no longer available."""

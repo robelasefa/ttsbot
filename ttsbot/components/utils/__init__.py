@@ -12,6 +12,8 @@ from components.utils.error_handler import error_handler
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
 from components.utils.util import (
     build_command_list,
+    extract_self_introduction,
+    format_credentials,
     format_field_name,
     get_dtm_str,
     get_validator_pattern,
@@ -21,6 +23,7 @@ from components.utils.util import (
     truncate_str,
     unpin_message_onclick,
 )
+
 
 __all__ = [
     "ADMIN_USER_CHAT_IDS",
@@ -35,6 +38,8 @@ __all__ = [
     "arrange_menu",
     "build_checkbox_menu",
     "build_command_list",
+    "extract_self_introduction",
+    "format_credentials",
     "format_field_name",
     "get_dtm_str",
     "get_validator_pattern",

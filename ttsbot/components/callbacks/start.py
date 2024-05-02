@@ -18,6 +18,15 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "simply use the /register command to get started.\n\n"
         "🚀 Let's work together to empower students and shape the future of education! 💪📚"
     )
+    """
+    **Hi there! **
+
+    Temaribet Tutoring Services (TTS) connects you with students & job opportunities.
+
+    Get notified instantly: New postings & alerts on Telegram & SMS.
+
+    Ready to join? Use /register to get started.
+    """
     await message.reply_html(
         text=start_message,
         link_preview_options=LinkPreviewOptions(is_disabled=True),

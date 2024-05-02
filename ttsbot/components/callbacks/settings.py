@@ -23,7 +23,11 @@ from components.core.functions.database import get_tutor, update_tutor_field
 from components.core.functions.decorators import registration_required, typing
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
 from components.utils.constants import FIELD_NOT_PROVIDED
-from components.utils.util import format_field_name, get_validator_pattern
+from components.utils.util import (
+    format_field_name,
+    get_validator_pattern,
+    truncate_str,
+)
 
 
 END = ConversationHandler.END
@@ -233,9 +237,13 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     await query.answer()
     _, field = query.data.split()
 
+    # Refactor needed here
     current_value = tutor[field]
+    if field == "self_introduction_essay":
+        current_value = truncate_str(current_value, 150)
     text = (
-        f"<b>{format_field_name(field)}</b>: {current_value}\n\n"
+        f"<b>{format_field_name(field)}</b>: "
+        f"{"\n" if field == "self_introduction_essay" else ""}{current_value}\n\n"
         f"Enter your new {format_field_name(field).lower()}:"
     )
     reply_markup = InlineKeyboardMarkup.from_button(
@@ -258,11 +266,11 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     
     selected_field = conv_data["selected_field"]
     if new_value == tutor[selected_field]:
-        await message.reply_text(
+        text = (
             "🤷‍♀️ No changes were detected. "
-            "Please make sure you've made some changes and try again.",
-            do_quote=True,
+            "Please make sure you've made some changes and try again."
         )
+        await message.reply_text(text, do_quote=True)
         return
 
     pattern = get_validator_pattern(selected_field)
@@ -281,21 +289,21 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
         if new_value != tutor["phone_2"]:
             await update_tutor_field(user.id, "phone.0", new_value)
         else:
-            await message.reply_text(
-                "Phone 1 cannot be the same as Phone 2. "
-                "Please provide distinct phone numbers.",
-                do_quote=True,
-            )    
+            text = (
+                "Looks like both phone numbers are identical. "
+                "Please enter a different phone number for Phone 1."
+            )
+            await message.reply_text(text, do_quote=True)
         
     elif selected_field == "phone_2":
         if new_value != tutor["phone_1"]:
             await update_tutor_field(user.id, "phone.1", new_value)
         else:
-            await message.reply_text(
-                "Phone 2 cannot be the same as Phone 1. "
-                "Please provide distinct phone numbers.",
-                do_quote=True,
+            text = (
+                "Looks like both phone numbers are identical. "
+                "Please enter a different phone number for Phone 2."
             )
+            await message.reply_text(text, do_quote=True)
 
     elif selected_field == "gender":
         gender = {
@@ -316,8 +324,8 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
             or match.group(4) == tutor["phone_2"]
         ):
             text = (
-                "The emergency contact phone number cannot be the same as your "
-                "Phone 1 or Phone 2. Please provide distinct phone numbers."    
+                "Looks like the emergency contact phone number matches one of your phone numbers. "
+                "Please provide a different phone number for your emergency contact."
             )
             await message.reply_text(
                 text, do_quote=message.build_reply_arguments(match.group(4))
@@ -342,7 +350,7 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
     
     return END
 
-async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+async def done(update: Update, _: ContextTypes.DEFAULT_TYPE) -> int:
     """
     Handle the `Done` callback_data, replying to a message with the given text and 
     removing the reply keyboard and returns the `END` constant.
