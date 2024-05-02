@@ -31,7 +31,7 @@ from components.utils.constants import SUPPORT_GROUP_USERNAME, FIELD_NOT_PROVIDE
 from components.core.functions.decorators import typing, wait
 from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
-    extract_self_introduction,
+    extract_essay_text,
     format_credentials,
     format_field_name,
     get_validator_pattern,
@@ -576,7 +576,6 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     text = (
         "What grade levels are you comfortable tutoring? (Enter comma-separated values.)\n\n"
         "<b>Examples</b>:\n"
-        "• 7: (Grade 7)\n"
         "• 11-12: (Grades 11 to 12)\n"
         "• KG-4: (Kindergarten to Grade 4)\n"
         "• 5-6, 9-10: (Grades 5 to 6) and (Grades 9 to 10)\n"
@@ -630,7 +629,7 @@ async def ask_for_tutoring_subjects(update: Update, context: ContextTypes.DEFAUL
     conv_data["tutoring_subjects"] = user_input
 
     text = (
-        "In case of emergency, who can we contact?"
+        "In case of emergency, who can we contact? "
         "Enter the details in the following format:\n"
         "<code>Name | Relation | Phone Number</code>\n\n"
         "<b>Example</b>: Girum Haile | Uncle | +251912345678"
@@ -689,7 +688,7 @@ async def ask_for_emergency_contact_info(update: Update, context: ContextTypes.D
         "motivating students?\n\n"
         "Feel free to include any other details you think would be helpful for us to know!\n\n"
         "<b>Allowed file formats</b>: TXT, PDF, DOCX\n"
-        "<b>Maximum file size</b>: [2MB - 10MB]"
+        "<b>Maximum file size</b>: 10MB"
     )
     await message.reply_html(text)
 
@@ -699,8 +698,8 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
     message = update.message
     conv_data = context.user_data["registeration_conv"]
 
-    # Call essay function to handle file upload and extraction
-    essay_text = await extract_self_introduction(update, context)
+    # Call function to handle file upload and extraction
+    essay_text = await extract_essay_text(update, context)
     if essay_text is None:
         return
 
@@ -708,7 +707,7 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
 
     @wait(randomize=True, sleep=1)
     @typing
-    async def show_confirmation_message(conv_data: Dict[str, Any]) -> None:
+    async def show_confirmation_message(_, __, conv_data: Dict[str, Any]) -> None:
         text = (
             f"This is the information you have shared with us:"
             f"\n\n<b>{"_" * 35}</b>\n\n{format_credentials(conv_data)}\n\n<b>{"_" * 35}</b>\n\n"
@@ -725,7 +724,7 @@ async def ask_for_self_introduction_essay(update: Update, context: ContextTypes.
         await message.reply_html(text, reply_markup=reply_markup)
 
     # Display confirmation message
-    await show_confirmation_message(conv_data)
+    await show_confirmation_message(update, context, conv_data)
 
     return END_DESCRIBING
 
@@ -882,7 +881,6 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
             "⌛️ <b>Finalizing your registration...  We'll notify you once it's complete.</b>",
             sleep=6,
         )
-        @typing
         async def send_registration_congrats(_: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             """Send a congratulations message to the tutor upon finishing registration."""
             text = (
@@ -914,7 +912,7 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])    
     conv_data.clear()
 
-    await message.reply_text("Registration cancelled.")
+    await message.reply_text("Alright, registration canceled. See you next time!")
     
     return END
 
@@ -939,7 +937,7 @@ registeration_conv_handler = ConversationHandler(
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_email)
             ],
             ASK_GENDER: [
-                MessageHandler(filters.Regex(get_validator_pattern("gender")), ask_for_gender)
+                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_gender)
             ],
             ASK_DATE_OF_BIRTH: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_date_of_birth)
@@ -955,7 +953,7 @@ registeration_conv_handler = ConversationHandler(
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_tutoring_locations)
             ],
             ASK_ACADAMIC_STATUS: [
-                MessageHandler(filters.Regex(get_validator_pattern("acadamic_status")), ask_for_acadamic_status)
+                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_acadamic_status)
             ],
             ASK_CGPA: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_cgpa)
@@ -976,7 +974,10 @@ registeration_conv_handler = ConversationHandler(
                 MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_emergency_contact_info)
             ],
             ASK_SELF_INTRODUCTION_ESSAY: [
-                MessageHandler(filters.TEXT & ~filters.COMMAND, ask_for_self_introduction_essay)  
+                MessageHandler(
+                    filters.TEXT | filters.Document.ALL | filters.PHOTO & ~filters.COMMAND,
+                    ask_for_self_introduction_essay,
+                )  
             ],
             END_DESCRIBING: [
                 CallbackQueryHandler(restart_conversation, pattern="^" + str(RESTART_CONVERSATION) + "$"),
