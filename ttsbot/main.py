@@ -122,6 +122,7 @@ def main():
         .post_init(post_init)
         .post_stop(post_stop)
         .arbitrary_callback_data(True)
+        .persistence(mongopersistence)
         .rate_limiter(AIORateLimiter(max_retries=10))
         .build()
     )
