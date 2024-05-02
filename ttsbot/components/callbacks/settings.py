@@ -422,7 +422,7 @@ settings_conv_handler = ConversationHandler(
             ],
             EDIT_PROFILE_RECEIVE: [
                 MessageHandler(
-                    filters.TEXT | filters.Document.ALL | filters.PHOTO & ~filters.COMMAND,
+                    filters.TEXT & ~filters.COMMAND | filters.Document.ALL | filters.PHOTO,
                     edit_profile_receive,
                 ),
                 CallbackQueryHandler(back, pattern=str(BACK_TO_MAIN_MENU)),

@@ -975,7 +975,7 @@ registeration_conv_handler = ConversationHandler(
             ],
             ASK_SELF_INTRODUCTION_ESSAY: [
                 MessageHandler(
-                    filters.TEXT | filters.Document.ALL | filters.PHOTO & ~filters.COMMAND,
+                    filters.TEXT & ~filters.COMMAND | filters.Document.ALL | filters.PHOTO,
                     ask_for_self_introduction_essay,
                 )  
             ],
