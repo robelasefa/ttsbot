@@ -59,46 +59,51 @@ def build_command_list(
 
 async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
-    Perform preliminary checks before processing any update received from Telegram server.
-    It acts as the initial gatekeeper for incoming updates validating them before any other
-    handlers registered in the bot are invoked.
+    Perform preliminary checks before processing any update. Acts as a gatekeeper for incoming
+    updates, validating them before any other handlers registered in the bot are invoked.
     """
-    # Don't handle messages that were sent in the error channel
-    if chat := update.effective_chat:
-        if chat.id == ERROR_CHANNEL_CHAT_ID:
-            await raise_app_handler_stop(update, context)
-
-    # Restrict bot functionality to members of the job posting channel,
-    # prompting non-members to join before proceeding.
-    if chat := update.effective_chat:
-        if not chat.type == chat.PRIVATE:
-            return
-
-    user = update.effective_user
-    if user.id in ADMIN_USER_CHAT_IDS:
+    # Check for updates from error channel and stop processing if needed
+    if update.effective_chat and update.effective_chat.id == ERROR_CHANNEL_CHAT_ID:
+        await raise_app_handler_stop(update, context)
         return
 
-    member = await context.bot.get_chat_member(
-        chat_id=JOB_POST_CHANNEL_CHAT_ID,
-        user_id=user.id,
-    )
+    # Skip checks for admins
+    if update.effective_user.id in ADMIN_USER_CHAT_IDS:
+        return
 
-    if not member.status in [
-        ChatMember.ADMINISTRATOR,
-        ChatMember.OWNER,
-        ChatMember.MEMBER,
-    ]:
-        reply_markup = InlineKeyboardMarkup.from_button(
-            InlineKeyboardButton(
-                "📢 Join Our Channnel 📢", url=f"https://t.me/{JOB_POST_CHANNEL_USERNAME}"
+    # Check for private chat and bot maintenance mode
+    if update.effective_chat and update.effective_chat.type == update.effective_chat.PRIVATE:
+        # Check bot maintenance mode
+        if context.bot_data.get("bot_under_maintenance", False):
+            text = (
+                f"<b>{context.bot.first_name}</b> is currently on a break. "
+                "Give it a moment and try again later."
             )
-        )
-        await update.message.reply_text(
-            "To use the bot, please subscribe to our channel first and give it another try.",
-            reply_markup=reply_markup,
+            await update.message.reply_html(text)
+            await raise_app_handler_stop(update, context)
+            return
+
+        # Check subscription for non-admin private chats
+        member = await context.bot.get_chat_member(
+            chat_id=JOB_POST_CHANNEL_CHAT_ID, user_id=update.effective_user.id
         )
 
-        await raise_app_handler_stop(update, context)
+        if not member.status in [
+            ChatMember.ADMINISTRATOR,
+            ChatMember.OWNER,
+            ChatMember.MEMBER,
+        ]:
+            reply_markup = InlineKeyboardMarkup.from_button(
+                InlineKeyboardButton(
+                    "📢 Join Our Channnel 📢", url=f"https://t.me/{JOB_POST_CHANNEL_USERNAME}"
+                )
+            )
+            await update.message.reply_text(
+                "To use the bot, please subscribe to our channel first and give it another try.",
+                reply_markup=reply_markup,
+            )
+
+            await raise_app_handler_stop(update, context)
 
 
 def get_validator_pattern(field: str) -> Pattern:
@@ -248,7 +253,7 @@ async def unpin_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) ->
 
     await query.answer()
     await query.unpin_message()
-    
+
 async def delete_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     """Delete message containing inline button when the button is clicked."""
     query = update.callback_query
