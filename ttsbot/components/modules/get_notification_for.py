@@ -1,10 +1,6 @@
-from typing import Literal, Union, Dict
+from typing import Dict, Literal, Union
 
-from telegram import (
-    Message,
-    InlineKeyboardMarkup,
-    InlineKeyboardButton,
-)
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 
 def get_notification_for(
@@ -15,7 +11,7 @@ def get_notification_for(
     Generate a notification message for a job posting, tailored for either Telegram or SMS delivery.
     """
     post_url = f"https://t.me/{post.chat.username}/{post.id}"
-    
+
     if for_ == "telegram":
         footer = (
             "<b>If the location is suitable for you or if the job aligns "
@@ -30,7 +26,7 @@ def get_notification_for(
             "text": post_text,
             "reply_markup": reply_markup,
         }
-        
+
     elif for_ == "sms":
         footer = (
             "If the location is suitable for you or if the job aligns "
@@ -40,5 +36,5 @@ def get_notification_for(
         post_text = post.text + "\n\n" + footer
 
         return {
-           "text": post_text,
+            "text": post_text,
         }
