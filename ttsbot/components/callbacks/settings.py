@@ -427,7 +427,6 @@ settings_conv_handler = ConversationHandler(
                 ),
                 CallbackQueryHandler(back, pattern=str(BACK_TO_MAIN_MENU)),
             ]
-
         },
         fallbacks=[CommandHandler("cancel", cancel)],
         name="settings_conv",
