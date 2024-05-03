@@ -1,19 +1,19 @@
 import asyncio
 import random
 from functools import wraps
-from typing import Any, List, Callable, Coroutine, Optional, Union
+from typing import Any, Callable, Coroutine, List, Optional, Union
 
-from telegram import Update, LinkPreviewOptions
-from telegram.ext import ContextTypes
+from telegram import LinkPreviewOptions, Update
 from telegram.constants import ChatAction, ParseMode
+from telegram.ext import ContextTypes
 
-from components.utils.constants import SUPPORT_GROUP_USERNAME
 from components.core.functions.database import get_tutor
+from components.utils.constants import SUPPORT_GROUP_USERNAME
 
 
 def send_action(action: ChatAction):
     """
-    Decorator that sends a chat action to indicate ongoing processing before 
+    Decorator that sends a chat action to indicate ongoing processing before
     executing the decorated function.
 
     Args:
@@ -23,6 +23,7 @@ def send_action(action: ChatAction):
         Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The decorated
             function with the added chat action functionality.
     """
+
     def send_action_decorator(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
     ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
@@ -37,17 +38,20 @@ def send_action(action: ChatAction):
             return await func(update, context, *args, **kwargs)
 
         return wrapper_send_action
+
     return send_action_decorator
+
 
 typing = send_action(ChatAction.TYPING)
 """Send `typing` action while processing `func` callback."""
+
 
 def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
 ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
     """
     Decorator that enforces user registration before accessing specific features or services within the bot.
-    
+
     Args:
         func (Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]):
             The decorated function that requires user registration.
@@ -56,12 +60,13 @@ def registration_required(
         Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The wrapped
         function with registration check and redirection logic.
     """
+
     @wraps(func)
     @typing
     async def wrapper_registration_required(update: Update, context: ContextTypes.DEFAULT_TYPE):
         user = update.effective_user
         chat = update.effective_chat
-        
+
         text = (
             "It seems like you haven't registered as a "
             "tutor yet. To access certain features and services, please "
@@ -71,7 +76,7 @@ def registration_required(
             f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">Let us know</a></b> '
             "if you need any assistance along the way!"
         )
-        
+
         if not (await get_tutor(user.id)):
             await context.bot.send_message(
                 chat_id=chat.id,
@@ -80,9 +85,11 @@ def registration_required(
                 link_preview_options=LinkPreviewOptions(is_disabled=True),
             )
             return None
-        
+
         return await func(update, context)
+
     return wrapper_registration_required
+
 
 def wait(
     text: Optional[Union[str, List[str]]] = None,
@@ -101,7 +108,7 @@ def wait(
                                     Defaults to False.
         sleep (int, optional): Number of seconds to pause execution before calling the decorated function.
                                 Defaults to None.
-        random_texts (List[str], optional): Default list of messages to choose from if `text` is not provided 
+        random_texts (List[str], optional): Default list of messages to choose from if `text` is not provided
                                             and `randomize` is True. Defaults to ["Please wait...", "Wait a minute...", "Just a sec..."].
 
     Returns:
@@ -144,4 +151,5 @@ def wait(
             return await func(update, context, *args, **kwargs)
 
         return wrapper_wait
+
     return wait_decorator

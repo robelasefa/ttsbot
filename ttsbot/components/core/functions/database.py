@@ -3,21 +3,23 @@ from typing import Any, Dict, List, Optional, Union
 from components.core.clients.mongodb import connect_to_mongodb
 from components.utils.util import get_dtm_str
 
-
 client = connect_to_mongodb()
 db = client["ttsbot_db"]
 collection = db["applied_tutors"]
+
 
 async def get_tutor(tutor_id: int) -> Optional[Dict[str, Any]]:
     """Retrieve tutor data from the database based on a unique tutor ID."""
     tutor = await collection.find_one({"tutor_id": tutor_id})
     return tutor
 
+
 async def get_all_tutors() -> List[Dict[str, Any]]:
     """Retrieves all tutors' data from the database collection."""
     all_tutors = await collection.find().to_list(length=None)
     return all_tutors
-           
+
+
 async def register_tutor(tutor_data: Dict[str, Any]) -> None:
     """Register a tutor in the database using the tutor's data."""
     new_tutor = {
@@ -42,8 +44,9 @@ async def register_tutor(tutor_data: Dict[str, Any]) -> None:
         "self_introduction_essay": tutor_data["self_introduction_essay"],
         "joined_at": get_dtm_str().split(",")[0],
     }
-    
+
     await collection.insert_one(new_tutor)
+
 
 async def update_tutor_field(
     tutor_id: int,
@@ -56,18 +59,23 @@ async def update_tutor_field(
         {"$set": {field_key: new_value}},
     )
 
+
 async def check_unique_fields(tutor_data: Dict[str, Any]) -> bool:
     """Check the uniqueness of specified fields for a new tutor."""
     # Aggregation pipeline to check if the provided phone or email already exists
     match_pipeline = [
-        {"$match": {"$or": [
-            {"tutor_id": tutor_data["tutor_id"]},
-            {"phone.0": tutor_data["phone"][0]},
-            {"phone.1": tutor_data["phone"][1]},
-            {"email": tutor_data["email"]},
-            {"emergency_contact_info.phone": tutor_data["emergency_contact_info"]["phone"]}
-        ]}},
-        {"$group": {"_id": None, "count": {"$sum": 1}}}
+        {
+            "$match": {
+                "$or": [
+                    {"tutor_id": tutor_data["tutor_id"]},
+                    {"phone.0": tutor_data["phone"][0]},
+                    {"phone.1": tutor_data["phone"][1]},
+                    {"email": tutor_data["email"]},
+                    {"emergency_contact_info.phone": tutor_data["emergency_contact_info"]["phone"]},
+                ]
+            }
+        },
+        {"$group": {"_id": None, "count": {"$sum": 1}}},
     ]
 
     result = await collection.aggregate(match_pipeline).to_list(length=1)
