@@ -5,7 +5,6 @@ from components.callbacks.register import registeration_conv_handler
 from components.callbacks.settings import settings_conv_handler
 from components.callbacks.start import start
 
-
 __all__ = [
     "admin_handlers",
     "help",

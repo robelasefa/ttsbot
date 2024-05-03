@@ -1,28 +1,28 @@
 import asyncio
-from typing import cast, Dict, Tuple
+from typing import Dict, Tuple, cast
 
 from telegram import (
-    Update,
-    Message,
+    InlineKeyboardButton, 
     InlineKeyboardMarkup,
-    InlineKeyboardButton,
+    Message,
+    Update,
 )
-from telegram.error import BadRequest
 from telegram.constants import ParseMode
+from telegram.error import BadRequest
 from telegram.ext import (
-    ContextTypes,
-    CommandHandler,
     CallbackQueryHandler,
+    CommandHandler,
+    ContextTypes,
     PrefixHandler,
     filters,
 )
 
 from components.core.functions.database import get_all_tutors
-from components.core.functions.decorators import wait, typing
+from components.core.functions.decorators import typing, wait
 from components.modules.notification_channels import notify_via_telegram
 from components.utils.constants import ADMIN_USER_CHAT_IDS
 from components.utils.keyboard import arrange_menu
-    
+
 
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Send a message with available admin commands and help information."""
@@ -55,6 +55,7 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
     await message.reply_html(admin_help_message)
 
+
 @typing
 async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle maintenance mode functionality for the bot."""
@@ -76,12 +77,10 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             InlineKeyboardButton("Cancel", callback_data="MAINTENANCE no _"),
         ]
     )
-    
+
     # Handle message-based interaction
     if is_message:
-        await message.reply_html(
-            text, reply_markup=reply_markup
-        )
+        await message.reply_html(text, reply_markup=reply_markup)
 
     # Handle callback query interaction
     else:
@@ -91,7 +90,7 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if action == "yes":
             if press == "2":  # Confirmed action
                 context.bot_data["bot_under_maintenance"] = not maintenance_mode
-                
+
                 await query.edit_message_text(
                     text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
                 )
@@ -110,6 +109,7 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         else:
             await query.delete_message()
 
+
 @wait(randomize=True)
 @typing
 async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -117,7 +117,7 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.message
     query = update.callback_query
     is_message = not query
-    
+
     # Handle message-based interaction
     if is_message:
         reply_markup = InlineKeyboardMarkup.from_row(
@@ -144,9 +144,7 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 context.application.stop_running()
             else:  # Confirmation prompt (press once more)
                 reply_markup = InlineKeyboardMarkup.from_button(
-                    InlineKeyboardButton(
-                        "⚠️ Tap again to confirm", callback_data="STOP_BOT yes 2"
-                    )
+                    InlineKeyboardButton("⚠️ Tap again to confirm", callback_data="STOP_BOT yes 2")
                 )
                 try:
                     await query.edit_message_reply_markup(reply_markup=reply_markup)
@@ -156,6 +154,7 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                         raise exc
         else:
             await query.delete_message()
+
 
 # Add this once bot persistence is implemeted
 # @wait(randomize=True, sleep=2)
@@ -235,6 +234,7 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             parse_mode=ParseMode.HTML,
         )
 
+
 @typing
 async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle the `/broadcast` command for sending messages to tutors."""
@@ -260,7 +260,9 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # Parse broadcast configuration
     if broadcast_args:
         pin = "--pin" in broadcast_args
-        target_user_ids = [int(arg.split("=")[1]) for arg in broadcast_args if arg.startswith("--target_user=")]
+        target_user_ids = [
+            int(arg.split("=")[1]) for arg in broadcast_args if arg.startswith("--target_user=")
+        ]
         broadcast_config = {"pin": pin, "target_user_ids": target_user_ids}
     else:
         broadcast_config = {}
@@ -275,8 +277,12 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     reply_markup = InlineKeyboardMarkup.from_row(
         [
-            InlineKeyboardButton("Yes", callback_data=(broadcast_message, broadcast_config, "BROADCAST yes")),
-            InlineKeyboardButton("No", callback_data=(broadcast_message, broadcast_config, "BROADCAST no")),
+            InlineKeyboardButton(
+                "Yes", callback_data=(broadcast_message, broadcast_config, "BROADCAST yes")
+            ),
+            InlineKeyboardButton(
+                "No", callback_data=(broadcast_message, broadcast_config, "BROADCAST no")
+            ),
         ]
     )
     await broadcast_message.reply_text(
@@ -285,15 +291,14 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         do_quote=True,
     )
 
+
 @typing
 async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle callback queries for broadcast messages."""
     query = update.callback_query
 
     await query.answer()
-    broadcast_message, broadcast_config, data = cast(
-        Tuple[Message, Dict, str], query.data
-    )
+    broadcast_message, broadcast_config, data = cast(Tuple[Message, Dict, str], query.data)
     _, press = data.split()
 
     if press == "yes":
@@ -308,14 +313,10 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
             return
 
         # Prepare notification data
-        photo_file_id = (
-            broadcast_message.photo[-1].file_id if broadcast_message.photo else None
-        )
+        photo_file_id = broadcast_message.photo[-1].file_id if broadcast_message.photo else None
         notification = {
             "text": (
-                broadcast_message.caption_html
-                if photo_file_id
-                else broadcast_message.text_html
+                broadcast_message.caption_html if photo_file_id else broadcast_message.text_html
             ),
             "reply_markup": broadcast_message.reply_markup,
             "photo_file_id": photo_file_id,
@@ -339,8 +340,7 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
             )
         except Exception as exc:
             error_message = (
-                "Something went wrong while trying to broadcast your message.\n\n"
-                f"Error:\n{exc}"
+                f"Something went wrong while trying to broadcast your message.\n\nError:\n{exc}"
             )
 
             await query.edit_message_text(error_message)
@@ -353,6 +353,7 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
     else:
         await query.delete_message()
+
 
 async def notify_bot_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Send a notification to tutors about a bot update."""
@@ -382,9 +383,7 @@ async def notify_bot_update(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
     # Prepare notification data
     photo_file_id = (
-        replied_message.photo[-1].file_id
-        if (replied_message and replied_message.photo)
-        else None
+        replied_message.photo[-1].file_id if (replied_message and replied_message.photo) else None
     )
     notification = {
         "text": f"<b>{context.bot.first_name}</b> is just updated!",
@@ -412,15 +411,13 @@ async def notify_bot_update(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         )
     except Exception as exc:
         error_message = (
-            "Something went wrong while trying to send bot update notification.\n\n"
-            f"Error:\n{exc}"
+            f"Something went wrong while trying to send bot update notification.\n\nError:\n{exc}"
         )
         await message.reply_text(error_message)
     else:
-        await message.reply_text(
-            "✅ Bot update notification has been sent successfully!"
-        )
+        await message.reply_text("✅ Bot update notification has been sent successfully!")
         return
+
 
 admin_help_handler = CommandHandler("admin", admin, filters.Chat(ADMIN_USER_CHAT_IDS))
 
@@ -431,6 +428,7 @@ maintenance_handler = PrefixHandler(
     filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
 )
 maintenance_callback_handler = CallbackQueryHandler(maintenance, pattern="^MAINTENANCE")
+
 stop_handler = PrefixHandler(
     "!",
     "stop",
@@ -441,9 +439,7 @@ stop_callback_handler = CallbackQueryHandler(stop, pattern="^STOP_BOT")
 
 button_handler = CommandHandler("button", button, filters.Chat(ADMIN_USER_CHAT_IDS))
 
-broadcast_handler = CommandHandler(
-    "broadcast", broadcast, filters.Chat(ADMIN_USER_CHAT_IDS)
-)
+broadcast_handler = CommandHandler("broadcast", broadcast, filters.Chat(ADMIN_USER_CHAT_IDS))
 broadcast_callback_handler = CallbackQueryHandler(broadcast_callback)
 
 bot_update_handler = CommandHandler(

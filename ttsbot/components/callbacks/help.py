@@ -1,4 +1,4 @@
-from telegram import Update, LinkPreviewOptions
+from telegram import LinkPreviewOptions, Update
 from telegram.ext import ContextTypes
 
 from components.utils.constants import SUPPORT_GROUP_USERNAME
@@ -6,7 +6,7 @@ from components.utils.constants import SUPPORT_GROUP_USERNAME
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.message
-    
+
     commands_section = "\n".join(
         f"• /{command}: {description}"
         for command, description in [
@@ -16,7 +16,7 @@ async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             ("help", "Get assistance on using bot features."),
         ]
     )
-    
+
     help_message = (
         f"<b>{context.bot.first_name} Help</b>\n\n"
         "Here are some commands you can use:\n"

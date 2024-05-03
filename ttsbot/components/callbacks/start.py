@@ -1,4 +1,4 @@
-from telegram import Update, LinkPreviewOptions
+from telegram import LinkPreviewOptions, Update
 from telegram.ext import ContextTypes
 
 from components.utils.constants import JOB_POST_CHANNEL_USERNAME
@@ -6,7 +6,7 @@ from components.utils.constants import JOB_POST_CHANNEL_USERNAME
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.message
-    
+
     start_message = (
         f"🤖 <b>Welcome to {context.bot.first_name} - Your Personal "
         f'<a href="https://t.me/{JOB_POST_CHANNEL_USERNAME}">tts</a> Assistant!</b> ✨\n\n'
