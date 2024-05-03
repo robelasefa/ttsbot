@@ -370,8 +370,8 @@ async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYP
 
 async def done(update: Update, _: ContextTypes.DEFAULT_TYPE) -> int:
     """
-    Handle the `Done` callback_data, replying to a message with the given text and
-    removing the reply keyboard and end the conversation.
+    Handle the `Done` callback. Repliy to the message with its own text,
+    remove the reply keyboard, and end the conversation.
     """
     message = update.message
 
@@ -382,8 +382,9 @@ async def done(update: Update, _: ContextTypes.DEFAULT_TYPE) -> int:
 
 async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """
-    Handle the `BACK_TO_MAIN_MENU` callback_data, removing the reply keyboard and returning
-    to the `SELECTING_SETTINGS` state to get back to the main menu.
+    Handle the `BACK_TO_MAIN_MENU` callback. Remove the keyboard, switch the state to
+    `SELECTING_SETTINGS` (effectively returning to the main menu), and send a message
+    with the Settings option and a keyboard.
     """
     query = update.callback_query
     chat = update.effective_chat
@@ -401,7 +402,7 @@ async def cancel(update: Update, _: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancel the conversation."""
     message = update.message
 
-    await message.reply_text("Cancelled", reply_markup=ReplyKeyboardRemove())
+    await message.reply_text("Profile editing cancelled.", reply_markup=ReplyKeyboardRemove())
 
     return END
 

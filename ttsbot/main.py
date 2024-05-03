@@ -60,7 +60,7 @@ logger = logging.getLogger(__name__)
 
 
 async def post_init(app: Application) -> None:
-    """Initialize the app with the given Application instance."""
+    """Initialize app and sets bot commands."""
     bot = cast(Bot, app.bot)
 
     if not DEV_MODE:
@@ -84,7 +84,7 @@ async def post_init(app: Application) -> None:
 
 
 async def post_stop(app: Application) -> None:
-    """Stop the application and send a shutdown message to the developer's telegram channel."""
+    """Send shutdown message if not in dev mode."""
     bot = cast(Bot, app.bot)
 
     if not DEV_MODE:
