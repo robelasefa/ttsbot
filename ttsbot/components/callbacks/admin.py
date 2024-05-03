@@ -2,7 +2,7 @@ import asyncio
 from typing import Dict, Tuple, cast
 
 from telegram import (
-    InlineKeyboardButton, 
+    InlineKeyboardButton,
     InlineKeyboardMarkup,
     Message,
     Update,
@@ -95,13 +95,16 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                     text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
                 )
             else:  # Confirmation prompt (press once more)
+                text = f"Confirm turning <b>{"off" if maintenance_mode else "on"}</b> maintenance mode:"
                 reply_markup = InlineKeyboardMarkup.from_button(
                     InlineKeyboardButton(
                         "⚠️ Tap again to confirm", callback_data="MAINTENANCE yes 2"
                     )
                 )
                 try:
-                    await query.edit_message_reply_markup(reply_markup=reply_markup)
+                    await query.edit_message_text(
+                        text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
+                    )
                 except BadRequest as exc:
                     # Ignore admins clicking the button too quickly
                     if "Message is not modified" not in exc.message:

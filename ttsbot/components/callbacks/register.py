@@ -661,7 +661,7 @@ async def ask_for_emergency_contact_info(
 
     return ASK_SELF_INTRODUCTION_ESSAY
 
-
+@typing
 async def ask_for_self_introduction_essay(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
