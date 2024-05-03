@@ -151,6 +151,7 @@ async def manage_notifications_callback(
     user = update.effective_user
     chat = update.effective_chat
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
+    tutor = await load_tutor(user.id)
 
     _, cbd = query.data.split()
 
@@ -158,7 +159,6 @@ async def manage_notifications_callback(
         notification_preferences = conv_data["current_cbd_state"]
         is_selection_made = True  # User made a selection in this interaction
     else:
-        tutor = await load_tutor(user.id)
         notification_preferences = tutor["notification_preferences"]
         is_selection_made = False  # No selection made yet
 
@@ -181,7 +181,10 @@ async def manage_notifications_callback(
     if cbd.startswith("done"):
         user_id = int(cbd.split("_")[-1])
 
-        if is_selection_made:
+        if (
+            is_selection_made
+            and conv_data.get("current_cbd_state") != tutor["notification_preferences"]
+        ):
             await update_tutor_field(user_id, "notification_preferences", cbd_state)
             cast(Dict[str, bool], conv_data["current_cbd_state"]).clear()
 
@@ -265,7 +268,9 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     return EDIT_PROFILE_RECEIVE
 
 
-async def edit_profile_receive(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[int]:
+async def edit_profile_receive(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> Optional[int]:
     message = update.message
     user = message.from_user
     conv_data = context.user_data["settings_conv"]
