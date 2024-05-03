@@ -1,6 +1,6 @@
-import dotenv
 from pathlib import Path
 
+import dotenv
 
 config_dir = Path(__file__).parent.parent.resolve() / "config"
 config_env = dotenv.dotenv_values(config_dir / ".env")

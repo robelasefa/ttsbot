@@ -2,38 +2,33 @@ import logging
 from typing import cast
 
 from mongopersistence import MongoPersistence
-from telegram import (
-    Update,
-    Bot,
-    BotCommandScopeChat,
-    BotCommandScopeAllPrivateChats,
-)
+from telegram import Bot, BotCommandScopeAllPrivateChats, BotCommandScopeChat, Update
 from telegram.constants import ParseMode
 from telegram.ext import (
+    AIORateLimiter,
     Application,
     ApplicationBuilder,
-    AIORateLimiter,
-    CommandHandler,
-    MessageHandler,
     CallbackQueryHandler,
+    CommandHandler,
     InvalidCallbackData,
+    MessageHandler,
     TypeHandler,
     filters,
 )
 
 from components import (
-    TELEGRAM_API_TOKEN,
-    DEV_TELEGRAM_API_TOKEN,
     DEV_MODE,
+    DEV_TELEGRAM_API_TOKEN,
     MONGODB_CONN_STRING,
+    TELEGRAM_API_TOKEN,
 )
 from components.callbacks import (
-    start,
+    admin_handlers,
     help,
     notify_job_post,
     registeration_conv_handler,
     settings_conv_handler,
-    admin_handlers,
+    start,
 )
 from components.utils import (
     ADMIN_USER_CHAT_IDS,
@@ -46,7 +41,6 @@ from components.utils import (
     top_handler,
     unpin_message_onclick,
 )
-
 
 # Enable logging
 if not DEV_MODE:
@@ -81,17 +75,18 @@ async def post_init(app: Application) -> None:
         build_command_list(private=True),
         scope=BotCommandScopeAllPrivateChats(),
     )
-    
+
     for admin_id in ADMIN_USER_CHAT_IDS:
         await bot.set_my_commands(
             build_command_list(private=True, admins=True),
             scope=BotCommandScopeChat(admin_id),
         )
-    
+
+
 async def post_stop(app: Application) -> None:
     """Stop the application and send a shutdown message to the developer's telegram channel."""
     bot = cast(Bot, app.bot)
-    
+
     if not DEV_MODE:
         await bot.send_message(
             chat_id=ERROR_CHANNEL_CHAT_ID,
@@ -99,13 +94,14 @@ async def post_stop(app: Application) -> None:
             parse_mode=ParseMode.HTML,
         )
 
+
 def main():
     """Set up and run the main application."""
     if not DEV_MODE:
         telegram_api_token = TELEGRAM_API_TOKEN
     else:
         telegram_api_token = DEV_TELEGRAM_API_TOKEN
-        
+
     mongopersistence = MongoPersistence(
         mongo_url=MONGODB_CONN_STRING,
         db_name="ttsbot_db",
@@ -132,7 +128,7 @@ def main():
 
     # Admin handlers
     app.add_handlers(admin_handlers)
-    
+
     # Command handlers
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help))
@@ -147,11 +143,9 @@ def main():
             block=False,
         )
     )
-    
+
     # Callback query handler
-    app.add_handler(
-        CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData)
-    )
+    app.add_handler(CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData))
     app.add_handler(CallbackQueryHandler(unpin_message_onclick, pattern="UNPIN_ONCLICK"))
 
     # Conversational handlers
@@ -160,7 +154,7 @@ def main():
 
     # Error handler
     app.add_error_handler(error_handler)
-    
+
     # Start polling for updates
     app.run_polling(allowed_updates=Update.ALL_TYPES, close_loop=False)
 
