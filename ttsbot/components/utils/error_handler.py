@@ -4,15 +4,15 @@ import logging
 import traceback
 
 from telegram import Update
-from telegram.ext import ContextTypes
-from telegram.constants import ParseMode, MessageLimit
+from telegram.constants import MessageLimit, ParseMode
 from telegram.error import BadRequest
+from telegram.ext import ContextTypes
 
 from components.utils.constants import ERROR_CHANNEL_CHAT_ID
 from components.utils.util import get_dtm_str
 
-
 logger = logging.getLogger(__name__)
+
 
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
@@ -32,7 +32,7 @@ async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> N
         f"<pre>update = {html.escape(json.dumps(update_str, indent=2, ensure_ascii=False))}</pre>"
     )
     error_message_2 = f"<pre>{html.escape(tb_string)}</pre>"
-    
+
     # Send the messages
     try:
         # Send the update and the traceback in two parts to reduce the chance of hitting max length
@@ -45,7 +45,9 @@ async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> N
         if "too long" in exc.message.lower():
             max_length = round(MessageLimit.MAX_TEXT_LENGTH, -3)
             num_chunks = (len(tb_string) // max_length) + 1
-            error_chunks = [tb_string[i:i + max_length] for i in range(0, len(tb_string), max_length)]
+            error_chunks = [
+                tb_string[i : i + max_length] for i in range(0, len(tb_string), max_length)
+            ]
 
             error_message = (
                 f"<b>{get_dtm_str()}</b>\n\n"

@@ -1,11 +1,10 @@
 import re
 from typing import Dict, Pattern
 
-
 # Chat IDs
 ADMIN_USER_CHAT_IDS = (
-    5347094985, # Robel
-    779154076, # Habtamu
+    5347094985,  # Robel
+    779154076,  # Habtamu
 )
 ERROR_CHANNEL_CHAT_ID = -1002005786171
 JOB_POST_CHANNEL_USERNAME = "temaribet_tutoring"
@@ -27,7 +26,9 @@ FIELD_VALIDATORS: Dict[str, Pattern] = {
     "tutoring_locations": r"^[\w\s-]+(?:, [\w\s-]+)*$",
     "acadamic_status": "^(College Student|Teacher|Graduate|Postgraduate)$",
     "cgpa": r"^(?:[1-3](?:\.[0-9]{1,2})?|4(?:\.0{1,2})?)$",
-    "tutoring_grade_levels": re.compile(r"^(KG(?:-\d+)?|\d+-\d+)(?:, ?(KG(?:-\d+)?|\d+-\d+))*$", re.IGNORECASE),
+    "tutoring_grade_levels": re.compile(
+        r"^(KG(?:-\d+)?|\d+-\d+)(?:, ?(KG(?:-\d+)?|\d+-\d+))*$", re.IGNORECASE
+    ),
     "tutoring_subjects": r"^[\w\s-]+(?:, [\w\s-]+)*$",
     "emergency_contact_info": r"^([A-Za-z]+) ([A-Za-z]+) \| ([a-zA-Z]+) \| (\+251\d{9})$",
 }
