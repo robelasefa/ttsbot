@@ -89,8 +89,8 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
         if action == "yes":
             if press == "2":  # Confirmed action
-                context.bot_data["bot_under_maintenance"] = not maintenance_mode
-                maintenance_mode = not maintenance_mode
+                context.bot_data["bot_under_maintenance"] = not context.bot_data["bot_under_maintenance"]
+                maintenance_mode = not context.bot_data["bot_under_maintenance"]
 
                 await query.edit_message_text(
                     text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
@@ -358,7 +358,7 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
     else:
         await query.delete_message()
 
-
+@typing
 async def notify_bot_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Send a notification to tutors about a bot update."""
     message = update.message
