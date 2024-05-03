@@ -855,7 +855,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
             parse_mode=ParseMode.HTML,
         )
 
-        @wait("⌛️ <b>Finalizing your registration...  We'll notify you once it's complete.</b>", sleep=6)
+        @wait("⌛️ Finalizing your registration...  We'll notify you once it's complete.", sleep=6)
         async def send_registration_congrats(
             _: Update, context: ContextTypes.DEFAULT_TYPE
         ) -> None:
