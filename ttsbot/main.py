@@ -35,6 +35,7 @@ from components.utils import (
     ERROR_CHANNEL_CHAT_ID,
     JOB_POST_CHANNEL_CHAT_ID,
     build_command_list,
+    delete_message_onclick,
     error_handler,
     get_dtm_str,
     handle_invalid_button,
@@ -147,6 +148,7 @@ def main():
     # Callback query handler
     app.add_handler(CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData))
     app.add_handler(CallbackQueryHandler(unpin_message_onclick, pattern="UNPIN_ONCLICK"))
+    app.add_handler(CallbackQueryHandler(delete_message_onclick, pattern="DELETE_ONCLICK"))
 
     # Conversational handlers
     app.add_handler(registeration_conv_handler)

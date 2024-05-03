@@ -675,7 +675,7 @@ async def ask_for_self_introduction_essay(
 
     conv_data["self_introduction_essay"] = essay_text
 
-    @wait(randomize=True, sleep=1)
+    @wait(randomize=True)
     @typing
     async def show_confirmation_message(_, __, conv_data: Dict[str, Any]) -> None:
         text = (
@@ -788,9 +788,13 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
             f'out to our <b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">Support Team</a></b>.\n\n'
             "Thank you for your understanding!"
         )
+        reply_markup = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("Got it!", callback_data="DELETE_ONCLICK")
+        )
         await query.edit_message_text(
             text=text,
             parse_mode=ParseMode.HTML,
+            reply_markup=reply_markup,
             link_preview_options=LinkPreviewOptions(is_disabled=True),
         )
         return END

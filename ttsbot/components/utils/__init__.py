@@ -12,6 +12,7 @@ from components.utils.error_handler import error_handler
 from components.utils.keyboard import arrange_menu, build_checkbox_menu
 from components.utils.util import (
     build_command_list,
+    delete_message_onclick,
     extract_essay_text,
     format_credentials,
     format_field_name,
@@ -36,6 +37,7 @@ __all__ = [
     "arrange_menu",
     "build_checkbox_menu",
     "build_command_list",
+    "delete_message_onclick",
     "error_handler",
     "extract_essay_text",
     "format_credentials",

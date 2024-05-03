@@ -248,3 +248,10 @@ async def unpin_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) ->
 
     await query.answer()
     await query.unpin_message()
+    
+async def delete_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
+    """Delete message containing inline button when the button is clicked."""
+    query = update.callback_query
+    
+    await query.answer()
+    await query.delete_message()
