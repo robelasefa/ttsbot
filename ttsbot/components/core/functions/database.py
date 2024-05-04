@@ -43,6 +43,8 @@ async def register_tutor(tutor_data: Dict[str, Any]) -> None:
         "emergency_contact_info": tutor_data["emergency_contact_info"],
         "self_introduction_essay": tutor_data["self_introduction_essay"],
         "created_at": get_dtm_str().split(",")[0],
+        "updated_at": get_dtm_str().split(",")[0],
+        "job_notifications_sent": {"telegram": 0, "sms": 0},
     }
 
     await collection.insert_one(new_tutor)
@@ -52,11 +54,20 @@ async def update_tutor_field(
     tutor_id: int,
     field_key: str,
     new_value: Union[str, Any],
+    operator: str = "$set",
 ) -> None:
-    """Update a specific field in a tutor's document in the database."""
+    """
+    Update a specific field in a tutor's document in the database
+    and set the `updated_at` timestamp.
+    """
+    update_data = {operator: {field_key: new_value}}
+    update_data["$set"] = {
+        "updated_at": get_dtm_str().split(",")[0]
+    }  # Always use `$set` for `updated_at`
+
     await collection.update_one(
         {"tutor_id": tutor_id},
-        {"$set": {field_key: new_value}},
+        update_data,
     )
 
 
@@ -71,7 +82,11 @@ async def check_unique_fields(tutor_data: Dict[str, Any]) -> bool:
                     {"phone.0": tutor_data["phone"][0]},
                     {"phone.1": tutor_data["phone"][1]},
                     {"email": tutor_data["email"]},
-                    {"emergency_contact_info.phone": tutor_data["emergency_contact_info"]["phone"]},
+                    {
+                        "emergency_contact_info.phone": tutor_data["emergency_contact_info"][
+                            "phone"
+                        ]
+                    },
                 ]
             }
         },
