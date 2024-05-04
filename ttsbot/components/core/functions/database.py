@@ -15,7 +15,7 @@ async def get_tutor(tutor_id: int) -> Optional[Dict[str, Any]]:
 
 
 async def get_all_tutors() -> List[Dict[str, Any]]:
-    """Retrieves all tutors' data from the database collection."""
+    """Retrieve all tutors' data from the database collection."""
     all_tutors = await collection.find().to_list(length=None)
     return all_tutors
 
