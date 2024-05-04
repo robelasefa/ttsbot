@@ -24,6 +24,7 @@ from components.utils.constants import ADMIN_USER_CHAT_IDS
 from components.utils.keyboard import arrange_menu
 
 
+@typing
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Send a message with available admin commands and help information."""
     message = update.message
@@ -60,58 +61,33 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle maintenance mode functionality for the bot."""
     message = update.message
-    query = update.callback_query
-    is_message = not query
+    args = context.args
     maintenance_mode = context.bot_data.get("bot_under_maintenance", False)
 
-    text = (
-        "Maintenance mode is currently "
-        f"<strong>{"enabled" if maintenance_mode else "disabled"}</strong>."
-    )
-    reply_markup = InlineKeyboardMarkup.from_column(
-        [
-            InlineKeyboardButton(
-                f"Turn {"off" if maintenance_mode else "on"}",
-                callback_data=f"MAINTENANCE yes 1",
-            ),
-            InlineKeyboardButton("Cancel", callback_data="MAINTENANCE no _"),
-        ]
-    )
+    if not args:
+        await message.reply_html(
+            "Maintenance mode is currently "
+            f"<b>{"enabled" if maintenance_mode else "disabled"}</b>."
+        )
+        return
 
-    # Handle message-based interaction
-    if is_message:
-        await message.reply_html(text, reply_markup=reply_markup)
-
-    # Handle callback query interaction
-    else:
-        await query.answer()
-        _, action, press = query.data.split()
-
-        if action == "yes":
-            if press == "2":  # Confirmed action
-                context.bot_data["bot_under_maintenance"] = not context.bot_data["bot_under_maintenance"]
-                maintenance_mode = not context.bot_data["bot_under_maintenance"]
-
-                await query.edit_message_text(
-                    text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
-                )
-            else:  # Confirmation prompt (press once more)
-                text = f"Confirm turning <b>{"off" if maintenance_mode else "on"}</b> maintenance mode:"
-                reply_markup = InlineKeyboardMarkup.from_button(
-                    InlineKeyboardButton(
-                        "⚠️ Tap again to confirm", callback_data="MAINTENANCE yes 2"
-                    )
-                )
-                try:
-                    await query.edit_message_text(
-                        text, parse_mode=ParseMode.HTML, reply_markup=reply_markup
-                    )
-                except BadRequest as exc:
-                    # Ignore admins clicking the button too quickly
-                    if "Message is not modified" not in exc.message:
-                        raise exc
+    if args[0] == "on":
+        if not maintenance_mode:
+            context.bot_data["bot_under_maintenance"] = True
+            await message.reply_html("✅ Maintenance mode is now <b>enabled</b>.")
         else:
-            await query.delete_message()
+            await message.reply_text("The bot is already in maintenance mode.")
+    elif args[0] == "off":
+        if maintenance_mode:
+            context.bot_data["bot_under_maintenance"] = False
+            await message.reply_html("✅ Maintenance mode is now <b>disabled</b>.")
+        else:
+            await message.reply_text("The bot is currently not in maintenance mode.")
+    else:
+        await message.reply_text(
+            "Invalid command. Use `!maintenance on` or "
+            "`!maintenance off` to manage maintenance mode."
+        )
 
 
 @wait(randomize=True)
@@ -358,6 +334,7 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
     else:
         await query.delete_message()
 
+
 @typing
 async def notify_bot_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Send a notification to tutors about a bot update."""
@@ -431,7 +408,6 @@ maintenance_handler = PrefixHandler(
     maintenance,
     filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
 )
-maintenance_callback_handler = CallbackQueryHandler(maintenance, pattern="^MAINTENANCE")
 
 stop_handler = PrefixHandler(
     "!",
@@ -454,7 +430,6 @@ admin_handlers = {
     0: [
         admin_help_handler,
         maintenance_handler,
-        maintenance_callback_handler,
         stop_handler,
         stop_callback_handler,
         button_handler,
