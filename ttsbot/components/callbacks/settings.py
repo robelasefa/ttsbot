@@ -1,6 +1,7 @@
 import re
 from typing import Any, Dict, Match, Optional, cast
 
+from ptb_pagination import InlineKeyboardPaginator
 from telegram import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -22,7 +23,7 @@ from telegram.ext import (
 from components.core.functions.database import get_tutor, update_tutor_field
 from components.core.functions.decorators import registration_required, typing
 from components.utils.constants import FIELD_NOT_PROVIDED
-from components.utils.keyboard import arrange_menu, build_checkbox_menu
+from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
     extract_essay_text,
     format_field_name,
@@ -232,13 +233,62 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
         if field not in UNEDITABLE_FIELDS
     ]
 
+    page_size = 5
+    page_count, remainder = divmod(len(field_buttons), page_size)
+    page_slice = field_buttons[:page_size]
     footer_button = InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU))
-    menu = arrange_menu(field_buttons, 2, footer_buttons=footer_button)
+
+    paginator = InlineKeyboardPaginator(page_count + (remainder > 0), 1, "edit_profile#{page}")
+    for button in page_slice:
+        paginator.add_before(button)
+    paginator.add_after(footer_button)
+
     await message.reply_text(
         "Select the field you want to edit:",
-        reply_markup=InlineKeyboardMarkup(menu),
+        reply_markup=paginator.markup,
     )
     return EDIT_PROFILE
+
+
+async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    user = update.effective_user
+    tutor = await load_tutor(user.id)
+
+    await query.answer()
+    current_page = int(query.data.split("#")[-1])
+
+    UNEDITABLE_FIELDS = [
+        "_id",
+        "tutor_id",
+        "username",
+        "notification_preferences",
+        "joined_at",
+    ]
+    field_buttons = [
+        InlineKeyboardButton(
+            text=f"Edit {format_field_name(field)}",
+            callback_data=f"EDIT_PROFILE {field}",
+        )
+        for field in tutor
+        if field not in UNEDITABLE_FIELDS
+    ]
+
+    page_size = 5
+    page_count, remainder = divmod(len(field_buttons), page_size)
+
+    end_index = (current_page * page_size) if current_page <= page_count else len(field_buttons)
+    page_slice = field_buttons[(current_page - 1) * page_size : end_index]
+    footer_button = InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU))
+
+    paginator = InlineKeyboardPaginator(
+        page_count + (remainder > 0), current_page, "edit_profile#{page}"
+    )
+    for button in page_slice:
+        paginator.add_before(button)
+    paginator.add_after(footer_button)
+
+    await query.edit_message_reply_markup(paginator.markup)
 
 
 async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
@@ -426,6 +476,7 @@ settings_conv_handler = ConversationHandler(
         ],
         EDIT_PROFILE: [
             CallbackQueryHandler(edit_profile_callback, pattern="^EDIT_PROFILE"),
+            CallbackQueryHandler(pagination_callback, pattern="^edit_profile#[0-9]+$"),
             CallbackQueryHandler(back, pattern=str(BACK_TO_MAIN_MENU)),
         ],
         EDIT_PROFILE_RECEIVE: [
