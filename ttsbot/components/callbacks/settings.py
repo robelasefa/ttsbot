@@ -87,7 +87,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
         "college": tutor["college"],
         "self_introduction_essay": tutor["self_introduction_essay"],
         "notification_preferences": tutor["notification_preferences"],
-        "joined_at": tutor["joined_at"],
+        "created_at": tutor["created_at"],
     }
 
     # Create the final dict with transformed data
@@ -222,7 +222,7 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
         "tutor_id",
         "username",
         "notification_preferences",
-        "joined_at",
+        "created_at",
     ]
     field_buttons = [
         InlineKeyboardButton(
@@ -263,7 +263,7 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
         "tutor_id",
         "username",
         "notification_preferences",
-        "joined_at",
+        "created_at",
     ]
     field_buttons = [
         InlineKeyboardButton(

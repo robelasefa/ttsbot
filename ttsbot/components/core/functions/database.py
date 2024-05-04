@@ -42,7 +42,7 @@ async def register_tutor(tutor_data: Dict[str, Any]) -> None:
         "tutoring_subjects": tutor_data["tutoring_subjects"],
         "emergency_contact_info": tutor_data["emergency_contact_info"],
         "self_introduction_essay": tutor_data["self_introduction_essay"],
-        "joined_at": get_dtm_str().split(",")[0],
+        "created_at": get_dtm_str().split(",")[0],
     }
 
     await collection.insert_one(new_tutor)
