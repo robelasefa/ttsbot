@@ -1,0 +1,17 @@
+[project]
+name = "ttsbot"
+description = "Telegram bot for Temarbet Tutoring Services (TTS). Automates job notifications via Telegram & SMS."
+readme = "README.md"
+authors = ["robelasefa <mertigenet@gmail.com>"]
+license = "MIT"
+requires-python = ">=3.9"
+
+[project.optional-dependencies]
+dev = ["black", "isort"]
+
+[tool.black]
+line-length = 99
+
+[tool.isort]
+profile = "black"
+line_length = 99
