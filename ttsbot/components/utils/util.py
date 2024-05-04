@@ -65,23 +65,26 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     # Check for updates from error channel and stop processing if needed
     if update.effective_chat and update.effective_chat.id == ERROR_CHANNEL_CHAT_ID:
         await raise_app_handler_stop(update, context)
-        return
 
     # Skip checks for admins
-    if update.effective_user.id in ADMIN_USER_CHAT_IDS:
+    if update.effective_user and update.effective_user.id in ADMIN_USER_CHAT_IDS:
         return
 
     # Check for private chat and bot maintenance mode
-    if update.effective_chat and update.effective_chat.type == update.effective_chat.PRIVATE:
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type == update.effective_chat.PRIVATE
+    ):
         # Check bot maintenance mode
         if context.bot_data.get("bot_under_maintenance", False):
             text = (
                 f"<b>{context.bot.first_name}</b> is currently on a break. "
                 "Give it a moment and try again later."
             )
+
             await update.message.reply_html(text)
             await raise_app_handler_stop(update, context)
-            return
 
         # Check subscription for non-admin private chats
         member = await context.bot.get_chat_member(
@@ -254,9 +257,10 @@ async def unpin_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) ->
     await query.answer()
     await query.unpin_message()
 
+
 async def delete_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     """Delete message containing inline button when the button is clicked."""
     query = update.callback_query
-    
+
     await query.answer()
     await query.delete_message()
