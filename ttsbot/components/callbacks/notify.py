@@ -11,7 +11,7 @@ from components.utils.constants import JOB_POST_PATTERN
 
 
 async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Notifies job posts to relevant tutors."""
+    """Notify job posts to relevant tutors."""
     job_post = update.channel_post
 
     if not job_post.text or not re.search(JOB_POST_PATTERN, job_post.text, re.IGNORECASE):
