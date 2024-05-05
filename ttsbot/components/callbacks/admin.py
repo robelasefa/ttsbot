@@ -48,9 +48,9 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     admin_help_message = (
         f"<b>{context.bot.first_name} Control Center</b>\n\n"
-        f"<b>Commands</b>\n"
+        "<b>Commands</b>\n"
         f"{commands_section}\n\n"
-        f"<b>Special Commands</b>\n"
+        "<b>Special Commands</b>\n"
         f"{special_commands_section}"
     )
     await message.reply_html(admin_help_message)
@@ -101,8 +101,8 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if is_message:
         reply_markup = InlineKeyboardMarkup.from_row(
             [
-                InlineKeyboardButton("Yes", callback_data="STOP_BOT yes 1"),
-                InlineKeyboardButton("No", callback_data="STOP_BOT no _"),
+                InlineKeyboardButton("Yes", callback_data="STOP yes 1"),
+                InlineKeyboardButton("No", callback_data="STOP no _"),
             ]
         )
         await message.reply_html(
@@ -123,7 +123,7 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 context.application.stop_running()
             else:  # Confirmation prompt (press once more)
                 reply_markup = InlineKeyboardMarkup.from_button(
-                    InlineKeyboardButton("⚠️ Tap again to confirm", callback_data="STOP_BOT yes 2")
+                    InlineKeyboardButton("⚠️ Tap again to confirm", callback_data="STOP yes 2")
                 )
                 try:
                     await query.edit_message_reply_markup(reply_markup=reply_markup)
@@ -349,7 +349,7 @@ stop_handler = PrefixHandler(
     stop,
     filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
 )
-stop_callback_handler = CallbackQueryHandler(stop, pattern="^STOP_BOT")
+stop_callback_handler = CallbackQueryHandler(stop, pattern="^STOP")
 
 button_handler = CommandHandler("button", button, filters.Chat(ADMIN_USER_CHAT_IDS))
 
