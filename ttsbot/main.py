@@ -40,7 +40,6 @@ from components.utils import (
     get_dtm_str,
     handle_invalid_button,
     top_handler,
-    unpin_message_onclick,
 )
 
 # Enable logging
@@ -147,7 +146,6 @@ def main():
 
     # Callback query handler
     app.add_handler(CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData))
-    app.add_handler(CallbackQueryHandler(unpin_message_onclick, pattern="UNPIN_ONCLICK"))
     app.add_handler(CallbackQueryHandler(delete_message_onclick, pattern="DELETE_ONCLICK"))
 
     # Conversational handlers

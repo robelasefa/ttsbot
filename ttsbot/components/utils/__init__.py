@@ -22,7 +22,6 @@ from components.utils.util import (
     raise_app_handler_stop,
     top_handler,
     truncate_str,
-    unpin_message_onclick,
 )
 
 __all__ = [
@@ -48,5 +47,4 @@ __all__ = [
     "raise_app_handler_stop",
     "top_handler",
     "truncate_str",
-    "unpin_message_onclick",
 ]
