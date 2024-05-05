@@ -20,28 +20,28 @@ async def get_all_tutors() -> List[Dict[str, Any]]:
     return all_tutors
 
 
-async def register_tutor(tutor_data: Dict[str, Any]) -> None:
+async def register_tutor(tutor: Dict[str, Any]) -> None:
     """Register a tutor in the database using the tutor's data."""
     new_tutor = {
-        "tutor_id": tutor_data["tutor_id"],
-        "first_name": tutor_data["first_name"],
-        "last_name": tutor_data["last_name"],
-        "username": tutor_data["username"],
-        "phone_numbers": tutor_data["phone_numbers"],
-        "email": tutor_data["email"],
-        "gender": tutor_data["gender"],
-        "date_of_birth": tutor_data["date_of_birth"],
-        "location": tutor_data["location"],
-        "dormitory": tutor_data["dormitory"],
-        "tutoring_locations": tutor_data["tutoring_locations"],
-        "acadamic_status": tutor_data["acadamic_status"],
-        "cgpa": tutor_data["cgpa"],
-        "field_of_study": tutor_data["field_of_study"],
-        "college": tutor_data["college"],
-        "tutoring_grade_levels": tutor_data["tutoring_grade_levels"],
-        "tutoring_subjects": tutor_data["tutoring_subjects"],
-        "emergency_contact_info": tutor_data["emergency_contact_info"],
-        "self_introduction_essay": tutor_data["self_introduction_essay"],
+        "tutor_id": tutor["tutor_id"],
+        "first_name": tutor["first_name"],
+        "last_name": tutor["last_name"],
+        "username": tutor["username"],
+        "phone_numbers": tutor["phone_numbers"],
+        "email": tutor["email"],
+        "gender": tutor["gender"],
+        "date_of_birth": tutor["date_of_birth"],
+        "location": tutor["location"],
+        "dormitory": tutor["dormitory"],
+        "tutoring_locations": tutor["tutoring_locations"],
+        "acadamic_status": tutor["acadamic_status"],
+        "cgpa": tutor["cgpa"],
+        "field_of_study": tutor["field_of_study"],
+        "college": tutor["college"],
+        "tutoring_grade_levels": tutor["tutoring_grade_levels"],
+        "tutoring_subjects": tutor["tutoring_subjects"],
+        "emergency_contact_info": tutor["emergency_contact_info"],
+        "self_introduction_essay": tutor["self_introduction_essay"],
         "created_at": get_dtm_str().split(",")[0],
         "updated_at": get_dtm_str().split(",")[0],
         "job_notifications_sent": {"telegram": 0, "sms": 0},
@@ -71,22 +71,24 @@ async def update_tutor_field(
     )
 
 
-async def check_unique_fields(tutor_data: Dict[str, Any]) -> bool:
+async def check_unique_fields(tutor: Dict[str, Any]) -> bool:
     """Check the uniqueness of specified fields for a new tutor."""
     # Aggregation pipeline to check if the provided phone or email already exists
     match_pipeline = [
         {
             "$match": {
                 "$or": [
-                    {"tutor_id": tutor_data["tutor_id"]},
-                    {"phone_numbers.0": tutor_data["phone_numbers"][0]},
-                    {"phone_numbers.1": tutor_data["phone_numbers"][1]},
-                    {"email": tutor_data["email"]},
+                    {"tutor_id": tutor["tutor_id"]},
+                    {"phone_numbers.0": tutor["phone_numbers"][0]},
+                    {"phone_numbers.1": tutor["phone_numbers"][1]},
                     {
-                        "emergency_contact_info.phone": tutor_data["emergency_contact_info"][
-                            "phone"
-                        ]
+                        "phone_numbers.1": {
+                            "$exists": True,  # Check if phone.1 exists
+                            "$eq": tutor["phone_numbers"][1]  # Compare value if it exists
+                        }
                     },
+                    {"email": tutor["email"]},
+                    {"emergency_contact_info.phone": tutor["emergency_contact_info"]["phone"]},
                 ]
             }
         },
