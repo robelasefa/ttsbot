@@ -195,8 +195,7 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
         file_size = os.stat(downloaded_file).st_size
         if file_size > 10 * 1000000:
             await message.reply_text(
-                "The uploaded file is too large! Maximum file size is 10MB.",
-                do_quote=True,
+                "The uploaded file is too large! Maximum file size is 10MB.", do_quote=True
             )
             return
 
@@ -232,8 +231,7 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
     except Exception as exc:
         logger.error(f"Error extracting essay text: {exc}")
         await message.reply_text(
-            "An error occurred while processing your essay. Please try again.",
-            do_quote=True,
+            "An error occurred while processing your essay. Please try again.", do_quote=True
         )
         return None
 
