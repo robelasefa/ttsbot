@@ -27,6 +27,7 @@ from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
     extract_essay_text,
     format_field_name,
+    get_editable_fields,
     get_validator_pattern,
     truncate_str,
 )
@@ -57,7 +58,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
 
     # Transform data for a more convenient format
     full_name = f"{tutor['first_name']} {tutor['last_name']}"
-    phone_1, phone_2 = tutor["phone"]
+    phone_1, phone_2 = tutor["phone_numbers"]
     phone_2 = phone_2 or FIELD_NOT_PROVIDED
     gender = {
         "M": "Male",
@@ -216,25 +217,14 @@ async def manage_notifications_callback(
 @typing
 async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
-    user = message.from_user
-    tutor = await load_tutor(user.id)
 
-    UNEDITABLE_FIELDS = [
-        "_id",
-        "tutor_id",
-        "username",
-        "created_at",
-        "updated_at",
-        "job_notifications_sent",
-        "notification_preferences",
-    ]
+    editable_fields = get_editable_fields()
     field_buttons = [
         InlineKeyboardButton(
             text=f"Edit {format_field_name(field)}",
             callback_data=f"EDIT_PROFILE {field}",
         )
-        for field in tutor
-        if field not in UNEDITABLE_FIELDS
+        for field in editable_fields
     ]
 
     page_size = 5
@@ -256,28 +246,17 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
 
 async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
-    user = update.effective_user
-    tutor = await load_tutor(user.id)
 
     await query.answer()
     current_page = int(query.data.split("#")[-1])
 
-    UNEDITABLE_FIELDS = [
-        "_id",
-        "tutor_id",
-        "username",
-        "created_at",
-        "updated_at",
-        "job_notifications_sent",
-        "notification_preferences",
-    ]
+    editable_fields = get_editable_fields()
     field_buttons = [
         InlineKeyboardButton(
             text=f"Edit {format_field_name(field)}",
             callback_data=f"EDIT_PROFILE {field}",
         )
-        for field in tutor
-        if field not in UNEDITABLE_FIELDS
+        for field in editable_fields
     ]
 
     page_size = 5
@@ -363,7 +342,7 @@ async def edit_profile_receive(
 
     elif selected_field == "phone_1":
         if new_value != tutor["phone_2"]:
-            await update_tutor_field(user.id, "phone.0", new_value)
+            await update_tutor_field(user.id, "phone_numbers.0", new_value)
         else:
             text = (
                 "Looks like both phone numbers are identical. "
@@ -375,7 +354,7 @@ async def edit_profile_receive(
         if new_value != tutor["phone_1"]:
             if new_value == FIELD_NOT_PROVIDED:
                 new_value = None
-            await update_tutor_field(user.id, "phone.1", new_value)
+            await update_tutor_field(user.id, "phone_numbers.1", new_value)
         else:
             text = (
                 "Looks like both phone numbers are identical. "

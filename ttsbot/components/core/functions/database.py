@@ -27,7 +27,7 @@ async def register_tutor(tutor_data: Dict[str, Any]) -> None:
         "first_name": tutor_data["first_name"],
         "last_name": tutor_data["last_name"],
         "username": tutor_data["username"],
-        "phone": tutor_data["phone"],
+        "phone_numbers": tutor_data["phone_numbers"],
         "email": tutor_data["email"],
         "gender": tutor_data["gender"],
         "date_of_birth": tutor_data["date_of_birth"],
@@ -79,8 +79,8 @@ async def check_unique_fields(tutor_data: Dict[str, Any]) -> bool:
             "$match": {
                 "$or": [
                     {"tutor_id": tutor_data["tutor_id"]},
-                    {"phone.0": tutor_data["phone"][0]},
-                    {"phone.1": tutor_data["phone"][1]},
+                    {"phone_numbers.0": tutor_data["phone_numbers"][0]},
+                    {"phone_numbers.1": tutor_data["phone_numbers"][1]},
                     {"email": tutor_data["email"]},
                     {
                         "emergency_contact_info.phone": tutor_data["emergency_contact_info"][

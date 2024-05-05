@@ -160,6 +160,31 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
 
     return "\n\n".join(facts)
 
+def get_editable_fields() -> List[str]:
+    """Return a list of field names that a user can edit in their profile."""
+    # Define editable fields explicitly
+    EDITABLE_FIELDS = [
+        "full_name",
+        "phone_1",
+        "phone_2",
+        "email",
+        "gender",
+        "date_of_birth",
+        "location",
+        "dormitory",
+        "tutoring_locations",
+        "acadamic_status",
+        "cgpa",
+        "field_of_study",
+        "college",
+        "tutoring_grade_levels",
+        "tutoring_subjects",
+        "emergency_contact_information",
+        "self_introduction_essay",
+    ]
+
+    return EDITABLE_FIELDS
+
 
 async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     """

@@ -766,7 +766,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     conv_data["phone_2"] = (
         None if conv_data["phone_2"] == FIELD_NOT_PROVIDED else conv_data["phone_2"]
     )
-    conv_data["phone"] = [conv_data["phone_1"], conv_data["phone_2"]]
+    conv_data["phone_numbers"] = [conv_data["phone_1"], conv_data["phone_2"]]
     conv_data["gender"] = {
         "Male": "M",
         "Female": "F",
