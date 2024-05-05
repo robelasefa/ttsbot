@@ -33,7 +33,6 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"• <code>/{command}</code> - {description}"
         for command, description in [
             ("broadcast", "Broadcast a message to all users."),
-            ("notify_bot_update", "Notify bot users of updates."),
             ("button", "Create messages with inline buttons."),
             ("admin", "Access assistance on managing the bot."),
         ]
@@ -335,71 +334,6 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
         await query.delete_message()
 
 
-@typing
-async def notify_bot_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Send a notification to tutors about a bot update."""
-    message = update.message
-
-    if not context.args:
-        usage_message = (
-            "<b>Usage</b>: <code>/notify_bot_update --url=&lt;telegraph_url&gt;</code>\n\n"
-            "If you want to attach a photo to the notification, reply to it with the command."
-        )
-        await message.reply_html(usage_message)
-        return
-    elif not next((arg.startswith("--url=") for arg in context.args), False):
-        message.reply_text("Please include a URL for the button.")
-        return
-
-    # Extract bot update URL and attached photo
-    bot_update_args = context.args
-    replied_message = message.reply_to_message
-    bot_update_url = next(
-        (arg.split("=")[1] for arg in bot_update_args if arg.startswith("--url=")), None
-    )
-
-    reply_markup = InlineKeyboardMarkup.from_button(
-        InlineKeyboardButton("⚡ See Update", url=bot_update_url, callback_data="UNPIN_ONCLICK")
-    )
-
-    # Prepare notification data
-    photo_file_id = (
-        replied_message.photo[-1].file_id if (replied_message and replied_message.photo) else None
-    )
-    notification = {
-        "text": f"<b>{context.bot.first_name}</b> is just updated!",
-        "reply_markup": reply_markup,
-        "photo_file_id": photo_file_id,
-    }
-    users = await get_all_tutors()
-    user_ids = [user["tutor_id"] for user in users]
-
-    # Broadcast message asynchronously to all users
-    try:
-        context.application.create_task(
-            asyncio.gather(
-                *(
-                    notify_via_telegram(
-                        user_id=user_id,
-                        notification=notification,
-                        reason="bot update",
-                        context=context,
-                        pin=True,
-                    )
-                    for user_id in user_ids
-                )
-            )
-        )
-    except Exception as exc:
-        error_message = (
-            f"Something went wrong while trying to send bot update notification.\n\nError:\n{exc}"
-        )
-        await message.reply_text(error_message)
-    else:
-        await message.reply_text("✅ Bot update notification has been sent successfully!")
-        return
-
-
 admin_help_handler = CommandHandler("admin", admin, filters.Chat(ADMIN_USER_CHAT_IDS))
 
 maintenance_handler = PrefixHandler(
@@ -422,10 +356,6 @@ button_handler = CommandHandler("button", button, filters.Chat(ADMIN_USER_CHAT_I
 broadcast_handler = CommandHandler("broadcast", broadcast, filters.Chat(ADMIN_USER_CHAT_IDS))
 broadcast_callback_handler = CallbackQueryHandler(broadcast_callback)
 
-bot_update_handler = CommandHandler(
-    "notify_bot_update", notify_bot_update, filters.Chat(ADMIN_USER_CHAT_IDS)
-)
-
 admin_handlers = {
     0: [
         admin_help_handler,
@@ -435,6 +365,5 @@ admin_handlers = {
         button_handler,
         # broadcast_handler,
         # broadcast_callback_handler,
-        bot_update_handler,
     ]
 }
