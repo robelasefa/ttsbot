@@ -303,6 +303,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     return EDIT_PROFILE_RECEIVE
 
 
+@typing
 async def edit_profile_receive(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[int]:
@@ -405,6 +406,9 @@ async def edit_profile_receive(
         reply_markup=ReplyKeyboardRemove(),
     )
 
+    # Clear the callback data cache to prevent the "Cancel" button from working again
+    context.bot.callback_data_cache.clear_callback_data()
+    
     return END
 
 
