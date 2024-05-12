@@ -155,7 +155,7 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
 
     facts = []
     for key, value in escaped_dict.items():
-        if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+        if isinstance(value, (str, int, float)):
             facts.append(f"<b>{format_field_name(key)}</b>: {value}")
 
     return "\n\n".join(facts)
