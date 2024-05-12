@@ -45,6 +45,7 @@ async def register_tutor(tutor: Dict[str, Any]) -> None:
         "created_at": get_dtm_str().split(",")[0],
         "updated_at": get_dtm_str().split(",")[0],
         "job_notifications_sent": {"telegram": 0, "sms": 0},
+        "notification_preferences": tutor["notification_preferences"],
     }
 
     await collection.insert_one(new_tutor)
@@ -60,31 +61,25 @@ async def update_tutor_field(
     Update a specific field in a tutor's document in the database
     and set the `updated_at` timestamp.
     """
-    update_data = {operator: {field_key: new_value}}
-    update_data["$set"] = {
-        "updated_at": get_dtm_str().split(",")[0]
-    }  # Always use `$set` for `updated_at`
-
-    await collection.update_one(
-        {"tutor_id": tutor_id},
-        update_data,
-    )
+    await collection.update_one({"tutor_id": tutor_id}, {operator: {field_key: new_value}})
+    if operator == "$set":
+        await collection.update_one(
+            {"tutor_id": tutor_id}, {operator: {"updated_at": get_dtm_str().split(",")[0]}}
+        )
 
 
 async def check_unique_fields(tutor: Dict[str, Any]) -> bool:
     """Check the uniqueness of specified fields for a new tutor."""
     # Aggregation pipeline to check if the provided phone or email already exists
-    match_pipeline = [
+    pipeline = [
         {
             "$match": {
                 "$or": [
                     {"tutor_id": tutor["tutor_id"]},
                     {"phone_numbers.0": tutor["phone_numbers"][0]},
-                    {"phone_numbers.1": tutor["phone_numbers"][1]},
                     {
-                        "phone_numbers.1": {
-                            "$exists": True,  # Check if phone.1 exists
-                            "$eq": tutor["phone_numbers"][1]  # Compare value if it exists
+                        "phone_numbers": {
+                            "$in": [p for p in tutor["phone_numbers"] if p is not None]
                         }
                     },
                     {"email": tutor["email"]},
@@ -95,7 +90,7 @@ async def check_unique_fields(tutor: Dict[str, Any]) -> bool:
         {"$group": {"_id": None, "count": {"$sum": 1}}},
     ]
 
-    result = await collection.aggregate(match_pipeline).to_list(length=1)
+    result = await collection.aggregate(pipeline).to_list(length=1)
 
     # If any documents are found, the specified fields are not unique
     if not result or result[0]["count"] == 0:

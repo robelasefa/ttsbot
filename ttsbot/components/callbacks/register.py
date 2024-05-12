@@ -286,7 +286,9 @@ async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     return ASK_DATE_OF_BIRTH
 
 
-async def ask_for_date_of_birth(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+async def ask_for_date_of_birth(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> Optional[str]:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -417,7 +419,9 @@ async def skip_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     return ASK_TUTORING_LOCATIONS
 
 
-async def ask_for_tutoring_locations(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+async def ask_for_tutoring_locations(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> Optional[str]:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -447,7 +451,9 @@ async def ask_for_tutoring_locations(update: Update, context: ContextTypes.DEFAU
     return ASK_ACADAMIC_STATUS
 
 
-async def ask_for_acadamic_status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+async def ask_for_acadamic_status(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> Optional[str]:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -492,7 +498,9 @@ async def ask_for_cgpa(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
     return ASK_FIELD_OF_STUDY
 
 
-async def ask_for_field_of_study(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+async def ask_for_field_of_study(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> Optional[str]:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -503,9 +511,7 @@ async def ask_for_field_of_study(update: Update, context: ContextTypes.DEFAULT_T
         if len(user_input) > 50:
             text = "The field of study seems a bit long! Please keep it under 50 characters."
         else:
-            text = (
-                "We couldn't recognize that field of study. Please try entering a valid field."
-            )
+            text = "We couldn't recognize that field of study. Please try entering a valid field."
         await message.reply_text(text, do_quote=True)
         return
 
@@ -554,7 +560,9 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     return ASK_TUTORING_GRADE_LEVELS
 
 
-async def ask_for_tutoring_grade_levels(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+async def ask_for_tutoring_grade_levels(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> Optional[str]:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -580,7 +588,9 @@ async def ask_for_tutoring_grade_levels(update: Update, context: ContextTypes.DE
     return ASK_TUTORING_SUBJECTS
 
 
-async def ask_for_tutoring_subjects(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+async def ask_for_tutoring_subjects(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> Optional[str]:
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -661,6 +671,7 @@ async def ask_for_emergency_contact_info(
 
     return ASK_SELF_INTRODUCTION_ESSAY
 
+
 @typing
 async def ask_for_self_introduction_essay(
     update: Update, context: ContextTypes.DEFAULT_TYPE
@@ -675,12 +686,15 @@ async def ask_for_self_introduction_essay(
 
     conv_data["self_introduction_essay"] = essay_text
 
-    @wait(randomize=True)
-    @typing
+    @wait(randomize=True, sleep=3)
     async def show_confirmation_message(_, __, conv_data: Dict[str, Any]) -> None:
+        # Filter conv_data to exclude tutor_id and username
+        filtered_data = {
+            key: value for key, value in conv_data.items() if key not in ["tutor_id", "username"]
+        }
         text = (
             f"This is the information you have shared with us:"
-            f"\n\n<b>{"_" * 35}</b>\n\n{format_credentials(conv_data)}\n\n<b>{"_" * 35}</b>\n\n"
+            f"\n\n<b>{"_" * 35}</b>\n\n{format_credentials(filtered_data)}\n\n<b>{"_" * 35}</b>\n\n"
             f"🔍 Please review the information provided. If everthing is correct, press "
             "<b>Contniue</b> to proceed. If you need to make changes or start over, "
             "press <b>Restart</b> to return to the beginning of the conversation."
@@ -721,7 +735,9 @@ async def restart_conversation(update: Update, context: ContextTypes.DEFAULT_TYP
 
 @wait("Validating Credentials...", sleep=2)
 @typing
-async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Union[int, str]:
+async def validate_credentials(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> Union[int, str]:
     """Validate tutor credentials and update tutor data."""
     query = update.callback_query
     user = update.effective_user
@@ -742,7 +758,6 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
             "Get notified about job openings!\n\n"
             "Choose how you'd like to receive alerts for new tutoring opportunities:"
         )
-        conv_data["notification_preferences"] = {"telegram": True, "sms": False}
         cbd_state = cast(Dict[str, bool], conv_data["notification_preferences"])
         cbd_text = {cbd: format_field_name(cbd) for cbd in cbd_state}
 
@@ -774,6 +789,7 @@ async def validate_credentials(update: Update, context: ContextTypes.DEFAULT_TYP
     conv_data["tutoring_locations"] = cast(str, conv_data["tutoring_locations"]).split(", ")
     conv_data["tutoring_grade_levels"] = cast(str, conv_data["tutoring_grade_levels"]).split(", ")
     conv_data["tutoring_subjects"] = cast(str, conv_data["tutoring_subjects"]).split(", ")
+    conv_data["notification_preferences"] = {"telegram": True, "sms": False}
 
     # Check for unique fields
     is_unique = await check_unique_fields(conv_data)
