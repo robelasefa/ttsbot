@@ -164,54 +164,97 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 @typing
 async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Allows admins to create messages with inline buttons."""
+    """Allow admins to create messages with inline buttons attached to a replied message."""
     message = update.message
     replied_message = message.reply_to_message
     button_args = context.args
 
+    # Validate usage: replied message and arguments required
     if not button_args or not replied_message:
-        await message.reply_html(
+        usage_message = (
             "Please use the command by replying to a message where you "
             "want to attach buttons.\n\n"
-            "<b>Usage</b>: <code>/button --btn=[&lt;btn1_text&gt;, &lt;btn1_url&gt;] | "
-            "--btn=[&lt;btn2_text&gt;, &lt;btn2_url&gt;]</code>"
+            "<b>Usage</b>:\n"
+            "<code>/button --btn=[&lt;button_text&gt;, &lt;button_url_or_onclick&gt;] | "
+            "--btn=[&lt;button_text2&gt;, &lt;button_url_or_onclick2&gt;] ...</code>\n\n"
+            "• <code>button_text</code>: Text displayed on the button.\n"
+            "• <code>button_url_or_onclick</code>: URL the button links to (optional) or "
+            "callback action (optional).\n\n"
+            "<b>Note</b>: You can only specify one of URL or callback action per button."
         )
+        await message.reply_html(usage_message)
         return
 
+    # Valid onclick actions
+    valid_onclick_actions = ["DELETE_ONCLICK"]
+
+    # Extract button information from arguments
     buttons_info = []
     button_args = " ".join(button_args).split(" | ")
     for arg in button_args:
         if arg.startswith("--btn="):
-            button_args = arg.split("=")[1].strip("[]").split(", ")
-            if len(button_args) == 2:
-                buttons_info.append((button_args[0], button_args[1]))
+            try:
+                text, action = arg.split("=")[1].strip("[]").split(", ")
+            except ValueError:
+                # Handle invalid button format
+                await message.reply_text(
+                    "Invalid button format. Please provide comma-separated text and url/onclick."
+                )
+                return
+
+            if any(action.startswith(prefix) for prefix in ["http", "www"]):
+                url, onclick = action, None  # URL provided, no onclick
+            else:
+                url, onclick = None, action  # No URL, onclick action provided
+
+            # Validate onclick action if provided
+            if onclick and onclick not in valid_onclick_actions:
+                text = (
+                    f"Invalid onclick action: {onclick}.\n\n"
+                    f"<b>Valid actions<.b>: {', '.join(valid_onclick_actions)}"
+                )
+                await message.reply_html(text)
+                return
+
+            buttons_info.append((text, url, onclick))
 
     # Handle errors or empty buttons list
     if not buttons_info:
-        await message.reply_text(
-            "Something went wrong while trying to create inline buttons. Please try again."
-        )
+        await message.reply_text("No valid buttons found. Please check your arguments.")
         return
 
-    # Create inline buttons and arrange them
+    # Create inline buttons from extracted information and arrange them
     buttons = [
-        InlineKeyboardButton(button_text, url=button_url)
-        for button_text, button_url in buttons_info
+        InlineKeyboardButton(text, url=url, callback_data=onclick)
+        for text, url, onclick in buttons_info
     ]
     menu = arrange_menu(buttons, 2)
 
-    if not replied_message.photo:
-        await message.reply_html(
-            text=replied_message.text_html,
-            reply_markup=InlineKeyboardMarkup(menu),
-        )
-    else:
-        await message.reply_photo(
-            photo=replied_message.photo[-1].file_id,
-            caption=replied_message.text_html,
-            reply_markup=InlineKeyboardMarkup(menu),
-            parse_mode=ParseMode.HTML,
-        )
+    try:
+        # Reply with the original message and attached buttons
+        if not replied_message.photo:
+            await message.reply_html(
+                text=replied_message.text_html,
+                reply_markup=InlineKeyboardMarkup(menu),
+            )
+        else:
+            await message.reply_photo(
+                photo=replied_message.photo[-1].file_id,
+                caption=replied_message.text_html,
+                reply_markup=InlineKeyboardMarkup(menu),
+                parse_mode=ParseMode.HTML,
+            )
+
+    except BadRequest as exc:
+        # Handle potential "wrong http url" exception
+        if "wrong http url" in exc.message:
+            error_message = (
+                "An invalid URL was provided for a button. Please ensure the URL "
+                "starts with 'http', 'https', or 'www' and is a valid website address."
+            )
+            await message.reply_text(error_message)
+        else:
+            await message.reply_text(f"An error occurred: {exc}")
 
 
 @typing
