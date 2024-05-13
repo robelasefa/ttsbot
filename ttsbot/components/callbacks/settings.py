@@ -325,7 +325,7 @@ async def edit_profile_receive(
     # Check for unchanged value
     if new_value == tutor[selected_field]:
         text = (
-            "🤷‍♀️ No changes were detected. "
+            "No changes were detected. "
             "Please make sure you've made some changes and try again."
         )
         await message.reply_text(text, do_quote=True)
