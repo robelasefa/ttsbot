@@ -199,8 +199,7 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
     # Check if text is present or document is missing
     if message.text or not message.document:
         await message.reply_text(
-            "Please upload your self-introduction essay file (TXT, PDF, DOCX).",
-            do_quote=True,
+            "Please upload your self-introduction essay file (TXT, PDF, DOCX).", do_quote=True
         )
         return
 
