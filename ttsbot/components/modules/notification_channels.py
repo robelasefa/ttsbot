@@ -6,6 +6,7 @@ from telegram.error import BadRequest, Forbidden
 from telegram.ext import ContextTypes
 
 from components.core.functions.database import get_tutor
+from components.utils.constants import ERROR_CHANNEL_CHAT_ID
 
 
 async def notify_via_telegram(
@@ -38,10 +39,15 @@ async def notify_via_telegram(
         if pin:
             await sent_message.pin()
     except BadRequest as exc:
+        user = await context.bot.get_chat(user_id)
         error_message = (
-            f"Unable to reach user[{user_id}] with {reason} notification.\n\nError:\n{exc}"
+            f"<b>Encountered an issue while sending notification to {user.mention_html()}</b> "
+            f"(ID: {user.id})\nReason: {reason}\n\nError details:\n{exc}"
         )
-        raise BadRequest(error_message) from exc
+        await context.bot.send_message(
+            ERROR_CHANNEL_CHAT_ID, text=error_message, parse_mode=ParseMode.HTML
+        )
+        return
     except Forbidden as exc:
         if "user is deactivated" not in exc.message.lower():
             raise exc
