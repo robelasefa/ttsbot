@@ -16,27 +16,22 @@ from telegram.ext import (
     filters,
 )
 
-from components import (
-    DEV_MODE,
-    DEV_TELEGRAM_API_TOKEN,
-    MONGODB_CONN_STRING,
-    TELEGRAM_API_TOKEN,
-)
-from components.callbacks import (
-    admin_handlers,
-    help,
-    notify_job_post,
-    registeration_conv_handler,
-    settings_conv_handler,
-    start,
-)
-from components.utils import (
+from components import DEV_MODE, DEV_TELEGRAM_API_TOKEN, MONGODB_CONN_STRING, TELEGRAM_API_TOKEN
+from components.callbacks.admin import admin_handlers
+from components.callbacks.help import help
+from components.callbacks.notify import notify_job_post
+from components.callbacks.register import registeration_conv_handler
+from components.callbacks.settings import settings_conv_handler
+from components.callbacks.start import start
+from components.utils.constants import (
     ADMIN_USER_CHAT_IDS,
     ERROR_CHANNEL_CHAT_ID,
     JOB_POST_CHANNEL_CHAT_ID,
+)
+from components.utils.error_handler import error_handler
+from components.utils.util import (
     build_command_list,
     delete_message_onclick,
-    error_handler,
     get_dtm_str,
     handle_invalid_button,
     top_handler,
