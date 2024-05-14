@@ -128,7 +128,7 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 try:
                     await query.edit_message_reply_markup(reply_markup=reply_markup)
                 except BadRequest as exc:
-                    # Ignore admins clicking the button too quickly
+                    # Ignore clicks too fast, but raise other exceptions
                     if "Message is not modified" not in exc.message:
                         raise exc
         else:

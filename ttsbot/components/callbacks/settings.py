@@ -218,7 +218,7 @@ async def manage_notifications_callback(
         try:
             await query.edit_message_reply_markup(reply_markup=get_markup(cbd_state))
         except BadRequest as exc:
-            # Ignore users clicking the button too quickly
+            # Ignore clicks too fast, but raise other exceptions
             if "Message is not modified" not in exc.message:
                 raise exc
 
