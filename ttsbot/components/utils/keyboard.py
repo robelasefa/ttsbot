@@ -66,7 +66,7 @@ def build_checkbox_menu(
             below the menu.
         buttons_per_row (`int`, optional): The desired number of buttons per row in the menu. This
             argument affects the arrangement of both `header_buttons` and `footer_buttons`.
-            
+
     Returns:
         `InlineKeyboardMarkup`: The constructed checkbox menu.
     """

@@ -163,6 +163,7 @@ def format_credentials(conv_data: Dict[str, Any]) -> str:
 
     return "\n\n".join(facts)
 
+
 def get_editable_fields() -> List[str]:
     """Return a list of field names that a user can edit in their profile."""
     # Define editable fields explicitly
