@@ -380,8 +380,7 @@ async def edit_profile_receive(
 
     elif selected_field == "phone_2":
         if new_value != tutor["phone_1"]:
-            if new_value == FIELD_NOT_PROVIDED:
-                new_value = None
+            new_value = None if new_value == FIELD_NOT_PROVIDED else new_value
             await update_tutor_field(user.id, "phone_numbers.1", new_value)
         else:
             text = (
@@ -391,15 +390,11 @@ async def edit_profile_receive(
             await message.reply_text(text, do_quote=True)
 
     elif selected_field == "gender":
-        gender = {
-            "Male": "M",
-            "Female": "F",
-        }[new_value]
+        gender = {"Male": "M", "Female": "F"}[new_value]
         await update_tutor_field(user.id, selected_field, gender)
 
     elif selected_field == "dormitory":
-        if new_value == FIELD_NOT_PROVIDED:
-            new_value = None
+        new_value = None if new_value == FIELD_NOT_PROVIDED else new_value
         await update_tutor_field(user.id, selected_field, new_value)
 
     elif selected_field in ["tutoring_locations", "tutoring_grade_levels", "tutoring_subjects"]:
