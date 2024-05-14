@@ -19,6 +19,7 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
+from telegram.helpers import escape_markdown
 
 from components.core.functions.database import get_tutor, update_tutor_field
 from components.core.functions.decorators import registration_required, typing
@@ -112,8 +113,13 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
 @registration_required
 async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
-    context.user_data.setdefault("settings_conv", {})
-
+    user = message.from_user
+    conv_data = context.user_data.setdefault("settings_conv", {})
+    
+    # Update conversation data with tutor information
+    tutor = await load_tutor(user.id)
+    conv_data["tutor"] = tutor
+    
     reply_markup = ReplyKeyboardMarkup(main_menu, resize_keyboard=True)
     await message.reply_text("Settings", reply_markup=reply_markup)
 
@@ -121,10 +127,11 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 
 
 @typing
-async def manage_notifications(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
+async def manage_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user = message.from_user
-    tutor = await load_tutor(user.id)
+    conv_data = context.user_data["settings_conv"]
+    tutor = conv_data["tutor"]
 
     text = (
         "Choose the option that suits you best so you "
@@ -155,7 +162,7 @@ async def manage_notifications_callback(
     user = update.effective_user
     chat = update.effective_chat
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
-    tutor = await load_tutor(user.id)
+    tutor = conv_data["tutor"]
 
     _, cbd = query.data.split()
 
@@ -185,6 +192,7 @@ async def manage_notifications_callback(
     if cbd.startswith("done"):
         user_id = int(cbd.split("_")[-1])
 
+        # Update preferences only if changes were made
         if (
             is_selection_made
             and conv_data.get("current_cbd_state") != tutor["notification_preferences"]
@@ -203,6 +211,7 @@ async def manage_notifications_callback(
         else:
             await query.answer("🤷‍♀️ No changes were detected. Try again!", cache_time=10)
     else:
+        # Toggle checkbox selection state based on clicked button
         cbd_state[cbd] = not cbd_state[cbd]
         conv_data["current_cbd_state"] = cbd_state
 
@@ -218,6 +227,7 @@ async def manage_notifications_callback(
 async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
 
+    # Get editable fields and format button text
     editable_fields = get_editable_fields()
     field_buttons = [
         InlineKeyboardButton(
@@ -227,20 +237,20 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
         for field in editable_fields
     ]
 
+    # Pagination logic for displaying buttons
     page_size = 5
     page_count, remainder = divmod(len(field_buttons), page_size)
     page_slice = field_buttons[:page_size]
     footer_button = InlineKeyboardButton("« Back", callback_data=str(BACK_TO_MAIN_MENU))
 
-    paginator = InlineKeyboardPaginator(page_count + (remainder > 0), 1, "edit_profile#{page}")
+    paginator = InlineKeyboardPaginator(
+        page_count + (remainder > 0), data_pattern="edit_profile#{page}"
+    )
     for button in page_slice:
         paginator.add_before(button)
     paginator.add_after(footer_button)
 
-    await message.reply_text(
-        "Select the field you want to edit:",
-        reply_markup=paginator.markup,
-    )
+    await message.reply_text("Select the field you want to edit:", reply_markup=paginator.markup)
     return EDIT_PROFILE
 
 
@@ -250,6 +260,7 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
     await query.answer()
     current_page = int(query.data.split("#")[-1])
 
+    # Get editable fields and format button text
     editable_fields = get_editable_fields()
     field_buttons = [
         InlineKeyboardButton(
@@ -259,6 +270,7 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
         for field in editable_fields
     ]
 
+    # Pagination logic for displaying buttons
     page_size = 5
     page_count, remainder = divmod(len(field_buttons), page_size)
 
@@ -273,28 +285,37 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
         paginator.add_before(button)
     paginator.add_after(footer_button)
 
-    await query.edit_message_reply_markup(paginator.markup)
+    await query.edit_message_text(
+        "Select the field you want to edit:", reply_markup=paginator.markup
+    )
 
 
 async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     query = update.callback_query
-    user = update.effective_user
     conv_data = context.user_data["settings_conv"]
-    tutor = await load_tutor(user.id)
+    tutor = conv_data["tutor"]
 
     await query.answer()
     _, field = query.data.split()
 
+    # Get current value from tutor data (truncate essay if needed)
     current_value = tutor[field]
     if field == "self_introduction_essay":
         current_value = truncate_str(current_value, 150)
     text = (
-        f"<b>{format_field_name(field)}</b>: "
-        f"{"\n" if field == "self_introduction_essay" else ""}{current_value}\n\n"
+        f"<b>{format_field_name(field)}</b>:"
+        f"{"\n" if field == "self_introduction_essay" else " "}{current_value}\n\n"
         f"Enter your new {format_field_name(field).lower()}:"
     )
+
+    # Determine pagination details
+    editable_fields = get_editable_fields()
+    field_index = editable_fields.index(field)
+    page_size = 5
+    previous_page = field_index // page_size + 1
+    
     reply_markup = InlineKeyboardMarkup.from_button(
-        InlineKeyboardButton("Cancel", callback_data=str(BACK_TO_MAIN_MENU))
+        InlineKeyboardButton("« Back", callback_data=f"edit_profile#{previous_page}")
     )
     await query.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=reply_markup)
 
@@ -310,8 +331,8 @@ async def edit_profile_receive(
     message = update.message
     user = message.from_user
     conv_data = context.user_data["settings_conv"]
+    tutor = conv_data["tutor"]
     selected_field = conv_data["selected_field"]
-    tutor = await load_tutor(user.id)
 
     # Handle self-introduction essay separately
     if selected_field == "self_introduction_essay":
@@ -319,14 +340,19 @@ async def edit_profile_receive(
         if not new_essay_text:
             return
         new_value = new_essay_text
+    
+    # Handle other fields with basic validation
+    elif message and message.text:
+        new_value = escape_markdown(message.text, version=2)
+        
     else:
-        new_value = message.text
+        await message.reply_text("You entered an invalid value. Please try again.", do_quote=True)
+        return
 
-    # Check for unchanged value
+    # Check if the value has actually changed
     if new_value == tutor[selected_field]:
         text = (
-            "No changes were detected. "
-            "Please make sure you've made some changes and try again."
+            "No changes were detected. Please make sure you've made some changes and try again."
         )
         await message.reply_text(text, do_quote=True)
         return
@@ -337,6 +363,7 @@ async def edit_profile_receive(
         await message.reply_text("You entered an invalid value. Please try again.", do_quote=True)
         return
 
+    # Handle updates for specific fields
     if selected_field == "full_name":
         await update_tutor_field(user.id, "first_name", match.group(1).capitalize())
         await update_tutor_field(user.id, "last_name", match.group(2).capitalize())
@@ -384,8 +411,8 @@ async def edit_profile_receive(
     elif selected_field == "emergency_contact_information":
         if match.group(4) == tutor["phone_1"] or match.group(4) == tutor["phone_2"]:
             text = (
-                "Looks like the emergency contact phone number matches one of your phone numbers. "
-                "Please provide a different phone number for your emergency contact."
+                "Looks like the emergency contact phone number matches one of your phone "
+                "numbers. Please provide a different phone number for your emergency contact."
             )
             await message.reply_text(text, do_quote=message.build_reply_arguments(match.group(4)))
             return
@@ -401,23 +428,26 @@ async def edit_profile_receive(
     else:
         await update_tutor_field(user.id, selected_field, new_value)
 
-    await message.reply_html(
-        f"✅ Your <b>{format_field_name(selected_field).lower()}</b> has been successfully updated!",
-        reply_markup=ReplyKeyboardRemove(),
+    text = (
+        f"✅ Your <b>{format_field_name(selected_field).lower()}</b> "
+        "has been successfully updated!"
     )
+    await message.reply_html(text, reply_markup=ReplyKeyboardRemove())
 
-    # Clear the callback data cache to prevent the "Cancel" button from working again
+    # Clear the callback data cache to prevent unintended back button behavior
     context.bot.callback_data_cache.clear_callback_data()
-    
+
     return END
 
 
-async def done(update: Update, _: ContextTypes.DEFAULT_TYPE) -> int:
+async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """
     Handle the `Done` callback. Repliy to the message with its own text,
     remove the reply keyboard, and end the conversation.
     """
     message = update.message
+    conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
+    conv_data.clear()
 
     await message.reply_text(message.text, reply_markup=ReplyKeyboardRemove())
 
@@ -442,9 +472,11 @@ async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     return SELECTING_SETTINGS
 
 
-async def cancel(update: Update, _: ContextTypes.DEFAULT_TYPE) -> int:
+async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancel the conversation."""
     message = update.message
+    conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
+    conv_data.clear()
 
     await message.reply_text("Profile editing cancelled.", reply_markup=ReplyKeyboardRemove())
 
@@ -469,11 +501,12 @@ settings_conv_handler = ConversationHandler(
             CallbackQueryHandler(back, pattern=str(BACK_TO_MAIN_MENU)),
         ],
         EDIT_PROFILE_RECEIVE: [
+            CallbackQueryHandler(edit_profile_callback, pattern="^EDIT_PROFILE"),
+            CallbackQueryHandler(pagination_callback, pattern="^edit_profile#[0-9]+$"),
             MessageHandler(
                 filters.TEXT & ~filters.COMMAND | filters.Document.ALL | filters.PHOTO,
                 edit_profile_receive,
             ),
-            CallbackQueryHandler(back, pattern=str(BACK_TO_MAIN_MENU)),
         ],
     },
     fallbacks=[CommandHandler("cancel", cancel)],
