@@ -44,7 +44,7 @@
 
 * `ttsbot/main.py`: This is the main script that starts the bot. It initializes the bot and brings everything together.
 * `ttsbot/components/`: This folder contains all the different parts that make up the bot's functionality.
-    * `callbacks/`: This folder houses modules that handle specific commands users can interact with the bot through.
+    * `callbacks/`: This folder houses modules that handle various functionalities triggered by user interactions or bot events. These functionalities may not directly involve user commands but are essential for the bot's operation.
     * `core/`: This folder contains core functionalities that the bot relies on to perform its core operations.  
     * `modules/`: This folder contains modules that handle specific tasks or features of the bot.
     * `utils/`: This folder contains utility functions that provide general purpose helper functionality used throughout the bot's code. 
@@ -67,7 +67,8 @@
 
 * `/start`: Initiates the bot and provides a welcome message. 
 * `/register`: Allows users to register with the bot, potentially including associating their Telegram account with their tutor profile.
-* `/settings`: Enables users to manage their settings and preferences within the bot, such as notification preferences.
+* `/profile`: Allows tutors to view their profile information stored within the bot.
+* `/settings`: Enables tutors to manage their settings and preferences within the bot, such as notification preferences.
 * `/help`: Provides users with information and instructions on how to use the bot's functionalities.
 
 ## License

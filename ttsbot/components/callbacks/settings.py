@@ -1,3 +1,4 @@
+import html
 import re
 from typing import Any, Dict, Match, Optional, cast
 
@@ -19,7 +20,6 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
-from telegram.helpers import escape_markdown
 
 from components.core.functions.database import update_tutor_field
 from components.core.functions.decorators import registration_required, typing
@@ -56,11 +56,11 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     message = update.message
     user = message.from_user
     conv_data = context.user_data.setdefault("settings_conv", {})
-    
+
     # Update conversation data with tutor information
     tutor = await load_tutor(user.id)
     conv_data["tutor"] = tutor
-    
+
     reply_markup = ReplyKeyboardMarkup(main_menu, resize_keyboard=True)
     await message.reply_text("Settings", reply_markup=reply_markup)
 
@@ -254,7 +254,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     field_index = editable_fields.index(field)
     page_size = 5
     previous_page = field_index // page_size + 1
-    
+
     reply_markup = InlineKeyboardMarkup.from_button(
         InlineKeyboardButton("« Back", callback_data=f"edit_profile#{previous_page}")
     )
@@ -281,20 +281,18 @@ async def edit_profile_receive(
         if not new_essay_text:
             return
         new_value = new_essay_text
-    
+
     # Handle other fields with basic validation
     elif message and message.text:
-        new_value = escape_markdown(message.text, version=2)
-        
+        new_value = html.escape(message.text)
+
     else:
         await message.reply_text("You entered an invalid value. Please try again.", do_quote=True)
         return
 
     # Check if the value has actually changed
     if new_value == tutor[selected_field]:
-        text = (
-            "No changes were detected. Please make sure you've made some changes and try again."
-        )
+        text = "No changes were detected. Please make some changes and try again."
         await message.reply_text(text, do_quote=True)
         return
 
@@ -309,26 +307,23 @@ async def edit_profile_receive(
         await update_tutor_field(user.id, "first_name", match.group(1).capitalize())
         await update_tutor_field(user.id, "last_name", match.group(2).capitalize())
 
-    elif selected_field == "phone_1":
-        if new_value != tutor["phone_2"]:
-            await update_tutor_field(user.id, "phone_numbers.0", new_value)
-        else:
-            text = (
-                "Looks like both phone numbers are identical. "
-                "Please enter a different phone number for Phone 1."
-            )
-            await message.reply_text(text, do_quote=True)
+    elif selected_field in ("phone_1", "phone_2"):
+        phone_index = int(selected_field[-1]) - 1
 
-    elif selected_field == "phone_2":
-        if new_value != tutor["phone_1"]:
-            new_value = None if new_value == FIELD_NOT_PROVIDED else new_value
-            await update_tutor_field(user.id, "phone_numbers.1", new_value)
-        else:
+        if phone_index == 0 and new_value == FIELD_NOT_PROVIDED:
+            text = "Phone 1 cannot be empty. Please enter a valid phone number."
+            await message.reply_text(text, do_quote=True)
+            return
+        elif new_value == tutor[f"phone_{2 - phone_index}"]:
             text = (
-                "Looks like both phone numbers are identical. "
-                "Please enter a different phone number for Phone 2."
+                "Looks like both phone numbers are identical. Please "
+                f"enter a different phone number for Phone {phone_index + 1}."
             )
             await message.reply_text(text, do_quote=True)
+            return
+
+        new_value = None if new_value == FIELD_NOT_PROVIDED else new_value
+        await update_tutor_field(user.id, f"phone_numbers.{phone_index}", new_value)
 
     elif selected_field == "gender":
         gender = {"Male": "M", "Female": "F"}[new_value]
@@ -345,7 +340,7 @@ async def edit_profile_receive(
         await update_tutor_field(user.id, selected_field, float(new_value))
 
     elif selected_field == "emergency_contact_information":
-        if match.group(4) == tutor["phone_1"] or match.group(4) == tutor["phone_2"]:
+        if match.group(4) in (tutor["phone_1"], tutor["phone_2"]):
             text = (
                 "Looks like the emergency contact phone number matches one of your phone "
                 "numbers. Please provide a different phone number for your emergency contact."

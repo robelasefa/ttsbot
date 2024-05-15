@@ -12,6 +12,7 @@ async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         for command, description in [
             ("start", "Start the bot."),
             ("register", "Register with the bot."),
+            ("profile", "View your profile information."),
             ("settings", "Configure your settings and preferences."),
             ("help", "Get assistance on using bot features."),
         ]

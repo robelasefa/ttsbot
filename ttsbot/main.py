@@ -20,6 +20,7 @@ from components import DEV_MODE, DEV_TELEGRAM_API_TOKEN, MONGODB_CONN_STRING, TE
 from components.callbacks.admin import admin_handlers
 from components.callbacks.help import help
 from components.callbacks.notify import notify_job_post
+from components.callbacks.profile import profile
 from components.callbacks.register import registeration_conv_handler
 from components.callbacks.settings import settings_conv_handler
 from components.callbacks.start import start
@@ -126,6 +127,7 @@ def main():
 
     # Command handlers
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("profile", profile))
     app.add_handler(CommandHandler("help", help))
 
     # Message handler

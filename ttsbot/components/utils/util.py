@@ -49,6 +49,7 @@ def build_command_list(
     base_commands = [
         BotCommand("start", "✨ Start"),
         BotCommand("register", "👨‍🏫 Register"),
+        BotCommand("profile", "👤 Profile"),
         BotCommand("settings", "⚙ Settings"),
         BotCommand("help", "❓ Help"),
     ]
@@ -129,7 +130,7 @@ async def load_tutor(tutor_id: int) -> Dict[str, Any]:
     tutoring_grade_levels = ", ".join(tutor["tutoring_grade_levels"])
     tutoring_subjects = ", ".join(tutor["tutoring_subjects"])
     emergency_contact_info = (
-        f"{tutor['emergency_contact_info']['first_name']} | "
+        f"{tutor['emergency_contact_info']['first_name']} "
         f"{tutor['emergency_contact_info']['last_name']} | "
         f"{tutor['emergency_contact_info']['relation']} | "
         f"{tutor['emergency_contact_info']['phone']}"

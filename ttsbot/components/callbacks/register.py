@@ -635,7 +635,7 @@ async def ask_for_emergency_contact_info(
         await message.reply_html(text, do_quote=True)
         return
 
-    if match.group(4) == conv_data["phone_1"] or match.group(4) == conv_data["phone_2"]:
+    if match.group(4) in (conv_data["phone_1"], conv_data["phone_2"]):
         text = (
             "Looks like the emergency contact phone number matches one of your phone numbers. "
             "Please provide a different phone number for your emergency contact."
