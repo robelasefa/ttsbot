@@ -21,7 +21,7 @@ from telegram.ext import (
 )
 from telegram.helpers import escape_markdown
 
-from components.core.functions.database import get_tutor, update_tutor_field
+from components.core.functions.database import update_tutor_field
 from components.core.functions.decorators import registration_required, typing
 from components.utils.constants import FIELD_NOT_PROVIDED
 from components.utils.keyboard import build_checkbox_menu
@@ -30,6 +30,7 @@ from components.utils.util import (
     format_field_name,
     get_editable_fields,
     get_validator_pattern,
+    load_tutor,
     truncate_str,
 )
 
@@ -48,66 +49,6 @@ main_menu = [
     ["🔔 Manage Notifications", "📝 Edit Profile"],
     ["☑ Done"],
 ]
-
-
-async def load_tutor(tutor_id: int) -> Dict[str, Any]:
-    """
-    Load tutor data from the database and perform data transformations
-    to make it more convenient to work with.
-    """
-    tutor = await get_tutor(tutor_id)
-
-    # Transform data for a more convenient format
-    full_name = f"{tutor['first_name']} {tutor['last_name']}"
-    phone_1, phone_2 = tutor["phone_numbers"]
-    phone_2 = phone_2 or FIELD_NOT_PROVIDED
-    gender = {
-        "M": "Male",
-        "F": "Female",
-    }[tutor["gender"]]
-    dormitory = tutor["dormitory"] or FIELD_NOT_PROVIDED
-    tutoring_locations = ", ".join(tutor["tutoring_locations"])
-    tutoring_grade_levels = ", ".join(tutor["tutoring_grade_levels"])
-    tutoring_subjects = ", ".join(tutor["tutoring_subjects"])
-    emergency_contact_info = (
-        f"{tutor['emergency_contact_info']['first_name']} | "
-        f"{tutor['emergency_contact_info']['last_name']} | "
-        f"{tutor['emergency_contact_info']['relation']} | "
-        f"{tutor['emergency_contact_info']['phone']}"
-    )
-
-    # Prepare a dict with potentially useful original data points
-    original_data = {
-        "tutor_id": tutor["tutor_id"],
-        "username": tutor["username"],
-        "date_of_birth": tutor["date_of_birth"],
-        "email": tutor["email"],
-        "location": tutor["location"],
-        "acadamic_status": tutor["acadamic_status"],
-        "cgpa": tutor["cgpa"],
-        "field_of_study": tutor["field_of_study"],
-        "college": tutor["college"],
-        "self_introduction_essay": tutor["self_introduction_essay"],
-        "created_at": tutor["created_at"],
-        "updated_at": tutor["updated_at"],
-        "job_notifications_sent": tutor["job_notifications_sent"],
-        "notification_preferences": tutor["notification_preferences"],
-    }
-
-    # Create the final dict with transformed data
-    transformed_data = {
-        "full_name": full_name,
-        "phone_1": phone_1,
-        "phone_2": phone_2,
-        "gender": gender,
-        "dormitory": dormitory,
-        "tutoring_locations": tutoring_locations,
-        "tutoring_grade_levels": tutoring_grade_levels,
-        "tutoring_subjects": tutoring_subjects,
-        "emergency_contact_information": emergency_contact_info,
-    }
-
-    return {**transformed_data, **original_data}
 
 
 @registration_required

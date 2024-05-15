@@ -1,7 +1,7 @@
+import datetime
 from typing import Any, Dict, List, Optional, Union
 
 from components.core.clients.mongodb import connect_to_mongodb
-from components.utils.util import get_dtm_str
 
 client = connect_to_mongodb()
 db = client["ttsbot_db"]
@@ -42,8 +42,8 @@ async def register_tutor(tutor: Dict[str, Any]) -> None:
         "tutoring_subjects": tutor["tutoring_subjects"],
         "emergency_contact_info": tutor["emergency_contact_info"],
         "self_introduction_essay": tutor["self_introduction_essay"],
-        "created_at": get_dtm_str().split(",")[0],
-        "updated_at": get_dtm_str().split(",")[0],
+        "created_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "updated_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "job_notifications_sent": {"telegram": 0, "sms": 0},
         "notification_preferences": tutor["notification_preferences"],
     }
@@ -64,7 +64,8 @@ async def update_tutor_field(
     await collection.update_one({"tutor_id": tutor_id}, {operator: {field_key: new_value}})
     if operator == "$set":
         await collection.update_one(
-            {"tutor_id": tutor_id}, {operator: {"updated_at": get_dtm_str().split(",")[0]}}
+            {"tutor_id": tutor_id},
+            {operator: {"updated_at": datetime.datetime.now().strftime("%Y-%m-%d")}},
         )
 
 

@@ -32,7 +32,7 @@ from components.utils.constants import FIELD_NOT_PROVIDED, SUPPORT_GROUP_USERNAM
 from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
     extract_essay_text,
-    format_credentials,
+    format_tutor_data,
     format_field_name,
     get_validator_pattern,
 )
@@ -672,7 +672,6 @@ async def ask_for_emergency_contact_info(
     return ASK_SELF_INTRODUCTION_ESSAY
 
 
-@typing
 async def ask_for_self_introduction_essay(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
@@ -694,7 +693,7 @@ async def ask_for_self_introduction_essay(
         }
         text = (
             f"This is the information you have shared with us:"
-            f"\n\n<b>{"_" * 35}</b>\n\n{format_credentials(filtered_data)}\n\n<b>{"_" * 35}</b>\n\n"
+            f"\n\n<b>{"_" * 35}</b>\n\n{format_tutor_data(filtered_data)}\n\n<b>{"_" * 35}</b>\n\n"
             f"🔍 Please review the information provided. If everthing is correct, press "
             "<b>Contniue</b> to proceed. If you need to make changes or start over, "
             "press <b>Restart</b> to return to the beginning of the conversation."
@@ -782,10 +781,7 @@ async def validate_credentials(
         None if conv_data["phone_2"] == FIELD_NOT_PROVIDED else conv_data["phone_2"]
     )
     conv_data["phone_numbers"] = [conv_data["phone_1"], conv_data["phone_2"]]
-    conv_data["gender"] = {
-        "Male": "M",
-        "Female": "F",
-    }[conv_data["gender"]]
+    conv_data["gender"] = {"Male": "M", "Female": "F"}[conv_data["gender"]]
     conv_data["tutoring_locations"] = cast(str, conv_data["tutoring_locations"]).split(", ")
     conv_data["tutoring_grade_levels"] = cast(str, conv_data["tutoring_grade_levels"]).split(", ")
     conv_data["tutoring_subjects"] = cast(str, conv_data["tutoring_subjects"]).split(", ")

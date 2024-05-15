@@ -15,9 +15,12 @@ from telegram import (
 )
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
+from components.core.functions.database import get_tutor
+from components.core.functions.decorators import typing
 from components.utils.constants import (
     ADMIN_USER_CHAT_IDS,
     ERROR_CHANNEL_CHAT_ID,
+    FIELD_NOT_PROVIDED,
     FIELD_VALIDATORS,
     JOB_POST_CHANNEL_CHAT_ID,
     JOB_POST_CHANNEL_USERNAME,
@@ -109,6 +112,63 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await raise_app_handler_stop(update, context)
 
 
+async def load_tutor(tutor_id: int) -> Dict[str, Any]:
+    """
+    Load tutor data from the database and perform data transformations
+    to make it more convenient to work with.
+    """
+    tutor = await get_tutor(tutor_id)
+
+    # Transform data for a more convenient format
+    full_name = f"{tutor['first_name']} {tutor['last_name']}"
+    phone_1, phone_2 = tutor["phone_numbers"]
+    phone_2 = phone_2 or FIELD_NOT_PROVIDED
+    gender = {"M": "Male", "F": "Female"}[tutor["gender"]]
+    dormitory = tutor["dormitory"] or FIELD_NOT_PROVIDED
+    tutoring_locations = ", ".join(tutor["tutoring_locations"])
+    tutoring_grade_levels = ", ".join(tutor["tutoring_grade_levels"])
+    tutoring_subjects = ", ".join(tutor["tutoring_subjects"])
+    emergency_contact_info = (
+        f"{tutor['emergency_contact_info']['first_name']} | "
+        f"{tutor['emergency_contact_info']['last_name']} | "
+        f"{tutor['emergency_contact_info']['relation']} | "
+        f"{tutor['emergency_contact_info']['phone']}"
+    )
+
+    # Prepare a dict with potentially useful original data points
+    original_data = {
+        "tutor_id": tutor["tutor_id"],
+        "username": tutor["username"],
+        "date_of_birth": tutor["date_of_birth"],
+        "email": tutor["email"],
+        "location": tutor["location"],
+        "acadamic_status": tutor["acadamic_status"],
+        "cgpa": tutor["cgpa"],
+        "field_of_study": tutor["field_of_study"],
+        "college": tutor["college"],
+        "self_introduction_essay": tutor["self_introduction_essay"],
+        "created_at": tutor["created_at"],
+        "updated_at": tutor["updated_at"],
+        "job_notifications_sent": tutor["job_notifications_sent"],
+        "notification_preferences": tutor["notification_preferences"],
+    }
+
+    # Create the final dict with transformed data
+    transformed_data = {
+        "full_name": full_name,
+        "phone_1": phone_1,
+        "phone_2": phone_2,
+        "gender": gender,
+        "dormitory": dormitory,
+        "tutoring_locations": tutoring_locations,
+        "tutoring_grade_levels": tutoring_grade_levels,
+        "tutoring_subjects": tutoring_subjects,
+        "emergency_contact_information": emergency_contact_info,
+    }
+
+    return {**transformed_data, **original_data}
+
+
 def get_validator_pattern(field: str) -> Pattern:
     """Retrieve the regex pattern associated with the `field`, resolving any aliases if present."""
     FIELD_ALIASES = {"emergency_contact_information": "emergency_contact_info"}
@@ -141,8 +201,8 @@ def format_field_name(field: str) -> str:
     )
 
 
-def format_credentials(conv_data: Dict[str, Any]) -> str:
-    """Helper function for formatting the gathered tutor info."""
+def format_tutor_data(conv_data: Dict[str, Any]) -> str:
+    """Format a dictionary containing tutor data into a user-friendly string."""
     escaped_dict = {}
     for key, value in conv_data.items():
         if isinstance(value, str):
@@ -189,7 +249,7 @@ def get_editable_fields() -> List[str]:
 
     return EDITABLE_FIELDS
 
-
+@typing
 async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     """
     Extract self introduction essay text from a Telegram document file.
