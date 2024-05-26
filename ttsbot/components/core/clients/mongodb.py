@@ -1,6 +1,7 @@
-from components import MONGODB_CONN_STRING
 from motor.motor_asyncio import AsyncIOMotorClient
 from retry import retry
+
+from components import MONGODB_CONN_STRING
 
 MAX_RETRIES = 10
 RETRY_WAIT = 2

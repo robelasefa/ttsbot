@@ -32,8 +32,8 @@ from components.utils.constants import FIELD_NOT_PROVIDED, SUPPORT_GROUP_USERNAM
 from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
     extract_essay_text,
-    format_tutor_data,
     format_field_name,
+    format_tutor_data,
     get_validator_pattern,
 )
 

@@ -6,13 +6,7 @@ from typing import Any, Dict, List, Optional, Pattern
 
 from docx import Document
 from pypdf import PdfReader
-from telegram import (
-    BotCommand,
-    ChatMember,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    Update,
-)
+from telegram import BotCommand, ChatMember, InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
 from components.core.functions.database import get_tutor
@@ -249,6 +243,7 @@ def get_editable_fields() -> List[str]:
     ]
 
     return EDITABLE_FIELDS
+
 
 @typing
 async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
