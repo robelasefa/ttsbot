@@ -1,4 +1,3 @@
-import html
 import re
 from typing import Any, Dict, Match, Optional, cast
 
@@ -289,9 +288,9 @@ async def edit_profile_receive(
             return
         new_value = new_essay_text
 
-    # Handle other fields with basic validation
-    elif message and message.text:
-        new_value = html.escape(message.text)
+    # Handle fields with potential special character replacement
+    elif selected_field in ("phone_2", "dormitory"):
+        new_value = message.text.replace("—", "--")
 
     else:
         await message.reply_text("You entered an invalid value. Please try again.", do_quote=True)
