@@ -53,6 +53,7 @@ main_menu = [
 
 @registration_required
 async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+    """Display the main settings menu for a registered tutor."""
     message = update.message
     user = message.from_user
     conv_data = context.user_data.setdefault("settings_conv", {})
@@ -69,6 +70,7 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 
 @typing
 async def manage_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+    """Present the notification preference menu for a tutor in settings."""
     message = update.message
     user = message.from_user
     conv_data = context.user_data["settings_conv"]
@@ -99,6 +101,7 @@ async def manage_notifications(update: Update, context: ContextTypes.DEFAULT_TYP
 async def manage_notifications_callback(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[int]:
+    """Handle callback button presses for notification preference management."""
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
@@ -166,6 +169,7 @@ async def manage_notifications_callback(
 
 @typing
 async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
+    """Present a menu for editing a tutor's profile information."""
     message = update.message
 
     # Get editable fields and format button text
@@ -178,7 +182,7 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
         for field in editable_fields
     ]
 
-    # Pagination logic for displaying buttons
+    # Pagination logic
     page_size = 5
     page_count, remainder = divmod(len(field_buttons), page_size)
     page_slice = field_buttons[:page_size]
@@ -196,6 +200,7 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
 
 
 async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
+    """Handle pagination button presses for the edit profile menu."""
     query = update.callback_query
 
     await query.answer()
@@ -211,7 +216,7 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
         for field in editable_fields
     ]
 
-    # Pagination logic for displaying buttons
+    # Pagination logic
     page_size = 5
     page_count, remainder = divmod(len(field_buttons), page_size)
 
@@ -232,6 +237,7 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
+    """Handle callback presses to edit a specific tutor profile field."""
     query = update.callback_query
     conv_data = context.user_data["settings_conv"]
     tutor = conv_data["tutor"]
@@ -239,7 +245,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     await query.answer()
     _, field = query.data.split()
 
-    # Get current value from tutor data (truncate essay if needed)
+    # Get current value, truncating essay if needed
     current_value = tutor[field]
     if field == "self_introduction_essay":
         current_value = truncate_str(current_value, 150)
@@ -269,6 +275,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
 async def edit_profile_receive(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[int]:
+    """Handle the user's input for updating a specific profile field."""
     message = update.message
     user = message.from_user
     conv_data = context.user_data["settings_conv"]
@@ -296,6 +303,7 @@ async def edit_profile_receive(
         await message.reply_text(text, do_quote=True)
         return
 
+    # Validate input format based on field
     pattern = get_validator_pattern(selected_field)
     match = cast(Match[str], re.search(pattern, new_value))
     if not match:
@@ -372,10 +380,7 @@ async def edit_profile_receive(
 
 
 async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """
-    Handle the `Done` callback. Repliy to the message with its own text,
-    remove the reply keyboard, and end the conversation.
-    """
+    """Handle the `Done` callback pressed within the edit profile menu."""
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
     conv_data.clear()
@@ -386,11 +391,7 @@ async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 
 
 async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    """
-    Handle the `BACK_TO_MAIN_MENU` callback. Remove the keyboard, switch the state to
-    `SELECTING_SETTINGS` (effectively returning to the main menu), and send a message
-    with the Settings option and a keyboard.
-    """
+    """Handle the `BACK_TO_MAIN_MENU` callback pressed within the edit profile menu."""
     query = update.callback_query
     chat = update.effective_chat
 
@@ -404,7 +405,7 @@ async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 
 
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """Cancel the conversation."""
+    """Handle user cancellation of the edit profile flow."""
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
     conv_data.clear()
