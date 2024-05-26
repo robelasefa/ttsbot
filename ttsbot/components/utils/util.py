@@ -24,14 +24,17 @@ logger = logging.getLogger(__name__)
 
 
 def truncate_str(string: str, max_length: int) -> str:
+    """Truncate a given string to a specified maximum length."""
     return (string[:max_length] + "...") if len(string) > max_length else string
 
 
 def get_dtm_str() -> str:
+    """Generate a formatted string representing the current date and time."""
     return datetime.datetime.now().strftime("%Y-%m-%d, %I:%M%p")
 
 
-async def raise_app_handler_stop(_: Update, __: ContextTypes.DEFAULT_TYPE) -> None:
+async def terminate_handler(_: Update, __: ContextTypes.DEFAULT_TYPE) -> None:
+    """Raise the `ApplicationHandlerStop` exception to halt the current handler."""
     raise ApplicationHandlerStop
 
 
@@ -62,7 +65,7 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     """
     # Check for updates from error channel and stop processing if needed
     if update.effective_chat and update.effective_chat.id == ERROR_CHANNEL_CHAT_ID:
-        await raise_app_handler_stop(update, context)
+        await terminate_handler(update, context)
 
     # Skip checks for admins
     if update.effective_user and update.effective_user.id in ADMIN_USER_CHAT_IDS:
@@ -82,7 +85,7 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             )
 
             await update.message.reply_html(text)
-            await raise_app_handler_stop(update, context)
+            await terminate_handler(update, context)
 
         # Check subscription for non-admin private chats
         member = await context.bot.get_chat_member(
@@ -104,7 +107,7 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                 reply_markup=reply_markup,
             )
 
-            await raise_app_handler_stop(update, context)
+            await terminate_handler(update, context)
 
 
 async def load_tutor(tutor_id: int) -> Dict[str, Any]:
