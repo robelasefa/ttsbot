@@ -5,14 +5,12 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 def get_notification_for(
     post: Message,
-    for_: Literal["telegram", "sms"],
+    notification_type: Literal["telegram", "sms"],
 ) -> Dict[str, Union[str, InlineKeyboardMarkup]]:
-    """
-    Generate a notification message for a job posting, tailored for either Telegram or SMS delivery.
-    """
+    """Generate a notification message tailored for a specific delivery channel."""
     post_url = f"https://t.me/{post.chat.username}/{post.id}"
 
-    if for_ == "telegram":
+    if notification_type == "telegram":
         footer = (
             "<b>If the location is suitable for you or if the job aligns with"
             "your interests, click the button below to apply.\n\n#JobNotification</b>"
@@ -27,7 +25,7 @@ def get_notification_for(
             "reply_markup": reply_markup,
         }
 
-    elif for_ == "sms":
+    elif notification_type == "sms":
         footer = (
             "If the location is suitable for you or if the job aligns "
             "with your interests, click the link below to apply.\n\n"
