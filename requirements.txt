@@ -1,4 +1,4 @@
-python-telegram-bot[callback-data, rate-limiter]==21.1.1
+python-telegram-bot[callback-data, rate-limiter]==21.2
 ptb-pagination==0.0.4
 motor[srv]==3.4.0
 mongopersistence==0.3.1
