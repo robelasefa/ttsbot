@@ -4,19 +4,14 @@ from typing import Dict, Tuple, cast
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message, Update
 from telegram.constants import ParseMode
 from telegram.error import BadRequest
-from telegram.ext import (
-    CallbackQueryHandler,
-    CommandHandler,
-    ContextTypes,
-    PrefixHandler,
-    filters,
-)
+from telegram.ext import CallbackQueryHandler, CommandHandler, ContextTypes, PrefixHandler, filters
 
 from components.core.functions.database import get_all_tutors
 from components.core.functions.decorators import typing, wait
 from components.modules.notification_channels import notify_via_telegram
 from components.utils.constants import ADMIN_USER_CHAT_IDS
 from components.utils.keyboard import arrange_menu
+
 
 @typing
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

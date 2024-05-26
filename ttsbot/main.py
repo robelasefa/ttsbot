@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 
 
 async def post_init(app: Application) -> None:
-    """Initialize app and sets bot commands."""
+    """Initialize app and set bot commands."""
     bot = cast(Bot, app.bot)
 
     if not DEV_MODE:
@@ -141,11 +141,11 @@ def main():
         )
     )
 
-    # Callback query handler
+    # Callback query handlers
     app.add_handler(CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData))
     app.add_handler(CallbackQueryHandler(delete_message_onclick, pattern="DELETE_ONCLICK"))
 
-    # Conversational handlers
+    # Conversation handlers
     app.add_handler(registeration_conv_handler)
     app.add_handler(settings_conv_handler)
 
