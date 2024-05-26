@@ -16,7 +16,6 @@ from telegram.ext import (
     filters,
 )
 
-from config import DEV_MODE, DEV_TELEGRAM_API_TOKEN, MONGODB_CONN_STRING, TELEGRAM_API_TOKEN
 from components.callbacks.admin import admin_handlers
 from components.callbacks.help import help
 from components.callbacks.notify import notify_job_post
@@ -37,6 +36,7 @@ from components.utils.util import (
     handle_invalid_button,
     top_handler,
 )
+from config import DEV_MODE, DEV_TELEGRAM_API_TOKEN, MONGODB_CONN_STRING, TELEGRAM_API_TOKEN
 
 # Enable logging
 if not DEV_MODE:
