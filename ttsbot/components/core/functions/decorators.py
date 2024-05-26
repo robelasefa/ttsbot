@@ -68,13 +68,10 @@ def registration_required(
         chat = update.effective_chat
 
         text = (
-            "It seems like you haven't registered as a "
-            "tutor yet. To access certain features and services, please "
-            "start by registering with us. You can do this by using the "
-            "/register command. Once registered, you'll have full access "
-            f"to our services.\n\n"
-            f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">Let us know</a></b> '
-            "if you need any assistance along the way!"
+            "Looks like you're new here! To get started, register as a tutor "
+            "using the <b>/register</b> command. This unlocks all the cool features "
+            "like job notifications. \n\nNeed help? Join our support group: "
+            f'[here]({SUPPORT_GROUP_USERNAME})'
         )
 
         if not (await get_tutor(user.id)):
