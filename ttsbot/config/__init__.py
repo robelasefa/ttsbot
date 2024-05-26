@@ -13,7 +13,8 @@ TELEGRAM_API_TOKEN: str = config_env["TELEGRAM_API_TOKEN"]
 
 DEV_TELEGRAM_API_TOKEN: str = config_env["DEV_TELEGRAM_API_TOKEN"]
 """
-The Telegram API Token used specifically for testing purposes to separate tesing interactions from production ones.
+The Telegram API Token used specifically for testing purposes to separate tesing interactions from
+production ones.
 """
 
 DEV_MODE: bool = config_env["DEV_MODE"] == "True"
