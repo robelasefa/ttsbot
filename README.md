@@ -60,6 +60,7 @@
 * **Parses Job Postings:** Extracts relevant details from new job postings.
 * **Matches Tutors with Jobs (To be implemented):** Identifies tutors whose location, skills and experience align with the job requirements.
 * **SMS Notification (To be implemented):** Sends automated SMS alerts to matching tutors with job details.
+* **Allows User Registration:** Enables tutors to register with the bot, associating their Telegram account with their tutor profile. This facilitates receiving job notifications and potentially managing preferences in the future.
 
 ## Supported Commands
 
