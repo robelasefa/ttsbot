@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Pattern
 from docx import Document
 from pypdf import PdfReader
 from telegram import BotCommand, ChatMember, InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.error import BadRequest
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
 from components.core.functions.database import get_tutor
@@ -88,26 +89,30 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await terminate_handler(update, context)
 
         # Check subscription for non-admin private chats
-        member = await context.bot.get_chat_member(
-            chat_id=JOB_POST_CHANNEL_CHAT_ID, user_id=update.effective_user.id
-        )
-
-        if not member.status in [
-            ChatMember.ADMINISTRATOR,
-            ChatMember.OWNER,
-            ChatMember.MEMBER,
-        ]:
-            reply_markup = InlineKeyboardMarkup.from_button(
-                InlineKeyboardButton(
-                    "📢 Join Our Channnel 📢", url=f"https://t.me/{JOB_POST_CHANNEL_USERNAME}"
+        try:
+            member = await context.bot.get_chat_member(
+                chat_id=JOB_POST_CHANNEL_CHAT_ID, user_id=update.effective_user.id
+            )
+            if not member.status in [
+                ChatMember.ADMINISTRATOR,
+                ChatMember.OWNER,
+                ChatMember.MEMBER,
+            ]:
+                # User not subscribed, send message and terminate
+                reply_markup = InlineKeyboardMarkup.from_button(
+                    InlineKeyboardButton(
+                        "📢 Join Our Channnel 📢", url=f"https://t.me/{JOB_POST_CHANNEL_USERNAME}"
+                    )
                 )
-            )
-            await update.message.reply_text(
-                "To use the bot, please subscribe to our channel first and give it another try.",
-                reply_markup=reply_markup,
-            )
-
-            await terminate_handler(update, context)
+                await update.message.reply_text(
+                    "To use the bot, please subscribe to our channel first and give it another try.",
+                    reply_markup=reply_markup,
+                )
+                await terminate_handler(update, context)
+                return
+        except BadRequest as exc:
+            if "User not found" not in exc.message:
+                raise
 
 
 async def load_tutor(value: Any, field: str = "tutor_id") -> Dict[str, Any]:
