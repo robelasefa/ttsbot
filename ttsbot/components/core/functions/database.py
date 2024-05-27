@@ -8,9 +8,9 @@ db = client["ttsbot_db"]
 collection = db["applied_tutors"]
 
 
-async def get_tutor(tutor_id: int) -> Optional[Dict[str, Any]]:
-    """Retrieve tutor data from the database based on a unique tutor ID."""
-    tutor = await collection.find_one({"tutor_id": tutor_id})
+async def get_tutor(field_value: Any, field_name: str = "tutor_id") -> Optional[Dict[str, Any]]:
+    """Retrieve tutor data from the database based on a given field."""
+    tutor = await collection.find_one({field_name: field_value})
     return tutor
 
 
