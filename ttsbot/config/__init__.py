@@ -8,10 +8,10 @@ config_env = dotenv.dotenv_values(env_file)
 MONGODB_CONN_STRING: str = config_env["MONGODB_CONN_STRING"]
 """The MongoDB Connection String used to connect to the database."""
 
-BOT_API_TOKEN: str = config_env["TELEGRAM_API_TOKEN"]
+BOT_API_TOKEN: str = config_env["BOT_API_TOKEN"]
 """The Telegram API Token used to authenticate and interact with Telegram Bot API."""
 
-DEV_BOT_API_TOKEN: str = config_env["DEV_TELEGRAM_API_TOKEN"]
+DEV_BOT_API_TOKEN: str = config_env["DEV_BOT_API_TOKEN"]
 """
 The Telegram API Token used specifically for testing purposes to separate tesing interactions from
 production ones.
