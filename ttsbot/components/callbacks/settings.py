@@ -248,7 +248,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     # Get current value, truncating essay if needed
     current_value = tutor[field]
     if field == "self_introduction_essay":
-        current_value = truncate_str(current_value, 150)
+        current_value = truncate_str(current_value, 200)
     text = (
         f"<b>{format_field_name(field)}</b>:"
         f"{"\n" if field == "self_introduction_essay" else " "}{current_value}\n\n"

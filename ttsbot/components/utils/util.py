@@ -110,12 +110,12 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await terminate_handler(update, context)
 
 
-async def load_tutor(tutor_id: int) -> Dict[str, Any]:
+async def load_tutor(value: Any, field: str = "tutor_id") -> Dict[str, Any]:
     """
     Load tutor data from the database and perform data transformations
     to make it more convenient to work with.
     """
-    tutor = await get_tutor(tutor_id)
+    tutor = await get_tutor(value, field)
 
     # Transform data for a more convenient format
     full_name = f"{tutor['first_name']} {tutor['last_name']}"
@@ -187,7 +187,7 @@ def get_validator_pattern(field: str) -> Pattern:
 def format_field_name(field: str) -> str:
     """Format a field name for display."""
     lowercase_words = {"of"}
-    uppercase_words = {"cgpa", "sms"}
+    uppercase_words = {"id", "cgpa", "sms"}
 
     return " ".join(
         (
@@ -199,23 +199,23 @@ def format_field_name(field: str) -> str:
     )
 
 
-def format_tutor_data(conv_data: Dict[str, Any]) -> str:
+def format_tutor_data(tutor_data: Dict[str, Any]) -> str:
     """Format a dictionary containing tutor data into a user-friendly string."""
     escaped_dict = {}
-    for key, value in conv_data.items():
+    for key, value in tutor_data.items():
         if isinstance(value, str):
             escaped_dict[key] = html.escape(value)
         else:
             escaped_dict[key] = value
     escaped_dict["self_introduction_essay"] = truncate_str(
-        escaped_dict["self_introduction_essay"], 150
+        escaped_dict["self_introduction_essay"], 200
     )
 
     facts = []
     for key, value in escaped_dict.items():
         if isinstance(value, (str, int, float)):
             facts.append(
-                f"<b>{format_field_name(key)}</b>:"
+                f"• <b>{format_field_name(key)}</b>:"
                 f"{"\n" if key == "self_introduction_essay" else " "}{value}"
             )
 
