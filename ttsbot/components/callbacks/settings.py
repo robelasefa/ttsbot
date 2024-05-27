@@ -204,7 +204,11 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
     query = update.callback_query
 
     await query.answer()
-    current_page = int(query.data.split("#")[-1])
+    cbd = query.data.split("#")
+
+    # Extract page and state
+    current_page = int(cbd[1])
+    current_state = cbd[2] if len(cbd) == 3 else None
 
     # Get editable fields and format button text
     editable_fields = get_editable_fields()
@@ -231,9 +235,12 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
         paginator.add_before(button)
     paginator.add_after(footer_button)
 
+    # Edit message text with paginated menu
     await query.edit_message_text(
         "Select the field you want to edit:", reply_markup=paginator.markup
     )
+
+    return current_state
 
 
 async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
@@ -249,6 +256,8 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     current_value = tutor[field]
     if field == "self_introduction_essay":
         current_value = truncate_str(current_value, 200)
+
+    # Format message text
     text = (
         f"<b>{format_field_name(field)}</b>:"
         f"{"\n" if field == "self_introduction_essay" else " "}{current_value}\n\n"
@@ -260,9 +269,12 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     field_index = editable_fields.index(field)
     page_size = 5
     previous_page = field_index // page_size + 1
+    previous_state = EDIT_PROFILE
 
     reply_markup = InlineKeyboardMarkup.from_button(
-        InlineKeyboardButton("« Back", callback_data=f"edit_profile#{previous_page}")
+        InlineKeyboardButton(
+            "« Back", callback_data=f"edit_profile#{previous_page}#{previous_state}"
+        )
     )
     await query.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=reply_markup)
 
@@ -429,8 +441,7 @@ settings_conv_handler = ConversationHandler(
             CallbackQueryHandler(back, pattern=str(BACK_TO_MAIN_MENU)),
         ],
         EDIT_PROFILE_RECEIVE: [
-            CallbackQueryHandler(edit_profile_callback, pattern="^EDIT_PROFILE"),
-            CallbackQueryHandler(pagination_callback, pattern="^edit_profile#[0-9]+$"),
+            CallbackQueryHandler(pagination_callback, pattern="^edit_profile#[0-9]+#(.*)$"),
             MessageHandler(
                 filters.TEXT & ~filters.COMMAND | filters.Document.ALL | filters.PHOTO,
                 edit_profile_receive,
