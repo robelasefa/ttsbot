@@ -17,4 +17,4 @@ async def profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     profile_data = {key: tutor[key] for key in editable_fields if key in tutor}
 
     profile_message = format_tutor_data(profile_data)
-    await message.reply_html(f"Your Profile:\n\n{profile_message}")
+    await message.reply_html(f"<b>Your Profile</b>\n\n{profile_message}")

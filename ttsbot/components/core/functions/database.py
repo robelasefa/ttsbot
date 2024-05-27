@@ -8,9 +8,9 @@ db = client["ttsbot_db"]
 collection = db["applied_tutors"]
 
 
-async def get_tutor(field_value: Any, field_name: str = "tutor_id") -> Optional[Dict[str, Any]]:
+async def get_tutor(value: Any, field: str = "tutor_id") -> Optional[Dict[str, Any]]:
     """Retrieve tutor data from the database based on a given field."""
-    tutor = await collection.find_one({field_name: field_value})
+    tutor = await collection.find_one({field: value})
     return tutor
 
 
@@ -53,7 +53,7 @@ async def register_tutor(tutor: Dict[str, Any]) -> None:
 
 async def update_tutor_field(
     tutor_id: int,
-    field_key: str,
+    field: str,
     new_value: Union[str, Any],
     operator: str = "$set",
 ) -> None:
@@ -61,7 +61,7 @@ async def update_tutor_field(
     Update a specific field in a tutor's document in the database
     and set the `updated_at` timestamp.
     """
-    await collection.update_one({"tutor_id": tutor_id}, {operator: {field_key: new_value}})
+    await collection.update_one({"tutor_id": tutor_id}, {operator: {field: new_value}})
     if operator == "$set":
         await collection.update_one(
             {"tutor_id": tutor_id},
