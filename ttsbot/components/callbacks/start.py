@@ -5,7 +5,7 @@ from components.utils.constants import JOB_POST_CHANNEL_USERNAME
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Send a welcome message to user."""
+    """Send a welcome message to users."""
     message = update.message
 
     start_message = (

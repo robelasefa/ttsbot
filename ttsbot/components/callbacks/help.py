@@ -5,7 +5,7 @@ from components.utils.constants import SUPPORT_GROUP_USERNAME
 
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Send a message listing available bot commands and their descriptions to user."""
+    """Send a message listing available bot commands and their descriptions to users."""
     message = update.message
 
     commands_section = "\n".join(
