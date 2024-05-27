@@ -38,7 +38,7 @@ from components.utils.util import (
     handle_invalid_button,
     top_handler,
 )
-from config import DEV_MODE, DEV_TELEGRAM_API_TOKEN, MONGODB_CONN_STRING, TELEGRAM_API_TOKEN
+from config import BOT_API_TOKEN, DEV_BOT_API_TOKEN, DEV_MODE, MONGODB_CONN_STRING
 
 # Enable logging
 if not DEV_MODE:
@@ -96,7 +96,7 @@ async def post_stop(app: Application) -> None:
 def main():
     """Set up and run the main application."""
     # Set Telegram API token
-    telegram_api_token = DEV_TELEGRAM_API_TOKEN if DEV_MODE else TELEGRAM_API_TOKEN
+    token = BOT_API_TOKEN if not DEV_MODE else DEV_BOT_API_TOKEN
 
     # Connect to MongoDB persistence
     mongopersistence = MongoPersistence(
@@ -109,11 +109,11 @@ def main():
         ignore_general_data=["cache"],
         load_on_flush=False,
     )
-    
+
     # Build bot application
     app = (
         ApplicationBuilder()
-        .token(telegram_api_token)
+        .token(token)
         .post_init(post_init)
         .post_stop(post_stop)
         .arbitrary_callback_data(True)
