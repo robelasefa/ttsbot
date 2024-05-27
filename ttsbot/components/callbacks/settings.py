@@ -25,6 +25,7 @@ from components.core.functions.decorators import registration_required, typing
 from components.utils.constants import FIELD_NOT_PROVIDED
 from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
+    clear_callback_data_cache,
     extract_essay_text,
     format_field_name,
     get_editable_fields,
@@ -105,7 +106,7 @@ async def manage_notifications_callback(
     user = update.effective_user
     chat = update.effective_chat
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
-    tutor = conv_data["tutor"]
+    tutor = await load_tutor(user.id)
 
     _, cbd = query.data.split()
 
@@ -277,6 +278,7 @@ async def edit_profile_receive(
     """Handle the user's input for updating a specific profile field."""
     message = update.message
     user = message.from_user
+    new_value = message.text
     conv_data = context.user_data["settings_conv"]
     tutor = conv_data["tutor"]
     selected_field = conv_data["selected_field"]
@@ -288,18 +290,15 @@ async def edit_profile_receive(
             return
         new_value = new_essay_text
 
-    # Handle fields with potential special character replacement
+    # Handle fields with potential special character replacement (long dash)
     elif selected_field in ("phone_2", "dormitory"):
         new_value = message.text.replace("—", "--")
-
-    else:
-        await message.reply_text("You entered an invalid value. Please try again.", do_quote=True)
-        return
 
     # Check if the value has actually changed
     if new_value == tutor[selected_field]:
         text = "No changes were detected. Please make some changes and try again."
         await message.reply_text(text, do_quote=True)
+        clear_callback_data_cache(context)
         return
 
     # Validate input format based on field
@@ -307,6 +306,7 @@ async def edit_profile_receive(
     match = cast(Match[str], re.search(pattern, new_value))
     if not match:
         await message.reply_text("You entered an invalid value. Please try again.", do_quote=True)
+        clear_callback_data_cache(context)
         return
 
     # Handle updates for specific fields
@@ -317,16 +317,13 @@ async def edit_profile_receive(
     elif selected_field in ("phone_1", "phone_2"):
         phone_index = int(selected_field[-1]) - 1
 
-        if phone_index == 0 and new_value == FIELD_NOT_PROVIDED:
-            text = "Phone 1 cannot be empty. Please enter a valid phone number."
-            await message.reply_text(text, do_quote=True)
-            return
-        elif new_value == tutor[f"phone_{2 - phone_index}"]:
+        if new_value == tutor[f"phone_{2 - phone_index}"]:
             text = (
                 "Looks like both phone numbers are identical. Please "
                 f"enter a different phone number for Phone {phone_index + 1}."
             )
             await message.reply_text(text, do_quote=True)
+            clear_callback_data_cache(context)
             return
 
         new_value = None if new_value == FIELD_NOT_PROVIDED else new_value
@@ -353,6 +350,7 @@ async def edit_profile_receive(
                 "numbers. Please provide a different phone number for your emergency contact."
             )
             await message.reply_text(text, do_quote=message.build_reply_arguments(match.group(4)))
+            clear_callback_data_cache(context)
             return
 
         emergency_contact_info = {
@@ -371,9 +369,7 @@ async def edit_profile_receive(
         "has been successfully updated!"
     )
     await message.reply_html(text, reply_markup=ReplyKeyboardRemove())
-
-    # Clear the callback data cache to prevent unintended back button behavior
-    context.bot.callback_data_cache.clear_callback_data()
+    clear_callback_data_cache(context)
 
     return END
 
@@ -385,6 +381,7 @@ async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     conv_data.clear()
 
     await message.reply_text(message.text, reply_markup=ReplyKeyboardRemove())
+    clear_callback_data_cache(context)
 
     return END
 
@@ -440,6 +437,6 @@ settings_conv_handler = ConversationHandler(
             ),
         ],
     },
-    fallbacks=[CommandHandler("cancel", cancel)],
+    fallbacks=[CommandHandler("cancel", cancel), MessageHandler(filters.Regex("^☑ Done$"), done)],
     name="settings_conv",
 )

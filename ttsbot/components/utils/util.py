@@ -328,11 +328,16 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
             os.remove(downloaded_file)
 
 
+def clear_callback_data_cache(context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Clear the bot's callback data cache."""
+    context.bot.callback_data_cache.clear_callback_data()
+
+
 async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     """Inform the user that the button is no longer available."""
     query = update.callback_query
 
-    await query.answer("⚠ Couldn't process this button click", show_alert=True)
+    await query.answer("⚠ Couldn't process this button click", show_alert=True, cache_time=10)
 
 
 async def delete_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:

@@ -1,4 +1,6 @@
 import logging
+import os
+import sys
 from typing import cast
 
 from mongopersistence import MongoPersistence
@@ -93,11 +95,10 @@ async def post_stop(app: Application) -> None:
 
 def main():
     """Set up and run the main application."""
-    if not DEV_MODE:
-        telegram_api_token = TELEGRAM_API_TOKEN
-    else:
-        telegram_api_token = DEV_TELEGRAM_API_TOKEN
+    # Set Telegram API token
+    telegram_api_token = DEV_TELEGRAM_API_TOKEN if DEV_MODE else TELEGRAM_API_TOKEN
 
+    # Connect to MongoDB persistence
     mongopersistence = MongoPersistence(
         mongo_url=MONGODB_CONN_STRING,
         db_name="ttsbot_db",
@@ -108,6 +109,8 @@ def main():
         ignore_general_data=["cache"],
         load_on_flush=False,
     )
+    
+    # Build bot application
     app = (
         ApplicationBuilder()
         .token(telegram_api_token)
@@ -118,6 +121,9 @@ def main():
         .rate_limiter(AIORateLimiter(max_retries=10))
         .build()
     )
+
+    # Initialize app data
+    app.bot_data["restart"] = False
 
     # Handle updates first before any other handler is checked
     app.add_handler(TypeHandler(Update, top_handler), group=-2)
@@ -143,7 +149,7 @@ def main():
 
     # Callback query handlers
     app.add_handler(CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData))
-    app.add_handler(CallbackQueryHandler(delete_message_onclick, pattern="DELETE_ONCLICK"))
+    app.add_handler(CallbackQueryHandler(delete_message_onclick, pattern="^DELETE_ONCLICK$"))
 
     # Conversation handlers
     app.add_handler(registeration_conv_handler)
@@ -154,6 +160,10 @@ def main():
 
     # Start polling for updates
     app.run_polling(allowed_updates=Update.ALL_TYPES, close_loop=False)
+
+    # Handle application restart if needed
+    if app.bot_data["restart"]:
+        os.execl(sys.executable, sys.executable, *sys.argv)
 
 
 # Main entry point for script execution

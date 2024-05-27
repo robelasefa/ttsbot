@@ -1,5 +1,5 @@
 import asyncio
-from typing import Dict, Tuple, cast
+from typing import Any, Dict, Tuple, cast
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message, Update
 from telegram.constants import ParseMode
@@ -32,6 +32,7 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         for command, description in [
             ("maintenance", "Toggle the bot's maintenance mode."),
             ("stop", "Turn off the bot."),
+            ("restart", "Restart the bot."),
         ]
     )
 
@@ -124,31 +125,22 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             await query.delete_message()
 
 
-# Add this once bot persistence is implemeted
-# @wait(randomize=True, sleep=2)
-# @typing
-# async def restart(_: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-#    """
-#   Restart the bot by stopping the current application and potentially triggering
-#   a restart script. This function assumes a separate script or mechanism is
-#   responsible for restarting the bot process after stopping the current application.
-#   """
-#     chat = update.effective_chat
-#     context.bot_data["restart"] = True
+@wait(randomize=True, sleep=3)
+@typing
+async def restart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """
+    Restart the bot by stopping the current application and potentially triggering
+    a restart script. This function assumes a separate script or mechanism is
+    responsible for restarting the bot process after stopping the current application.
+    """
+    chat = update.effective_chat
 
-#     await context.bot.send_message(
-#         chat.id, text="<strong>Restarting...</strong>", parse_mode=ParseMode.HTML
-#     )
-#     context.application.stop_running()
+    await context.bot.send_message(
+        chat.id, text="<strong>Restarting...</strong>", parse_mode=ParseMode.HTML
+    )
 
-#     # # `main.py`
-#     # import os
-#     # import sys
-#     # if app.bot_data["restart"]:
-#     #     os.execl(sys.executable, sys.executable, *sys.argv)
-
-#     # app.bot_data["restart"] = False
-#     # app.add_handler(CommandHandler("restart", restart))
+    context.bot_data["restart"] = True
+    context.application.stop_running()
 
 
 @typing
@@ -174,8 +166,11 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await message.reply_html(usage_message)
         return
 
+    # Handle arguments with potential special character replacement (long dash)
+    button_args = [arg.replace("—", "--") for arg in button_args]
+
     # Valid onclick actions
-    valid_onclick_actions = ["DELETE_ONCLICK"]
+    onclick_actions = ["DELETE_ONCLICK"]
 
     # Extract button information from arguments
     buttons_info = []
@@ -197,10 +192,11 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 url, onclick = None, action  # No URL, onclick action provided
 
             # Validate onclick action if provided
-            if onclick and onclick not in valid_onclick_actions:
+            if onclick and onclick not in onclick_actions:
+                onclick_actions = [f"<code>{action}</code>" for action in onclick_actions]
                 text = (
-                    f"Invalid onclick action: {onclick}.\n\n"
-                    f"<b>Valid actions<.b>: {', '.join(valid_onclick_actions)}"
+                    f"Invalid onclick action: <i>{onclick}</i>.\n\n"
+                    f"<b>Valid actions</b>: {', '.join(onclick_actions)}"
                 )
                 await message.reply_html(text)
                 return
@@ -268,8 +264,9 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     broadcast_message = message.reply_to_message
     broadcast_args = context.args
 
-    # Parse broadcast configuration
+    # Parse broadcast configuration, ensuring arguments start with two hyphens (--)
     if broadcast_args:
+        broadcast_args = [arg.replace("—", "--") for arg in broadcast_args]
         pin = "--pin" in broadcast_args
         target_user_ids = [
             int(arg.split("=")[1]) for arg in broadcast_args if arg.startswith("--target_user=")
@@ -303,7 +300,6 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
 
 
-@typing
 async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle callback queries for broadcast messages."""
     query = update.callback_query
@@ -366,6 +362,18 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
         await query.delete_message()
 
 
+def is_broadcast_query(callback_data: Any) -> bool:
+    """
+    Check if the callback data is in the expected format for buttons
+    used in the broadcast functionality.
+    """
+    try:
+        _, _, button_type = callback_data
+        return button_type == "BROADCAST yes" or button_type == "BROADCAST no"
+    except (ValueError, TypeError):
+        return False
+
+
 admin_help_handler = CommandHandler("admin", admin, filters.Chat(ADMIN_USER_CHAT_IDS))
 
 maintenance_handler = PrefixHandler(
@@ -383,10 +391,17 @@ stop_handler = PrefixHandler(
 )
 stop_callback_handler = CallbackQueryHandler(stop, pattern="^STOP")
 
+restart_handler = PrefixHandler(
+    "!",
+    "restart",
+    restart,
+    filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
+)
+
 button_handler = CommandHandler("button", button, filters.Chat(ADMIN_USER_CHAT_IDS))
 
 broadcast_handler = CommandHandler("broadcast", broadcast, filters.Chat(ADMIN_USER_CHAT_IDS))
-broadcast_callback_handler = CallbackQueryHandler(broadcast_callback)
+broadcast_callback_handler = CallbackQueryHandler(broadcast_callback, pattern=is_broadcast_query)
 
 admin_handlers = {
     0: [
@@ -394,8 +409,9 @@ admin_handlers = {
         maintenance_handler,
         stop_handler,
         stop_callback_handler,
+        restart_handler,
         button_handler,
-        # broadcast_handler,
-        # broadcast_callback_handler,
-    ]
+        broadcast_handler,
+        broadcast_callback_handler,
+    ],
 }
