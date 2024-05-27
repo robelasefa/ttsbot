@@ -11,6 +11,7 @@ from components.core.functions.decorators import typing, wait
 from components.modules.notification_channels import notify_via_telegram
 from components.utils.constants import ADMIN_USER_CHAT_IDS
 from components.utils.keyboard import arrange_menu
+from components.utils.util import format_field_name, format_tutor_data, load_tutor
 
 
 @typing
@@ -21,8 +22,9 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     commands_section = "\n".join(
         f"• <code>/{command}</code> - {description}"
         for command, description in [
-            ("broadcast", "Broadcast a message to all users."),
             ("button", "Create messages with inline buttons."),
+            ("broadcast", "Broadcast a message to all users."),
+            ("tutorprofile", "View a tutor's profile by username or ID."),
             ("admin", "Access assistance on managing the bot."),
         ]
     )
@@ -53,6 +55,7 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     args = context.args
     maintenance_mode = context.bot_data.get("bot_under_maintenance", False)
 
+    # Handle case with no arguments (show current status)
     if not args:
         await message.reply_html(
             "Maintenance mode is currently "
@@ -60,18 +63,23 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         )
         return
 
+    # Handle enabling maintenance mode
     if args[0] == "on":
         if not maintenance_mode:
             context.bot_data["bot_under_maintenance"] = True
             await message.reply_html("✅ Maintenance mode is now <b>enabled</b>.")
         else:
             await message.reply_text("The bot is already in maintenance mode.")
+            
+    # Handle disabling maintenance mode
     elif args[0] == "off":
         if maintenance_mode:
             context.bot_data["bot_under_maintenance"] = False
             await message.reply_html("✅ Maintenance mode is now <b>disabled</b>.")
         else:
             await message.reply_text("The bot is currently not in maintenance mode.")
+    
+    # Handle invalid arguments
     else:
         await message.reply_text(
             "Invalid command. Use `!maintenance on` or "
@@ -242,10 +250,38 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             await message.reply_text(f"An error occurred: {exc}")
 
 
+@wait("Loading tutor profile...", sleep=2)
+@typing
+async def tutor_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Provide a tutor's profile information to admins."""
+    message = update.message
+    args = context.args
+
+    if not args or len(args) > 1:
+        await message.reply_html(
+            "<b>Usage</b>:\n<code>/tutorprofile</code> &lt;username or tutor_id&gt;"
+        )
+        return
+
+    value = int(args[0]) if args[0].isdigit() else args[0]
+    field = "username" if isinstance(value, str) else "tutor_id"
+    tutor = await load_tutor(value, field)
+    if not tutor:
+        await message.reply_text(
+            f"Couldn't find a profile for the given {format_field_name(field)}.",
+            do_quote=message.build_reply_arguments(value),
+        )
+        return
+
+    full_name = tutor.pop("full_name")
+    profile_message = format_tutor_data(tutor)
+    await message.reply_html(f"<b>Tutor Profile: {full_name}</b>\n\n{profile_message}")
+
+
 @typing
 async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle the `/broadcast` command for sending messages to tutors."""
-    message = update.effective_message
+    message = update.message
 
     # Check if the reply exists
     if not message.reply_to_message:
@@ -400,6 +436,10 @@ restart_handler = PrefixHandler(
 
 button_handler = CommandHandler("button", button, filters.Chat(ADMIN_USER_CHAT_IDS))
 
+tutor_profile_handler = CommandHandler(
+    "tutorprofile", tutor_profile, filters.Chat(ADMIN_USER_CHAT_IDS)
+)
+
 broadcast_handler = CommandHandler("broadcast", broadcast, filters.Chat(ADMIN_USER_CHAT_IDS))
 broadcast_callback_handler = CallbackQueryHandler(broadcast_callback, pattern=is_broadcast_query)
 
@@ -411,6 +451,7 @@ admin_handlers = {
         stop_callback_handler,
         restart_handler,
         button_handler,
+        tutor_profile_handler,
         broadcast_handler,
         broadcast_callback_handler,
     ],
