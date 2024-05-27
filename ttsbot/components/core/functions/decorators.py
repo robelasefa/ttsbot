@@ -71,7 +71,7 @@ def registration_required(
             "Looks like you're new here! To get started, register as a tutor "
             "using the <b>/register</b> command. This unlocks all the cool features "
             "like job notifications. \n\nNeed help? Join our support group: "
-            f'[here]({SUPPORT_GROUP_USERNAME})'
+            f"[here]({SUPPORT_GROUP_USERNAME})"
         )
 
         if not (await get_tutor(user.id)):
@@ -99,14 +99,16 @@ def wait(
 
     Args:
         text (str | List[str], optional): Message or list of messages to display during the wait.
-            - If `randomize` is True, a random message is chosen from the list (or `random_texts` if not provided).
+            - If `randomize` is True, a random message is chosen from the list
+            (or `random_texts` if not provided).
             - If `randomize` is False, a single string message is displayed.
-        randomize (bool, optional): If True, randomly chooses a message from `text` (must be a list).
-                                    Defaults to False.
-        sleep (int, optional): Number of seconds to pause execution before calling the decorated function.
-                                Defaults to None.
-        random_texts (List[str], optional): Default list of messages to choose from if `text` is not provided
-                                            and `randomize` is True. Defaults to ["Please wait...", "Wait a minute...", "Just a sec..."].
+        randomize (bool, optional): If True, randomly chooses a message from `text`.
+            Defaults to False.
+        sleep (int, optional): Number of seconds to pause execution before calling the decorated
+            function. Defaults to None.
+        random_texts (List[str], optional): Default list of messages to choose from if `text` is
+            not provided and `randomize` is True. Defaults to
+            `["Please wait...", "Wait a minute...", "Just a sec..."]`.
 
     Returns:
         Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: The decorated
