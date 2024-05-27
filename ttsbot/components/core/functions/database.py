@@ -2,9 +2,10 @@ import datetime
 from typing import Any, Dict, List, Optional, Union
 
 from components.core.clients.mongodb import connect_to_mongodb
+from config import MONGODB_DATABASE
 
 client = connect_to_mongodb()
-db = client["ttsbot_db"]
+db = client[MONGODB_DATABASE]
 collection = db["applied_tutors"]
 
 

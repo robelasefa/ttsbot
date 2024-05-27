@@ -38,7 +38,13 @@ from components.utils.util import (
     handle_invalid_button,
     top_handler,
 )
-from config import BOT_API_TOKEN, DEV_BOT_API_TOKEN, DEV_MODE, MONGODB_CONN_STRING
+from config import (
+    BOT_API_TOKEN,
+    DEV_BOT_API_TOKEN,
+    DEV_MODE,
+    MONGODB_CONN_STRING,
+    MONGODB_DATABASE,
+)
 
 # Enable logging
 if not DEV_MODE:
@@ -101,7 +107,7 @@ def main():
     # Connect to MongoDB persistence
     mongopersistence = MongoPersistence(
         mongo_url=MONGODB_CONN_STRING,
-        db_name="ttsbot_db",
+        db_name=MONGODB_DATABASE,
         name_col_user_data="user_data",
         name_col_chat_data="chat_data",
         name_col_bot_data="bot_data",

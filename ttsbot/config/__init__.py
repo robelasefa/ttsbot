@@ -8,6 +8,9 @@ config_env = dotenv.dotenv_values(env_file)
 MONGODB_CONN_STRING: str = config_env["MONGODB_CONN_STRING"]
 """The MongoDB Connection String used to connect to the database."""
 
+MONGODB_DATABASE: str = config_env["MONGODB_DATABASE"]
+"""The name of the database to connect to."""
+
 BOT_API_TOKEN: str = config_env["BOT_API_TOKEN"]
 """The Telegram API Token used to authenticate and interact with Telegram Bot API."""
 
