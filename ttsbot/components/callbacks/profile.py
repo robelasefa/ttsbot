@@ -7,7 +7,7 @@ from components.utils.util import format_tutor_data, get_editable_fields, load_t
 
 @registration_required
 async def profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
-    """Present a tutor's profile information upon receiving the '/profile' command."""
+    """Presents a tutor's profile information upon receiving the '/profile' command."""
     message = update.message
     user = update.effective_user
     tutor = await load_tutor(user.id)

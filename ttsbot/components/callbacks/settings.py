@@ -53,7 +53,7 @@ main_menu = [
 
 @registration_required
 async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    """Display the main settings menu for a registered tutor."""
+    """Displays the main settings menu for a registered tutor."""
     message = update.message
     user = message.from_user
     conv_data = context.user_data.setdefault("settings_conv", {})
@@ -70,7 +70,7 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 
 @typing
 async def manage_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    """Present the notification preference menu for a tutor in settings."""
+    """Presents the notification preference menu for a tutor in settings."""
     message = update.message
     user = message.from_user
     conv_data = context.user_data["settings_conv"]
@@ -101,7 +101,7 @@ async def manage_notifications(update: Update, context: ContextTypes.DEFAULT_TYP
 async def manage_notifications_callback(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[int]:
-    """Handle callback button presses for notification preference management."""
+    """Handles callback button presses for notification preference management."""
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
@@ -169,7 +169,7 @@ async def manage_notifications_callback(
 
 @typing
 async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
-    """Present a menu for editing a tutor's profile information."""
+    """Presents a menu for editing a tutor's profile information."""
     message = update.message
 
     # Get editable fields and format button text
@@ -199,8 +199,8 @@ async def edit_profile(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
     return EDIT_PROFILE
 
 
-async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handle pagination button presses for the edit profile menu."""
+async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+    """Handles pagination button presses for the edit profile menu."""
     query = update.callback_query
 
     await query.answer()
@@ -244,7 +244,7 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    """Handle callback presses to edit a specific tutor profile field."""
+    """Handles callback button presses to edit a specific tutor profile field."""
     query = update.callback_query
     conv_data = context.user_data["settings_conv"]
     tutor = conv_data["tutor"]
@@ -287,7 +287,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
 async def edit_profile_receive(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[int]:
-    """Handle the user's input for updating a specific profile field."""
+    """Handles the user's input for updating a specific profile field."""
     message = update.message
     user = message.from_user
     new_value = message.text
@@ -387,7 +387,7 @@ async def edit_profile_receive(
 
 
 async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """Handle the `Done` callback pressed within the edit profile menu."""
+    """Handles the `Done` callback pressed within the edit profile menu."""
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
     conv_data.clear()
@@ -399,7 +399,7 @@ async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 
 
 async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    """Handle the `BACK_TO_MAIN_MENU` callback pressed within the edit profile menu."""
+    """Handles the `BACK_TO_MAIN_MENU` callback pressed within the edit profile menu."""
     query = update.callback_query
     chat = update.effective_chat
 
@@ -413,7 +413,7 @@ async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 
 
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """Handle user cancellation of the edit profile flow."""
+    """Handles user cancellation of the edit profile flow."""
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
     conv_data.clear()

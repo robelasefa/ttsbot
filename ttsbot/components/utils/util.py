@@ -25,17 +25,17 @@ logger = logging.getLogger(__name__)
 
 
 def truncate_str(string: str, max_length: int) -> str:
-    """Truncate a given string to a specified maximum length."""
+    """Truncates a given string to a specified maximum length."""
     return (string[:max_length] + "...") if len(string) > max_length else string
 
 
 def get_dtm_str() -> str:
-    """Generate a formatted string representing the current date and time."""
+    """Generates a formatted string representing the current date and time."""
     return datetime.datetime.now().strftime("%Y-%m-%d, %I:%M%p")
 
 
 async def terminate_handler(_: Update, __: ContextTypes.DEFAULT_TYPE) -> None:
-    """Raise the `ApplicationHandlerStop` exception to halt the current handler."""
+    """Raises the `ApplicationHandlerStop` exception to halt the current handler."""
     raise ApplicationHandlerStop
 
 
@@ -43,7 +43,9 @@ def build_command_list(
     private: bool = False,
     admins: bool = False,
 ) -> List[BotCommand]:
-    """Generate a list of `BotCommand` objects representing the available commands for the bot."""
+    """
+    Generates a list of `BotCommand` objects representing the available commands for the bot.
+    """
     base_commands = [
         BotCommand("start", "✨ Start"),
         BotCommand("register", "👨‍🏫 Register"),
@@ -61,7 +63,7 @@ def build_command_list(
 
 async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
-    Perform preliminary checks before processing any update. Acts as a gatekeeper for incoming
+    Performs preliminary checks before processing any update. Acts as a gatekeeper for incoming
     updates, validating them before any other handlers registered in the bot are invoked.
     """
     # Check for updates from error channel and stop processing if needed
@@ -117,7 +119,7 @@ async def top_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 async def load_tutor(value: Any, field: str = "tutor_id") -> Dict[str, Any]:
     """
-    Load tutor data from the database and perform data transformations
+    Loads tutor data from the database and performs data transformations
     to make it more convenient to work with.
     """
     tutor = await get_tutor(value, field)
@@ -173,7 +175,9 @@ async def load_tutor(value: Any, field: str = "tutor_id") -> Dict[str, Any]:
 
 
 def get_validator_pattern(field: str) -> Pattern:
-    """Retrieve the regex pattern associated with the `field`, resolving any aliases if present."""
+    """
+    Retrieves the regex pattern associated with the `field`, resolving any aliases if present.
+    """
     FIELD_ALIASES = {"emergency_contact_information": "emergency_contact_info"}
 
     if field in FIELD_VALIDATORS:
@@ -190,7 +194,7 @@ def get_validator_pattern(field: str) -> Pattern:
 
 
 def format_field_name(field: str) -> str:
-    """Format a field name for display."""
+    """Formats a field name for display."""
     lowercase_words = {"of"}
     uppercase_words = {"id", "cgpa", "sms"}
 
@@ -205,7 +209,7 @@ def format_field_name(field: str) -> str:
 
 
 def format_tutor_data(tutor_data: Dict[str, Any]) -> str:
-    """Format a dictionary containing tutor data into a user-friendly string."""
+    """Formats a dictionary containing tutor data into a user-friendly string."""
     escaped_dict = {}
     for key, value in tutor_data.items():
         if isinstance(value, str):
@@ -225,7 +229,7 @@ def format_tutor_data(tutor_data: Dict[str, Any]) -> str:
 
 
 def get_editable_fields() -> List[str]:
-    """Return a list of field names that a user can edit in their profile."""
+    """Returns a list of field names that a user can edit in their profile."""
     # Define editable fields explicitly
     EDITABLE_FIELDS = [
         "full_name",
@@ -253,7 +257,7 @@ def get_editable_fields() -> List[str]:
 @typing
 async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     """
-    Extract self introduction essay text from a Telegram document file.
+    Extracts essay text from a Telegram document file.
     Supported file formats: `.txt`, `.pdf`, `.docx`
     """
     message = update.message
@@ -331,19 +335,19 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
 
 def clear_callback_data_cache(context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Clear the bot's callback data cache."""
+    """Clears the bot's callback data cache."""
     context.bot.callback_data_cache.clear_callback_data()
 
 
 async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
-    """Inform the user that the button is no longer available."""
+    """Informs the user that the button is no longer available."""
     query = update.callback_query
 
     await query.answer("⚠ Couldn't process this button click", show_alert=True, cache_time=10)
 
 
 async def delete_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
-    """Delete message containing inline button when the button is clicked."""
+    """Deletes message containing inline button when the button is clicked."""
     query = update.callback_query
 
     await query.answer()

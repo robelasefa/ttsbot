@@ -10,7 +10,7 @@ def arrange_menu(
     footer_buttons: Optional[Union[InlineKeyboardButton, List[InlineKeyboardButton]]] = None,
 ) -> List[List[InlineKeyboardButton]]:
     """
-    Arrange a list of `InlineKeyboardButton` objects into a well-formatted multi-column menu
+    Arranges a list of `InlineKeyboardButton` objects into a well-formatted multi-column menu
     with optional header and footer sections for enhanced user experience.
 
     Args:
@@ -48,7 +48,7 @@ def build_checkbox_menu(
     buttons_per_row: Optional[int] = 2,
 ) -> InlineKeyboardMarkup:
     """
-    Construct an `InlineKeyboardMarkup` object with checkbox-style buttons reflecting
+    Constructs an `InlineKeyboardMarkup` object with checkbox-style buttons reflecting
     the current state (checked/unchecked) based on a provided dictionary.
 
     Args:

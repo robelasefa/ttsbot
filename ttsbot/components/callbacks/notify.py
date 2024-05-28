@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Notify job posts to relevant tutors."""
+    """Notifies job posts to relevant tutors."""
     job_post = update.channel_post
 
     # Validate job post

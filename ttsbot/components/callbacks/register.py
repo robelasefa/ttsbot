@@ -69,7 +69,7 @@ END = ConversationHandler.END
 
 @typing
 async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Union[int, str]:
-    """Initiate the tutor registration process through an interactive conversation."""
+    """Initiates the tutor registration process through an interactive conversation."""
     message = update.message
     user = update.effective_user
     chat = update.effective_chat
@@ -108,7 +108,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Union[
 
 
 async def describing_self(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
-    """Handle the `DESCRIBING_SELF` state of the registration conversation."""
+    """Handles the `DESCRIBING_SELF` state of the registration conversation."""
     query = update.callback_query
 
     await query.answer()
@@ -121,7 +121,7 @@ async def describing_self(update: Update, _: ContextTypes.DEFAULT_TYPE) -> str:
 
 
 async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_NAME` state of the registration conversation."""
+    """Handles the `ASK_NAME` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -159,7 +159,7 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
 
 
 async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_PHONE_1` state of the registration conversation."""
+    """Handles the `ASK_PHONE_1` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -192,7 +192,7 @@ async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
 
 async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_PHONE_2` state of the registration conversation."""
+    """Handles the `ASK_PHONE_2` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -241,7 +241,7 @@ async def skip_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) -> st
 
 
 async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_EMAIL` state of the registration conversation."""
+    """Handles the `ASK_EMAIL` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -271,7 +271,7 @@ async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> O
 
 
 async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_GENDER` state of the registration conversation."""
+    """Handles the `ASK_GENDER` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -296,7 +296,7 @@ async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 async def ask_for_date_of_birth(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
-    """Handle the `ASK_DATE_OF_BIRTH` state of the registration conversation."""
+    """Handles the `ASK_DATE_OF_BIRTH` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -356,7 +356,7 @@ async def ask_for_date_of_birth(
 
 
 async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_LOCATION` state of the registration conversation."""
+    """Handles the `ASK_LOCATION` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -381,7 +381,7 @@ async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 
 async def ask_for_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_DORMITORY` state of the registration conversation."""
+    """Handles the `ASK_DORMITORY` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -433,7 +433,7 @@ async def skip_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 async def ask_for_tutoring_locations(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
-    """Handle the `ASK_TUTORING_LOCATIONS` state of the registration conversation."""
+    """Handles the `ASK_TUTORING_LOCATIONS` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -466,7 +466,7 @@ async def ask_for_tutoring_locations(
 async def ask_for_acadamic_status(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
-    """Handle the `ASK_ACADAMIC_STATUS` state of the registration conversation."""
+    """Handles the `ASK_ACADAMIC_STATUS` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -488,7 +488,7 @@ async def ask_for_acadamic_status(
 
 
 async def ask_for_cgpa(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_CGPA` state of the registration conversation."""
+    """Handles the `ASK_CGPA` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -515,7 +515,7 @@ async def ask_for_cgpa(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
 async def ask_for_field_of_study(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
-    """Handle the `ASK_FIELD_OF_STUDY` state of the registration conversation."""
+    """Handles the `ASK_FIELD_OF_STUDY` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -543,7 +543,7 @@ async def ask_for_field_of_study(
 
 
 async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
-    """Handle the `ASK_COLLEGE` state of the registration conversation."""
+    """Handles the `ASK_COLLEGE` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -579,7 +579,7 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 async def ask_for_tutoring_grade_levels(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
-    """Handle the `ASK_TUTORING_GRADE_LEVELS` state of the registration conversation."""
+    """Handles the `ASK_TUTORING_GRADE_LEVELS` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -608,7 +608,7 @@ async def ask_for_tutoring_grade_levels(
 async def ask_for_tutoring_subjects(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
-    """Handle the `ASK_TUTORING_SUBJECTS` state of the registration conversation."""
+    """Handles the `ASK_TUTORING_SUBJECTS` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -639,7 +639,7 @@ async def ask_for_tutoring_subjects(
 async def ask_for_emergency_contact_info(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[str]:
-    """Handle the `ASK_EMERGENCY_CONTACT_INFO` state of the registration conversation."""
+    """Handles the `ASK_EMERGENCY_CONTACT_INFO` state of the registration conversation."""
     message = update.message
     user_input = message.text
     conv_data = context.user_data["registeration_conv"]
@@ -691,10 +691,8 @@ async def ask_for_emergency_contact_info(
     return ASK_ESSAY
 
 
-async def ask_for_essay(
-    update: Update, context: ContextTypes.DEFAULT_TYPE
-) -> Optional[str]:
-    """Handle the `ASK_ESSAY` state of the registration conversation."""
+async def ask_for_essay(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+    """Handles the `ASK_ESSAY` state of the registration conversation."""
     message = update.message
     conv_data = context.user_data["registeration_conv"]
 
@@ -707,7 +705,7 @@ async def ask_for_essay(
 
     @wait(randomize=True, sleep=3)
     async def show_confirmation_message(_, __, conv_data: Dict[str, Any]) -> None:
-        """Display a confirmation message with the user's information."""
+        """Displays a confirmation message with the user's information."""
         # Filter conv_data to exclude tutor_id and username
         filtered_data = {
             key: value for key, value in conv_data.items() if key not in ["tutor_id", "username"]
@@ -734,7 +732,7 @@ async def ask_for_essay(
 
 
 async def restart_conversation(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
-    """Restart the conversation flow and clear user-provided data."""
+    """Restarts the conversation flow and clears user-provided data."""
     query = update.callback_query
     conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
     conv_data.clear()
@@ -758,7 +756,7 @@ async def restart_conversation(update: Update, context: ContextTypes.DEFAULT_TYP
 async def validate_credentials(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Union[int, str]:
-    """Validate tutor credentials and update tutor data."""
+    """Validates tutor credentials and updates tutor data."""
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
@@ -769,7 +767,7 @@ async def validate_credentials(
 
     async def finalize_credentials(conv_data: Dict[str, Any]) -> None:
         """
-        Finalize tutor registration by storing data, setting notification preferences,
+        Finalizes tutor registration by storing data, setting notification preferences,
         and prompting the user to select notification methods.
         """
         await register_tutor(conv_data)
@@ -839,7 +837,7 @@ async def validate_credentials(
 
 
 async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[int]:
-    """Set up notification preferences for a newly registered tutor."""
+    """Sets up notification preferences for a newly registered tutor."""
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
@@ -887,7 +885,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
         async def send_registration_congrats(
             _: Update, context: ContextTypes.DEFAULT_TYPE
         ) -> None:
-            """Send a congratulations message to the newly registered tutor."""
+            """Sends a congratulations message to the newly registered tutor."""
             text = (
                 f"🎉 <b>Congratulations, {user.first_name}!\n\n"
                 "You have successfully completed your tutor registration process.</b>"
@@ -911,7 +909,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """Cancel the ongoing registration conversation and clears user-provided data."""
+    """Cancels the ongoing registration conversation and clears user-provided data."""
     message = update.message
     conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
     conv_data.clear()

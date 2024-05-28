@@ -20,8 +20,8 @@ def send_action(action: ChatAction):
         action (`ChatAction`): The type of chat action to send.
 
     Returns:
-        Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The decorated
-            function with the added chat action functionality.
+        Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The
+            decorated function with the added chat action functionality.
     """
 
     def send_action_decorator(
@@ -43,18 +43,19 @@ def send_action(action: ChatAction):
 
 
 typing = send_action(ChatAction.TYPING)
-"""Send `typing` action while processing `func` callback."""
+"""Sends `typing` action while processing `func` callback."""
 
 
 def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
 ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
     """
-    Decorator that enforces user registration before accessing specific features or services within the bot.
+    Decorator that enforces user registration before accessing specific features or
+    services within the bot.
 
     Args:
-        func (Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]):
-            The decorated function that requires user registration.
+        func (Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]): The
+            decorated function that requires user registration.
 
     Returns:
         Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The wrapped
@@ -70,8 +71,8 @@ def registration_required(
         text = (
             "Looks like you're new here! To get started, register as a tutor "
             "using the <b>/register</b> command. This unlocks all the cool features "
-            "like job notifications. \n\nNeed help? Join our support group: "
-            f"[here]({SUPPORT_GROUP_USERNAME})"
+            "like job notifications. \n\nNeed help? Join our support group "
+            f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">here</a></b>'
         )
 
         if not (await get_tutor(user.id)):

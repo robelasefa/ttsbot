@@ -10,19 +10,19 @@ collection = db["applied_tutors"]
 
 
 async def get_tutor(value: Any, field: str = "tutor_id") -> Optional[Dict[str, Any]]:
-    """Retrieve tutor data from the database based on a given field."""
+    """Retrieves tutor data from the database based on a given field."""
     tutor = await collection.find_one({field: value})
     return tutor
 
 
 async def get_all_tutors() -> List[Dict[str, Any]]:
-    """Retrieve all tutors' data from the database collection."""
+    """Retrieves all tutors' data from the database collection."""
     all_tutors = await collection.find().to_list(length=None)
     return all_tutors
 
 
 async def register_tutor(tutor: Dict[str, Any]) -> None:
-    """Register a tutor in the database using the tutor's data."""
+    """Registers a tutor in the database using the tutor's data."""
     new_tutor = {
         "tutor_id": tutor["tutor_id"],
         "first_name": tutor["first_name"],
@@ -59,8 +59,8 @@ async def update_tutor_field(
     operator: str = "$set",
 ) -> None:
     """
-    Update a specific field in a tutor's document in the database
-    and set the `updated_at` timestamp.
+    Updates a specific field in a tutor's document in the database
+    and sets the `updated_at` timestamp.
     """
     await collection.update_one({"tutor_id": tutor_id}, {operator: {field: new_value}})
     if operator == "$set":
@@ -71,7 +71,7 @@ async def update_tutor_field(
 
 
 async def check_unique_fields(tutor: Dict[str, Any]) -> bool:
-    """Check the uniqueness of specified fields for a new tutor."""
+    """Checks the uniqueness of specified fields for a new tutor."""
     # Aggregation pipeline to check if the provided phone or email already exists
     pipeline = [
         {

@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
-    Log the error, format a detailed message, and send a notification
+    Logs the error, formats a detailed message, and sends a notification
     to the developer's Telegram channel for debugging purposes.
     """
     # Log the error

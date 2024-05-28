@@ -16,7 +16,7 @@ from components.utils.util import format_field_name, format_tutor_data, load_tut
 
 @typing
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Send a message with available admin commands and help information."""
+    """Sends a message with available admin commands and help information."""
     message = update.message
 
     commands_section = "\n".join(
@@ -50,7 +50,7 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 @typing
 async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handle maintenance mode functionality for the bot."""
+    """Handles maintenance mode functionality for the bot."""
     message = update.message
     args = context.args
     maintenance_mode = context.bot_data.get("bot_under_maintenance", False)
@@ -90,7 +90,7 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 @wait(randomize=True)
 @typing
 async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handle the `!stop` command or callback query to stop the bot."""
+    """Handles the `!stop` command or callback query to stop the bot."""
     message = update.message
     query = update.callback_query
     is_message = not query
@@ -137,7 +137,7 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 @typing
 async def restart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
-    Restart the bot by stopping the current application and potentially triggering
+    Restarts the bot by stopping the current application and potentially triggering
     a restart script. This function assumes a separate script or mechanism is
     responsible for restarting the bot process after stopping the current application.
     """
@@ -153,7 +153,7 @@ async def restart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 @typing
 async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Allow admins to create messages with inline buttons attached to a replied message."""
+    """Allows admins to create messages with inline buttons attached to a replied message."""
     message = update.message
     replied_message = message.reply_to_message
     button_args = context.args
@@ -253,7 +253,7 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 @wait("Loading tutor profile...", sleep=2)
 @typing
 async def tutor_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Provide a tutor's profile information to admins."""
+    """Provides a tutor's profile information to admins."""
     message = update.message
     args = context.args
 
@@ -280,7 +280,7 @@ async def tutor_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 @typing
 async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handle the `/broadcast` command for sending messages to tutors."""
+    """Handles the `/broadcast` command for sending messages to tutors."""
     message = update.message
 
     # Check if the reply exists
@@ -334,7 +334,7 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handle callback queries for broadcast messages."""
+    """Handles callback queries for broadcast messages."""
     query = update.callback_query
 
     await query.answer()
@@ -397,7 +397,7 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
 def is_broadcast_query(callback_data: Any) -> bool:
     """
-    Check if the callback data is in the expected format for buttons
+    Checks if the callback data is in the expected format for buttons
     used in the broadcast functionality.
     """
     try:

@@ -16,7 +16,7 @@ async def notify_via_telegram(
     context: ContextTypes.DEFAULT_TYPE,
     pin: Optional[bool] = False,
 ) -> None:
-    """Notify a user via Telegram with the given notification."""
+    """Notifies a user via Telegram with the given notification."""
     user = await get_tutor(user_id)
 
     try:
@@ -57,5 +57,5 @@ async def notify_via_sms(
     phone: str,
     notification: Dict[str, Union[str, InlineKeyboardMarkup]],
 ) -> None:
-    """Notify a user via SMS with the given notification."""
+    """Notifies a user via SMS with the given notification."""
     pass  # Not implemented yet

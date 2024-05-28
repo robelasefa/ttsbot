@@ -64,7 +64,7 @@ logger = logging.getLogger(__name__)
 
 
 async def post_init(app: Application) -> None:
-    """Initialize app and set bot commands."""
+    """Initializes app and sets bot commands."""
     bot = cast(Bot, app.bot)
 
     if not DEV_MODE:
@@ -88,7 +88,7 @@ async def post_init(app: Application) -> None:
 
 
 async def post_stop(app: Application) -> None:
-    """Send shutdown message if not in dev mode."""
+    """Sends shutdown message if not in dev mode."""
     bot = cast(Bot, app.bot)
 
     if not DEV_MODE:
@@ -100,7 +100,7 @@ async def post_stop(app: Application) -> None:
 
 
 def main():
-    """Set up and run the main application."""
+    """Sets up and runs the main application."""
     # Set Telegram API token
     token = BOT_API_TOKEN if not DEV_MODE else DEV_BOT_API_TOKEN
 

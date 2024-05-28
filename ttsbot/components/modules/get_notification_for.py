@@ -7,7 +7,7 @@ def get_notification_for(
     post: Message,
     notification_type: Literal["telegram", "sms"],
 ) -> Dict[str, Union[str, InlineKeyboardMarkup]]:
-    """Generate a notification message tailored for a specific delivery channel."""
+    """Generates a notification message tailored for a specific delivery channel."""
     post_url = f"https://t.me/{post.chat.username}/{post.id}"
 
     if notification_type == "telegram":
