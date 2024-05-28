@@ -10,6 +10,6 @@ RETRY_WAIT = 2
 @retry(exceptions=Exception, tries=MAX_RETRIES, delay=RETRY_WAIT)
 def connect_to_mongodb() -> AsyncIOMotorClient:
     """
-    Connect to MongoDB using the provided connection string and return the client object.
+    Establishes a connection to the MongoDB database.
     """
     return AsyncIOMotorClient(MONGODB_CONN_STRING)
