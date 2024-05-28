@@ -42,7 +42,7 @@ async def register_tutor(tutor: Dict[str, Any]) -> None:
         "tutoring_grade_levels": tutor["tutoring_grade_levels"],
         "tutoring_subjects": tutor["tutoring_subjects"],
         "emergency_contact_info": tutor["emergency_contact_info"],
-        "self_introduction_essay": tutor["self_introduction_essay"],
+        "essay": tutor["essay"],
         "created_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "updated_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "job_notifications_sent": {"telegram": 0, "sms": 0},

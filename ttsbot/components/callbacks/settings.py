@@ -254,13 +254,13 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
 
     # Get current value, truncating essay if needed
     current_value = tutor[field]
-    if field == "self_introduction_essay":
+    if field == "essay":
         current_value = truncate_str(current_value, 200)
 
     # Format message text
     text = (
         f"<b>{format_field_name(field)}</b>:"
-        f"{"\n" if field == "self_introduction_essay" else " "}{current_value}\n\n"
+        f"{'\n' if field == 'essay' else ' '}{current_value}\n\n"
         f"Enter your new {format_field_name(field).lower()}:"
     )
 
@@ -296,7 +296,7 @@ async def edit_profile_receive(
     selected_field = conv_data["selected_field"]
 
     # Handle self-introduction essay separately
-    if selected_field == "self_introduction_essay":
+    if selected_field == "essay":
         new_essay_text = await extract_essay_text(update, context)
         if not new_essay_text:
             return

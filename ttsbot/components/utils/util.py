@@ -138,6 +138,19 @@ async def load_tutor(value: Any, field: str = "tutor_id") -> Dict[str, Any]:
         f"{tutor['emergency_contact_info']['phone']}"
     )
 
+    # Create a dict with transformed data
+    transformed_data = {
+        "full_name": full_name,
+        "phone_1": phone_1,
+        "phone_2": phone_2,
+        "gender": gender,
+        "dormitory": dormitory,
+        "tutoring_locations": tutoring_locations,
+        "tutoring_grade_levels": tutoring_grade_levels,
+        "tutoring_subjects": tutoring_subjects,
+        "emergency_contact_information": emergency_contact_info,
+    }
+
     # Prepare a dict with potentially useful original data points
     original_data = {
         "tutor_id": tutor["tutor_id"],
@@ -149,24 +162,11 @@ async def load_tutor(value: Any, field: str = "tutor_id") -> Dict[str, Any]:
         "cgpa": tutor["cgpa"],
         "field_of_study": tutor["field_of_study"],
         "college": tutor["college"],
-        "self_introduction_essay": tutor["self_introduction_essay"],
+        "essay": tutor["essay"],
         "created_at": tutor["created_at"],
         "updated_at": tutor["updated_at"],
         "job_notifications_sent": tutor["job_notifications_sent"],
         "notification_preferences": tutor["notification_preferences"],
-    }
-
-    # Create the final dict with transformed data
-    transformed_data = {
-        "full_name": full_name,
-        "phone_1": phone_1,
-        "phone_2": phone_2,
-        "gender": gender,
-        "dormitory": dormitory,
-        "tutoring_locations": tutoring_locations,
-        "tutoring_grade_levels": tutoring_grade_levels,
-        "tutoring_subjects": tutoring_subjects,
-        "emergency_contact_information": emergency_contact_info,
     }
 
     return {**transformed_data, **original_data}
@@ -212,16 +212,13 @@ def format_tutor_data(tutor_data: Dict[str, Any]) -> str:
             escaped_dict[key] = html.escape(value)
         else:
             escaped_dict[key] = value
-    escaped_dict["self_introduction_essay"] = truncate_str(
-        escaped_dict["self_introduction_essay"], 200
-    )
+    escaped_dict["essay"] = truncate_str(escaped_dict["essay"], 200)
 
     facts = []
     for key, value in escaped_dict.items():
         if isinstance(value, (str, int, float)):
             facts.append(
-                f"• <b>{format_field_name(key)}</b>:"
-                f"{"\n" if key == "self_introduction_essay" else " "}{value}"
+                f"• <b>{format_field_name(key)}</b>:{'\n' if key == 'essay' else ' '}{value}"
             )
 
     return "\n\n".join(facts)
@@ -247,7 +244,7 @@ def get_editable_fields() -> List[str]:
         "tutoring_grade_levels",
         "tutoring_subjects",
         "emergency_contact_information",
-        "self_introduction_essay",
+        "essay",
     ]
 
     return EDITABLE_FIELDS
@@ -274,7 +271,7 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
         file_path = file_info.file_path
         downloaded_file = await file_info.download_to_drive(
             custom_path=f"tutor_essay.{file_path.split('.')[-1]}"
-        )  # Download with custom filename
+        )
 
         # Validate file format
         if not file_path.endswith((".txt", ".pdf", ".docx")):
