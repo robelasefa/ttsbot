@@ -70,7 +70,7 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await message.reply_html("✅ Maintenance mode is now <b>enabled</b>.")
         else:
             await message.reply_text("The bot is already in maintenance mode.")
-            
+
     # Handle disabling maintenance mode
     elif args[0] == "off":
         if maintenance_mode:
@@ -78,7 +78,7 @@ async def maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await message.reply_html("✅ Maintenance mode is now <b>disabled</b>.")
         else:
             await message.reply_text("The bot is currently not in maintenance mode.")
-    
+
     # Handle invalid arguments
     else:
         await message.reply_text(
@@ -319,14 +319,11 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     else:
         target_scope = "all users"
 
+    get_callback_data = lambda action: (broadcast_message, broadcast_config, f"BROADCAST {action}")
     reply_markup = InlineKeyboardMarkup.from_row(
         [
-            InlineKeyboardButton(
-                "Yes", callback_data=(broadcast_message, broadcast_config, "BROADCAST yes")
-            ),
-            InlineKeyboardButton(
-                "No", callback_data=(broadcast_message, broadcast_config, "BROADCAST no")
-            ),
+            InlineKeyboardButton("Yes", callback_data=get_callback_data("yes")),
+            InlineKeyboardButton("No", callback_data=get_callback_data("no")),
         ]
     )
     await broadcast_message.reply_text(

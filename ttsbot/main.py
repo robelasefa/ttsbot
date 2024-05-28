@@ -131,7 +131,7 @@ def main():
     # Initialize app data
     app.bot_data["restart"] = False
 
-    # Handle updates first before any other handler is checked
+    # Priority update handler
     app.add_handler(TypeHandler(Update, top_handler), group=-2)
 
     # Admin handlers
@@ -142,7 +142,7 @@ def main():
     app.add_handler(CommandHandler("profile", profile))
     app.add_handler(CommandHandler("help", help))
 
-    # Message handler
+    # Message handler for job post notifications
     app.add_handler(
         MessageHandler(
             filters.Chat(JOB_POST_CHANNEL_CHAT_ID)
@@ -153,7 +153,7 @@ def main():
         )
     )
 
-    # Callback query handlers
+    # Callback query handlers for specific patterns
     app.add_handler(CallbackQueryHandler(handle_invalid_button, pattern=InvalidCallbackData))
     app.add_handler(CallbackQueryHandler(delete_message_onclick, pattern="^DELETE_ONCLICK$"))
 
