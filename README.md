@@ -36,18 +36,19 @@
 
 1. Clone this repository.
 2. Install required dependencies.
-  ```sh
-   pip install -r requirements.txt
-  ```
+
+```sh
+ pip install -r requirements.txt
+```
 
 ## File Structure
 
-* `ttsbot/main.py`: This is the main script that starts the bot. It initializes the bot and brings everything together.
-* `ttsbot/components/`: This folder contains all the different parts that make up the bot's functionality.
-    * `callbacks/`: This folder houses modules that handle various functionalities triggered by user interactions or bot events. These functionalities may not directly involve user commands but are essential for the bot's operation.
-    * `core/`: This folder contains core functionalities that the bot relies on to perform its core operations.  
-    * `modules/`: This folder contains modules that handle specific tasks or features of the bot.
-    * `utils/`: This folder contains utility functions that provide general purpose helper functionality used throughout the bot's code. 
+- `ttsbot/main.py`: This is the main script that starts the bot. It initializes the bot and brings everything together.
+- `ttsbot/components/`: This folder contains all the different parts that make up the bot's functionality.
+  - `callbacks/`: This folder houses modules that handle various functionalities triggered by user interactions or bot events. These functionalities may not directly involve user commands but are essential for the bot's operation.
+  - `core/`: This folder contains core functionalities that the bot relies on to perform its core operations.
+  - `modules/`: This folder contains modules that handle specific tasks or features of the bot.
+  - `utils/`: This folder contains utility functions that provide general purpose helper functionality used throughout the bot's code.
 
 ## Usage
 
@@ -56,23 +57,24 @@
 
 ## Bot Functionalities
 
-* **Monitors Telegram Channel:** Continuously monitors a designated Telegram channel for new job postings.
-* **Parses Job Postings:** Extracts relevant details from new job postings.
-* **Matches Tutors with Jobs (To be implemented):** Identifies tutors whose location, skills and experience align with the job requirements.
-* **SMS Notification (To be implemented):** Sends automated SMS alerts to matching tutors with job details.
-* **Allows User Registration:** Enables tutors to register with the bot, associating their Telegram account with their tutor profile. This facilitates receiving job notifications and potentially managing preferences in the future.
+- **Monitors Telegram Channel:** Continuously monitors a designated Telegram channel for new job postings.
+- **Parses Job Postings:** Extracts relevant details from new job postings.
+- **Matches Tutors with Jobs (To be implemented):** Identifies tutors whose location, skills and experience align with the job requirements.
+- **SMS Notification (To be implemented):** Sends automated SMS alerts to matching tutors with job details.
+- **Allows User Registration:** Enables tutors to register with the bot, associating their Telegram account with their tutor profile. This facilitates receiving job notifications and potentially managing preferences in the future.
 
 ## Supported Commands
 
 `ttsbot` currently supports the following commands:
 
-* `/start`: Initiates the bot and provides a welcome message. 
-* `/register`: Allows users to register with the bot, potentially including associating their Telegram account with their tutor profile.
-* `/profile`: Allows tutors to view their profile information stored within the bot.
-* `/settings`: Enables tutors to manage their settings and preferences within the bot, such as notification preferences.
-* `/help`: Provides users with information and instructions on how to use the bot's functionalities.
+- `/start`: Initiates the bot and provides a welcome message.
+- `/register`: Allows users to register with the bot, potentially including associating their Telegram account with their tutor profile.
+- `/profile`: Allows tutors to view their profile information stored within the bot.
+- `/settings`: Enables tutors to manage their settings and preferences within the bot, such as notification preferences.
+- `/help`: Provides users with information and instructions on how to use the bot's functionalities.
 
 ## License
+
 This project is licensed under the MIT License - see the **[LICENSE.md](https://github.com/robelasefa/ttsbot/blob/main/LICENSE)** file for details.
 
 <div align="right">
