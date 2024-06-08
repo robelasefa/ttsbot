@@ -3,7 +3,7 @@ from typing import Dict, Literal, Union
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 
-def get_notification_for(
+def create_notification_message(
     post: Message,
     notification_type: Literal["telegram", "sms"],
 ) -> Dict[str, Union[str, InlineKeyboardMarkup]]:
@@ -33,6 +33,4 @@ def get_notification_for(
         )
         post_text = post.text + "\n\n" + footer
 
-        return {
-            "text": post_text,
-        }
+        return {"text": post_text}
