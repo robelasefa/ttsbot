@@ -28,14 +28,15 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         logger.info("No tutors found to notify about job post.")
         return
 
-    notification = create_job_post_notification(job_post, "telegram")
+    telegram_notification = create_job_post_notification(job_post, "telegram")
+    sms_notification = create_job_post_notification(job_post, "sms")
 
     # Asynchronous tasks for Telegram notifications to avoid flood limits
     context.application.create_task(
         asyncio.gather(
             *(
                 asyncio.gather(
-                    notify_via_telegram(tutor["tutor_id"], notification, "job post", context),
+                    notify_via_telegram(tutor["tutor_id"], telegram_notification, "job post", context),
                     update_tutor_field(
                         tutor["tutor_id"], "job_notifications_sent.telegram", 1, "$inc"
                     ),
@@ -54,8 +55,7 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
     for tutor in tutors:
         if tutor["notification_preferences"]["sms"]:
-            notification = create_job_post_notification(job_post, "sms")
-            await notify_via_sms(tutor["phone_numbers"][0], notification)
+            await notify_via_sms(tutor["phone_numbers"][0], sms_notification)
             await update_tutor_field(tutor["tutor_id"], "job_notifications_sent.sms", 1, "$inc")
 
     # Log total notified for SMS after the loop completes
