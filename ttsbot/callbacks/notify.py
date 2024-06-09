@@ -6,7 +6,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from core.functions.database import get_all_tutors, update_tutor_field
-from modules.message_formatting import create_job_post_notification
+from modules.notification_builder import create_job_post_notification
 from modules.notification_channels import notify_via_sms, notify_via_telegram
 from utils.constants import JOB_POST_PATTERN
 
