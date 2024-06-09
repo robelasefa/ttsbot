@@ -72,6 +72,7 @@
 - `/profile`: Allows tutors to view their profile information stored within the bot.
 - `/settings`: Enables tutors to manage their settings and preferences within the bot, such as notification preferences.
 - `/help`: Provides users with information and instructions on how to use the bot's functionalities.
+- `/admin` (For admins only): Grants access to administrative functionalities within the bot. This command is restricted to authorized administrators only.
 
 ## License
 
