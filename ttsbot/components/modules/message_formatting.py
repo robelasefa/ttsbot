@@ -21,10 +21,7 @@ def create_job_post_notification(
             InlineKeyboardButton("🔗 Apply", url=post_url),
         )
 
-        return {
-            "text": post_text,
-            "reply_markup": reply_markup,
-        }
+        return {"text": post_text, "reply_markup": reply_markup}
 
     elif notification_type == "sms":
         footer = (
