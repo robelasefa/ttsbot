@@ -45,6 +45,9 @@ def send_action(action: ChatAction):
 typing = send_action(ChatAction.TYPING)
 """Sends `typing` action while processing `func` callback."""
 
+upload_document = send_action(ChatAction.UPLOAD_DOCUMENT)
+"""Sends `upload_document` action while processing `func` callback."""
+
 
 def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]

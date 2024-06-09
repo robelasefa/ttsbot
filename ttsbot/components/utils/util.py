@@ -11,7 +11,7 @@ from telegram.error import BadRequest
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
 from components.core.functions.database import get_tutor
-from components.core.functions.decorators import typing
+from components.core.functions.decorators import typing, upload_document
 from components.utils.constants import (
     ADMIN_USER_CHAT_IDS,
     ERROR_CHANNEL_CHAT_ID,
@@ -221,9 +221,7 @@ def format_tutor_data(tutor_data: Dict[str, Any]) -> str:
     facts = []
     for key, value in escaped_dict.items():
         if isinstance(value, (str, int, float)):
-            facts.append(
-                f"• <b>{format_field_name(key)}</b>:{'\n' if key == 'essay' else ' '}{value}"
-            )
+            facts.append(f"• <b>{format_field_name(key)}</b>: {value}")
 
     return "\n\n".join(facts)
 
@@ -261,12 +259,12 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
     Supported file formats: `.txt`, `.pdf`, `.docx`
     """
     message = update.message
+    user = message.from_user
+    conv_data = context.user_data.setdefault("settings_data", {})
 
     # Check if text is present or document is missing
     if message.text or not message.document:
-        await message.reply_text(
-            "Please upload your self-introduction essay file (TXT, PDF, DOCX).", do_quote=True
-        )
+        await message.reply_text("Please upload your essay file (TXT, PDF, DOCX).", do_quote=True)
         return
 
     try:
@@ -274,7 +272,7 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
         file_info = await context.bot.get_file(message.document.file_id)
         file_path = file_info.file_path
         downloaded_file = await file_info.download_to_drive(
-            custom_path=f"tutor_essay.{file_path.split('.')[-1]}"
+            custom_path=f"{user.id}_essay.{file_path.split('.')[-1]}"
         )
 
         # Validate file format
@@ -318,7 +316,8 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
             await message.reply_text(text, do_quote=True)
             return
 
-        # Successful extraction, return the essay text
+        # Successful extraction, store file ID and return essay text
+        conv_data["essay_file_id"] = message.document.file_id
         return essay_text
 
     except Exception as exc:
@@ -326,12 +325,40 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
         await message.reply_text(
             "An error occurred while processing your essay. Please try again.", do_quote=True
         )
-        return None
+        return
 
     finally:
         # Remove downloaded file (if download was successful)
         if os.path.exists(downloaded_file):
             os.remove(downloaded_file)
+
+
+@upload_document
+async def download_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
+    """Sends the user's uploaded essay file back to them."""
+    query = update.callback_query
+    chat = update.effective_chat
+    conv_data = context.user_data["settings_data"]
+    essay_file_id = conv_data["essay_file_id"]
+
+    await query.answer()
+    await query.edit_message_reply_markup(None)
+
+    # If no file ID was found, there might be an error
+    if not essay_file_id:
+        logger.error("Essay file ID not found in conversation data.")
+        await context.bot.send_message(chat.id, "An error occurred. Please try again later.")
+        return
+
+    try:
+        await context.bot.send_message(chat.id, "Here is your essay file:")
+        await context.bot.send_document(chat.id, essay_file_id)
+    except Exception as exc:
+        logger.error(f"Error sending essay text: {exc}")
+        await context.bot.send_message(
+            chat.id, "An error occurred while processing your essay. Please try again."
+        )
+        return
 
 
 def clear_callback_data_cache(context: ContextTypes.DEFAULT_TYPE) -> None:

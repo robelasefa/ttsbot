@@ -73,7 +73,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Union[
     message = update.message
     user = update.effective_user
     chat = update.effective_chat
-    context.user_data.setdefault("registeration_conv", {})
+    context.user_data.setdefault("registration_data", {})
 
     if await get_tutor(user.id):
         text = (
@@ -124,7 +124,7 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
     """Handles the `ASK_NAME` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("full_name")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -151,7 +151,7 @@ async def ask_for_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
 
     text = (
         "Please enter your phone number with the country code included.\n\n"
-        "<b>Example</b>: +251912345678"
+        "<b>Example</b>: +251994000000"
     )
     await message.reply_html(text)
 
@@ -162,7 +162,7 @@ async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     """Handles the `ASK_PHONE_1` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("phone_1")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -170,14 +170,14 @@ async def ask_for_phone_1(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         if not user_input.startswith("+251"):
             text = (
                 "Phone numbers need a country code. Please "
-                "start with +251 and enter your full number."
+                "start with <b>+251</b> and enter your full number."
             )
         else:
             text = (
                 "Hmm, there seems to be an issue with your phone "
                 "number format. Please try entering it again."
             )
-        await message.reply_text(text, do_quote=True)
+        await message.reply_html(text, do_quote=True)
         return
 
     conv_data["phone_1"] = match.string
@@ -195,7 +195,7 @@ async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     """Handles the `ASK_PHONE_2` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("phone_2")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -203,14 +203,14 @@ async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         if not user_input.startswith("+251"):
             text = (
                 "Phone numbers need a country code. Please "
-                "start with +251 and enter your full number."
+                "start with <b>+251</b> and enter your full number."
             )
         else:
             text = (
                 "Hmm, there seems to be an issue with your phone "
                 "number format. Please try entering it again."
             )
-        await message.reply_text(text, do_quote=True)
+        await message.reply_html(text, do_quote=True)
         return
 
     if user_input == conv_data["phone_1"]:
@@ -231,7 +231,7 @@ async def ask_for_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 async def skip_phone_2(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Skip secondary phone number input in registration."""
     message = update.message
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     conv_data["phone_2"] = FIELD_NOT_PROVIDED
 
@@ -244,7 +244,7 @@ async def ask_for_email(update: Update, context: ContextTypes.DEFAULT_TYPE) -> O
     """Handles the `ASK_EMAIL` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("email")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -274,7 +274,7 @@ async def ask_for_gender(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     """Handles the `ASK_GENDER` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("gender")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -299,7 +299,7 @@ async def ask_for_date_of_birth(
     """Handles the `ASK_DATE_OF_BIRTH` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("date_of_birth")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -359,7 +359,7 @@ async def ask_for_location(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     """Handles the `ASK_LOCATION` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("location")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -384,7 +384,7 @@ async def ask_for_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     """Handles the `ASK_DORMITORY` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("dormitory")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -415,7 +415,7 @@ async def ask_for_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 async def skip_dormitory(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Skip dormitory information input in registration."""
     message = update.message
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     conv_data["dormitory"] = FIELD_NOT_PROVIDED
 
@@ -436,7 +436,7 @@ async def ask_for_tutoring_locations(
     """Handles the `ASK_TUTORING_LOCATIONS` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("tutoring_locations")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -469,7 +469,7 @@ async def ask_for_acadamic_status(
     """Handles the `ASK_ACADAMIC_STATUS` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("acadamic_status")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -491,7 +491,7 @@ async def ask_for_cgpa(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Op
     """Handles the `ASK_CGPA` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("cgpa")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -518,7 +518,7 @@ async def ask_for_field_of_study(
     """Handles the `ASK_FIELD_OF_STUDY` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("field_of_study")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -546,7 +546,7 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     """Handles the `ASK_COLLEGE` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("college")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -569,7 +569,7 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         "<b>Examples</b>:\n"
         "• 11-12: (Grades 11 to 12)\n"
         "• KG-4: (Kindergarten to Grade 4)\n"
-        "• 5-6, 9-10: (Grades 5 to 6) and (Grades 9 to 10)\n"
+        "• 5-6, 9-10: (Grades 5 to 6) and (Grades 9 to 10)"
     )
     await message.reply_html(text)
 
@@ -582,7 +582,7 @@ async def ask_for_tutoring_grade_levels(
     """Handles the `ASK_TUTORING_GRADE_LEVELS` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("tutoring_grade_levels")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -611,7 +611,7 @@ async def ask_for_tutoring_subjects(
     """Handles the `ASK_TUTORING_SUBJECTS` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("tutoring_subjects")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -629,7 +629,7 @@ async def ask_for_tutoring_subjects(
         "In case of emergency, who can we contact? "
         "Enter the details in the following format:\n"
         "<code>Name | Relation | Phone Number</code>\n\n"
-        "<b>Example</b>: Girum Haile | Uncle | +251912345678"
+        "<b>Example</b>: Girum Haile | Uncle | +251994000000"
     )
     await message.reply_html(text)
 
@@ -642,7 +642,7 @@ async def ask_for_emergency_contact_info(
     """Handles the `ASK_EMERGENCY_CONTACT_INFO` state of the registration conversation."""
     message = update.message
     user_input = message.text
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     pattern = get_validator_pattern("emergency_contact_info")
     match = cast(Match[str], re.match(pattern, user_input))
@@ -694,7 +694,7 @@ async def ask_for_emergency_contact_info(
 async def ask_for_essay(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Optional[str]:
     """Handles the `ASK_ESSAY` state of the registration conversation."""
     message = update.message
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     # Call a function to handle file upload and extraction
     essay_text = await extract_essay_text(update, context)
@@ -710,9 +710,10 @@ async def ask_for_essay(update: Update, context: ContextTypes.DEFAULT_TYPE) -> O
         filtered_data = {
             key: value for key, value in conv_data.items() if key not in ["tutor_id", "username"]
         }
+        sep = "_" * 35
         text = (
             f"This is the information you have shared with us:"
-            f"\n\n<b>{"_" * 35}</b>\n\n{format_tutor_data(filtered_data)}\n\n<b>{'_' * 35}</b>\n\n"
+            f"\n\n<b>{sep}</b>\n\n{format_tutor_data(filtered_data)}\n\n<b>{sep}</b>\n\n"
             "🔍 Please review the information provided. If everthing is correct, press "
             "<b>Contniue</b> to proceed. If you need to make changes or start over, "
             "press <b>Restart</b> to return to the beginning of the conversation."
@@ -734,7 +735,7 @@ async def ask_for_essay(update: Update, context: ContextTypes.DEFAULT_TYPE) -> O
 async def restart_conversation(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Restarts the conversation flow and clears user-provided data."""
     query = update.callback_query
-    conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
+    conv_data = cast(Dict[str, Any], context.user_data["registration_data"])
     conv_data.clear()
 
     text = (
@@ -760,7 +761,7 @@ async def validate_credentials(
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
-    conv_data = context.user_data["registeration_conv"]
+    conv_data = context.user_data["registration_data"]
 
     await query.answer()
     await query.edit_message_reply_markup(None)
@@ -841,7 +842,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
-    conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
+    conv_data = cast(Dict[str, Any], context.user_data["registration_data"])
 
     await query.answer()
     _, cbd = query.data.split()
@@ -911,7 +912,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancels the ongoing registration conversation and clears user-provided data."""
     message = update.message
-    conv_data = cast(Dict[str, Any], context.user_data["registeration_conv"])
+    conv_data = cast(Dict[str, Any], context.user_data["registration_data"])
     conv_data.clear()
 
     await message.reply_text("Alright, registration canceled. See you next time!")
@@ -980,5 +981,5 @@ registeration_conv_handler = ConversationHandler(
         ],
     },
     fallbacks=[CommandHandler("cancel", cancel)],
-    name="registeration_conv",
+    name="registration_conv",
 )

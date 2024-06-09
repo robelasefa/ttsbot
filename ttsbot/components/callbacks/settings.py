@@ -26,6 +26,7 @@ from components.utils.constants import FIELD_NOT_PROVIDED
 from components.utils.keyboard import build_checkbox_menu
 from components.utils.util import (
     clear_callback_data_cache,
+    download_essay_text,
     extract_essay_text,
     format_field_name,
     get_editable_fields,
@@ -56,7 +57,7 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Displays the main settings menu for a registered tutor."""
     message = update.message
     user = message.from_user
-    conv_data = context.user_data.setdefault("settings_conv", {})
+    conv_data = context.user_data.setdefault("settings_data", {})
 
     # Update conversation data with tutor information
     tutor = await load_tutor(user.id)
@@ -73,7 +74,7 @@ async def manage_notifications(update: Update, context: ContextTypes.DEFAULT_TYP
     """Presents the notification preference menu for a tutor in settings."""
     message = update.message
     user = message.from_user
-    conv_data = context.user_data["settings_conv"]
+    conv_data = context.user_data["settings_data"]
     tutor = conv_data["tutor"]
 
     text = (
@@ -105,7 +106,7 @@ async def manage_notifications_callback(
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
-    conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
+    conv_data = cast(Dict[str, Any], context.user_data["settings_data"])
     tutor = await load_tutor(user.id)
 
     _, cbd = query.data.split()
@@ -246,21 +247,20 @@ async def pagination_callback(update: Update, _: ContextTypes.DEFAULT_TYPE) -> O
 async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
     """Handles callback button presses to edit a specific tutor profile field."""
     query = update.callback_query
-    conv_data = context.user_data["settings_conv"]
+    conv_data = context.user_data["settings_data"]
     tutor = conv_data["tutor"]
 
     await query.answer()
     _, field = query.data.split()
 
-    # Get current value, truncating essay if needed
+    # Get current value and truncate essay if it's too long
     current_value = tutor[field]
     if field == "essay":
         current_value = truncate_str(current_value, 200)
 
-    # Format message text
+    # Format the message text with the field name and current value
     text = (
-        f"<b>{format_field_name(field)}</b>:"
-        f"{'\n' if field == 'essay' else ' '}{current_value}\n\n"
+        f"<b>{format_field_name(field)}</b>: {current_value}\n\n"
         f"Enter your new {format_field_name(field).lower()}:"
     )
 
@@ -271,11 +271,26 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     previous_page = field_index // page_size + 1
     previous_state = EDIT_PROFILE
 
-    reply_markup = InlineKeyboardMarkup.from_button(
-        InlineKeyboardButton(
-            "« Back", callback_data=f"edit_profile#{previous_page}#{previous_state}"
-        )
+    # Create a "Download Essay" button if applicable
+    download_essay_button = (
+        InlineKeyboardButton("Download Essay", callback_data="DOWNLOAD_ESSAY")
+        if field == "essay"
+        else None
     )
+
+    # Create a "Back" button for pagination
+    back_button = InlineKeyboardButton(
+        "« Back", callback_data=f"edit_profile#{previous_page}#{previous_state}"
+    )
+
+    # Build the inline keyboard markup with the buttons
+    button_column = []
+    if download_essay_button:
+        button_column.append(download_essay_button)
+    button_column.append(back_button)
+    reply_markup = InlineKeyboardMarkup.from_column(button_column)
+
+    # Update the message with the formatted text and keyboard
     await query.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=reply_markup)
 
     conv_data["selected_field"] = field
@@ -291,11 +306,11 @@ async def edit_profile_receive(
     message = update.message
     user = message.from_user
     new_value = message.text
-    conv_data = context.user_data["settings_conv"]
+    conv_data = context.user_data["settings_data"]
     tutor = conv_data["tutor"]
     selected_field = conv_data["selected_field"]
 
-    # Handle self-introduction essay separately
+    # Handle essay separately
     if selected_field == "essay":
         new_essay_text = await extract_essay_text(update, context)
         if not new_essay_text:
@@ -389,7 +404,7 @@ async def edit_profile_receive(
 async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Handles the `Done` callback pressed within the edit profile menu."""
     message = update.message
-    conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
+    conv_data = cast(Dict[str, Any], context.user_data["settings_data"])
     conv_data.clear()
 
     await message.reply_text(message.text, reply_markup=ReplyKeyboardRemove())
@@ -415,7 +430,7 @@ async def back(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Handles user cancellation of the edit profile flow."""
     message = update.message
-    conv_data = cast(Dict[str, Any], context.user_data["settings_conv"])
+    conv_data = cast(Dict[str, Any], context.user_data["settings_data"])
     conv_data.clear()
 
     await message.reply_text("Profile editing cancelled.", reply_markup=ReplyKeyboardRemove())
@@ -441,6 +456,7 @@ settings_conv_handler = ConversationHandler(
             CallbackQueryHandler(back, pattern=str(BACK_TO_MAIN_MENU)),
         ],
         EDIT_PROFILE_RECEIVE: [
+            CallbackQueryHandler(download_essay_text, pattern="^DOWNLOAD_ESSAY$"),
             CallbackQueryHandler(pagination_callback, pattern="^edit_profile#[0-9]+#(.*)$"),
             MessageHandler(
                 filters.TEXT & ~filters.COMMAND | filters.Document.ALL | filters.PHOTO,
