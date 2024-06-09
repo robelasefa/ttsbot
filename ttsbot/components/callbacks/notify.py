@@ -53,7 +53,7 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     telegram_notified_count = sum(
         tutor["notification_preferences"]["telegram"] for tutor in tutors
     )
-    logger.info(f"Sent Telegram notification for job post to {telegram_notified_count} tutors.")
+    logger.info("Sent Telegram notification for job post to %d tutors.", telegram_notified_count)
 
     for tutor in tutors:
         if tutor["notification_preferences"]["sms"]:
@@ -62,4 +62,4 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
     # Log total notified for SMS after the loop completes
     sms_notified_count = sum(tutor["notification_preferences"]["sms"] for tutor in tutors)
-    logger.info(f"Sent SMS notification for job post to {sms_notified_count} tutors.")
+    logger.info("Sent SMS notification for job post to %d tutors.", sms_notified_count)

@@ -321,7 +321,7 @@ async def extract_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return essay_text
 
     except Exception as exc:
-        logger.error(f"Error extracting essay text: {exc}")
+        logger.error("Error extracting essay text: %s", exc)
         await message.reply_text(
             "An error occurred while processing your essay. Please try again.", do_quote=True
         )
@@ -354,7 +354,7 @@ async def download_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE
         await context.bot.send_message(chat.id, "Here is your essay file:")
         await context.bot.send_document(chat.id, essay_file_id)
     except Exception as exc:
-        logger.error(f"Error sending essay text: {exc}")
+        logger.error("Error sending essay text: %s", exc)
         await context.bot.send_message(
             chat.id, "An error occurred while processing your essay. Please try again."
         )
