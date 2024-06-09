@@ -1,7 +1,7 @@
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from components.core.functions.decorators import registration_required
+from components.utils.decorators import registration_required
 from components.utils.util import format_tutor_data, get_editable_fields, load_tutor
 
 

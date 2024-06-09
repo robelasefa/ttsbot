@@ -7,9 +7,9 @@ from telegram.error import BadRequest
 from telegram.ext import CallbackQueryHandler, CommandHandler, ContextTypes, PrefixHandler, filters
 
 from components.core.functions.database import get_all_tutors
-from components.core.functions.decorators import typing, wait
 from components.modules.notification_channels import notify_via_telegram
 from components.utils.constants import ADMIN_USER_CHAT_IDS
+from components.utils.decorators import typing, wait
 from components.utils.keyboard import arrange_menu
 from components.utils.util import format_field_name, format_tutor_data, load_tutor
 
