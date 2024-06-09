@@ -20,11 +20,11 @@ from telegram.ext import (
     filters,
 )
 
-from components.core.functions.database import update_tutor_field
-from components.utils.constants import FIELD_NOT_PROVIDED
-from components.utils.decorators import registration_required, typing
-from components.utils.keyboard import build_checkbox_menu
-from components.utils.util import (
+from core.functions.database import update_tutor_field
+from utils.constants import FIELD_NOT_PROVIDED
+from utils.decorators import registration_required, typing
+from utils.keyboard import build_checkbox_menu
+from utils.util import (
     clear_callback_data_cache,
     download_essay_text,
     extract_essay_text,

@@ -8,8 +8,8 @@ from telegram.constants import MessageLimit, ParseMode
 from telegram.error import BadRequest
 from telegram.ext import ContextTypes
 
-from components.utils.constants import ERROR_CHANNEL_CHAT_ID
-from components.utils.util import get_dtm_str
+from utils.constants import ERROR_CHANNEL_CHAT_ID
+from utils.util import get_dtm_str
 
 logger = logging.getLogger(__name__)
 

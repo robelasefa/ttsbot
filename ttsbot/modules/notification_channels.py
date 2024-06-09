@@ -5,8 +5,8 @@ from telegram.constants import ParseMode
 from telegram.error import BadRequest, Forbidden
 from telegram.ext import ContextTypes
 
-from components.core.functions.database import get_tutor
-from components.utils.constants import ERROR_CHANNEL_CHAT_ID
+from core.functions.database import get_tutor
+from utils.constants import ERROR_CHANNEL_CHAT_ID
 
 
 async def notify_via_telegram(

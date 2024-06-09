@@ -1,7 +1,7 @@
 from telegram import LinkPreviewOptions, Update
 from telegram.ext import ContextTypes
 
-from components.utils.constants import JOB_POST_CHANNEL_USERNAME
+from utils.constants import JOB_POST_CHANNEL_USERNAME
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

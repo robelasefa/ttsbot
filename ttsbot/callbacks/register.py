@@ -21,16 +21,16 @@ from telegram.ext import (
     filters,
 )
 
-from components.core.functions.database import (
+from core.functions.database import (
     check_unique_fields,
     get_tutor,
     register_tutor,
     update_tutor_field,
 )
-from components.utils.constants import FIELD_NOT_PROVIDED, SUPPORT_GROUP_USERNAME
-from components.utils.decorators import typing, wait
-from components.utils.keyboard import build_checkbox_menu
-from components.utils.util import (
+from utils.constants import FIELD_NOT_PROVIDED, SUPPORT_GROUP_USERNAME
+from utils.decorators import typing, wait
+from utils.keyboard import build_checkbox_menu
+from utils.util import (
     extract_essay_text,
     format_field_name,
     format_tutor_data,

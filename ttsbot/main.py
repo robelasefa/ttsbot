@@ -18,32 +18,28 @@ from telegram.ext import (
     filters,
 )
 
-from components.callbacks.admin import admin_handlers
-from components.callbacks.help import help
-from components.callbacks.notify import notify_job_post
-from components.callbacks.profile import profile
-from components.callbacks.register import registeration_conv_handler
-from components.callbacks.settings import settings_conv_handler
-from components.callbacks.start import start
-from components.utils.constants import (
-    ADMIN_USER_CHAT_IDS,
-    ERROR_CHANNEL_CHAT_ID,
-    JOB_POST_CHANNEL_CHAT_ID,
-)
-from components.utils.error_handler import error_handler
-from components.utils.util import (
-    build_command_list,
-    delete_message_onclick,
-    get_dtm_str,
-    handle_invalid_button,
-    top_handler,
-)
+from callbacks.admin import admin_handlers
+from callbacks.help import help
+from callbacks.notify import notify_job_post
+from callbacks.profile import profile
+from callbacks.register import registeration_conv_handler
+from callbacks.settings import settings_conv_handler
+from callbacks.start import start
 from config import (
     BOT_API_TOKEN,
     DEV_BOT_API_TOKEN,
     DEV_MODE,
     MONGODB_CONN_STRING,
     MONGODB_DATABASE,
+)
+from utils.constants import ADMIN_USER_CHAT_IDS, ERROR_CHANNEL_CHAT_ID, JOB_POST_CHANNEL_CHAT_ID
+from utils.error_handler import error_handler
+from utils.util import (
+    build_command_list,
+    delete_message_onclick,
+    get_dtm_str,
+    handle_invalid_button,
+    top_handler,
 )
 
 # Enable logging

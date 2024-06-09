@@ -5,10 +5,10 @@ import re
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from components.core.functions.database import get_all_tutors, update_tutor_field
-from components.modules.message_formatting import create_job_post_notification
-from components.modules.notification_channels import notify_via_sms, notify_via_telegram
-from components.utils.constants import JOB_POST_PATTERN
+from core.functions.database import get_all_tutors, update_tutor_field
+from modules.message_formatting import create_job_post_notification
+from modules.notification_channels import notify_via_sms, notify_via_telegram
+from utils.constants import JOB_POST_PATTERN
 
 logger = logging.getLogger(__name__)
 

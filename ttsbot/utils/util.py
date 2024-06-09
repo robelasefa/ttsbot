@@ -10,8 +10,8 @@ from telegram import BotCommand, ChatMember, InlineKeyboardButton, InlineKeyboar
 from telegram.error import BadRequest
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
-from components.core.functions.database import get_tutor
-from components.utils.constants import (
+from core.functions.database import get_tutor
+from utils.constants import (
     ADMIN_USER_CHAT_IDS,
     ERROR_CHANNEL_CHAT_ID,
     FIELD_NOT_PROVIDED,
@@ -19,7 +19,7 @@ from components.utils.constants import (
     JOB_POST_CHANNEL_CHAT_ID,
     JOB_POST_CHANNEL_USERNAME,
 )
-from components.utils.decorators import typing, upload_document
+from utils.decorators import typing, upload_document
 
 logger = logging.getLogger(__name__)
 

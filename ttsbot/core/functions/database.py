@@ -1,8 +1,8 @@
 import datetime
 from typing import Any, Dict, List, Optional, Union
 
-from components.core.clients.mongodb import connect_to_mongodb
 from config import MONGODB_DATABASE
+from core.clients.mongodb import connect_to_mongodb
 
 client = connect_to_mongodb()
 db = client[MONGODB_DATABASE]

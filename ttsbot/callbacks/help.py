@@ -1,7 +1,7 @@
 from telegram import LinkPreviewOptions, Update
 from telegram.ext import ContextTypes
 
-from components.utils.constants import SUPPORT_GROUP_USERNAME
+from utils.constants import SUPPORT_GROUP_USERNAME
 
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

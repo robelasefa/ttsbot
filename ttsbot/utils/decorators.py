@@ -7,8 +7,8 @@ from telegram import LinkPreviewOptions, Update
 from telegram.constants import ChatAction, ParseMode
 from telegram.ext import ContextTypes
 
-from components.core.functions.database import get_tutor
-from components.utils.constants import SUPPORT_GROUP_USERNAME
+from core.functions.database import get_tutor
+from utils.constants import SUPPORT_GROUP_USERNAME
 
 
 def send_action(action: ChatAction):
