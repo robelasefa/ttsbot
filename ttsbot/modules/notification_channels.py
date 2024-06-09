@@ -20,7 +20,7 @@ async def notify_via_telegram(
     user = await get_tutor(user_id)
 
     try:
-        if not notification.get("photo_file_id"):
+        if not notification.get("document_file_id"):
             sent_message = await context.bot.send_message(
                 chat_id=user_id,
                 text=notification["text"].format(user=user["first_name"]),
@@ -28,9 +28,9 @@ async def notify_via_telegram(
                 reply_markup=notification["reply_markup"],
             )
         else:
-            sent_message = await context.bot.send_photo(
+            sent_message = await context.bot.send_document(
                 chat_id=user_id,
-                photo=notification["photo_file_id"],
+                document=notification["document_file_id"],
                 caption=notification["text"].format(user=user["first_name"]),
                 reply_markup=notification["reply_markup"],
                 parse_mode=ParseMode.HTML,

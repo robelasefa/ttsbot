@@ -225,14 +225,14 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     try:
         # Reply with the original message and attached buttons
-        if not replied_message.photo:
+        if not replied_message.document:
             await message.reply_html(
                 text=replied_message.text_html,
                 reply_markup=InlineKeyboardMarkup(menu),
             )
         else:
-            await message.reply_photo(
-                photo=replied_message.photo[-1].file_id,
+            await message.reply_document(
+                document=replied_message.document.file_id,
                 caption=replied_message.text_html,
                 reply_markup=InlineKeyboardMarkup(menu),
                 parse_mode=ParseMode.HTML,
@@ -353,13 +353,13 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
             return
 
         # Prepare notification data
-        photo_file_id = broadcast_message.photo[-1].file_id if broadcast_message.photo else None
+        document_file_id = broadcast_message.document.file_id if broadcast_message.document else None
         notification = {
             "text": (
-                broadcast_message.caption_html if photo_file_id else broadcast_message.text_html
+                broadcast_message.caption_html if document_file_id else broadcast_message.text_html
             ),
             "reply_markup": broadcast_message.reply_markup,
-            "photo_file_id": photo_file_id,
+            "document_file_id": document_file_id,
         }
 
         # Broadcast message asynchronously to all users
@@ -408,14 +408,12 @@ def is_broadcast_query(callback_data: Any) -> bool:
 
 
 admin_help_handler = CommandHandler("admin", admin, filters.Chat(ADMIN_USER_CHAT_IDS))
-
 maintenance_handler = PrefixHandler(
     "!",
     "maintenance",
     maintenance,
     filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
 )
-
 stop_handler = PrefixHandler(
     "!",
     "stop",
@@ -423,20 +421,16 @@ stop_handler = PrefixHandler(
     filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
 )
 stop_callback_handler = CallbackQueryHandler(stop, pattern="^STOP")
-
 restart_handler = PrefixHandler(
     "!",
     "restart",
     restart,
     filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
 )
-
 button_handler = CommandHandler("button", button, filters.Chat(ADMIN_USER_CHAT_IDS))
-
 tutor_profile_handler = CommandHandler(
     "tutorprofile", tutor_profile, filters.Chat(ADMIN_USER_CHAT_IDS)
 )
-
 broadcast_handler = CommandHandler("broadcast", broadcast, filters.Chat(ADMIN_USER_CHAT_IDS))
 broadcast_callback_handler = CallbackQueryHandler(broadcast_callback, pattern=is_broadcast_query)
 
