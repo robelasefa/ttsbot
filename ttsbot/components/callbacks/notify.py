@@ -36,7 +36,9 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         asyncio.gather(
             *(
                 asyncio.gather(
-                    notify_via_telegram(tutor["tutor_id"], telegram_notification, "job post", context),
+                    notify_via_telegram(
+                        tutor["tutor_id"], telegram_notification, "job post", context
+                    ),
                     update_tutor_field(
                         tutor["tutor_id"], "job_notifications_sent.telegram", 1, "$inc"
                     ),
