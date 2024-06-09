@@ -15,7 +15,8 @@ def create_notification_message(
             "<b>If the location is suitable for you or if the job aligns with"
             "your interests, click the button below to apply.\n\n#JobNotification</b>"
         )
-        post_text = post.text_html + "\n\n" + "_" * 60 + "\n" + footer
+        sep = "_" * 60
+        post_text = post.text_html + "\n\n" + sep + "\n" + footer
         reply_markup = InlineKeyboardMarkup.from_button(
             InlineKeyboardButton("🔗 Apply", url=post_url),
         )
