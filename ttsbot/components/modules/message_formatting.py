@@ -3,7 +3,7 @@ from typing import Dict, Literal, Union
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 
-def create_notification_message(
+def create_job_post_notification(
     post: Message,
     notification_type: Literal["telegram", "sms"],
 ) -> Dict[str, Union[str, InlineKeyboardMarkup]]:

@@ -6,7 +6,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from components.core.functions.database import get_all_tutors, update_tutor_field
-from components.modules.message_formatting import create_notification_message
+from components.modules.message_formatting import create_job_post_notification
 from components.modules.notification_channels import notify_via_sms, notify_via_telegram
 from components.utils.constants import JOB_POST_PATTERN
 
@@ -28,7 +28,7 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         logger.info("No tutors found to notify about job post.")
         return
 
-    notification = create_notification_message(job_post, "telegram")
+    notification = create_job_post_notification(job_post, "telegram")
 
     # Asynchronous tasks for Telegram notifications to avoid flood limits
     context.application.create_task(
@@ -54,7 +54,7 @@ async def notify_job_post(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
     for tutor in tutors:
         if tutor["notification_preferences"]["sms"]:
-            notification = create_notification_message(job_post, "sms")
+            notification = create_job_post_notification(job_post, "sms")
             await notify_via_sms(tutor["phone_numbers"][0], notification)
             await update_tutor_field(tutor["tutor_id"], "job_notifications_sent.sms", 1, "$inc")
 
