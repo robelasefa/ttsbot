@@ -353,7 +353,9 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
             return
 
         # Prepare notification data
-        document_file_id = broadcast_message.document.file_id if broadcast_message.document else None
+        document_file_id = (
+            broadcast_message.document.file_id if broadcast_message.document else None
+        )
         notification = {
             "text": (
                 broadcast_message.caption_html if document_file_id else broadcast_message.text_html
