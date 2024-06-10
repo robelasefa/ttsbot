@@ -1,4 +1,4 @@
-import datetime
+from datetime import date
 from typing import Any, Dict, List, Optional, Union
 
 from config import MONGODB_DATABASE
@@ -43,8 +43,8 @@ async def register_tutor(tutor: Dict[str, Any]) -> None:
         "tutoring_subjects": tutor["tutoring_subjects"],
         "emergency_contact_info": tutor["emergency_contact_info"],
         "essay": tutor["essay"],
-        "created_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "updated_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "created_at": date.today().strftime("%Y-%m-%d"),
+        "updated_at": date.today().strftime("%Y-%m-%d"),
         "job_notifications_sent": {"telegram": 0, "sms": 0},
         "notification_preferences": tutor["notification_preferences"],
     }
@@ -66,7 +66,7 @@ async def update_tutor_field(
     if operator == "$set":
         await collection.update_one(
             {"tutor_id": tutor_id},
-            {operator: {"updated_at": datetime.datetime.now().strftime("%Y-%m-%d")}},
+            {operator: {"updated_at": date.today().strftime("%Y-%m-%d")}},
         )
 
 
