@@ -40,6 +40,26 @@ def username_link(username: str, name: str) -> str:
     return f'<a href="https://t.me/{username}">{html.escape(name)}</a>'
 
 
+def clear_callback_data_cache(context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Clears the bot's callback data cache."""
+    context.bot.callback_data_cache.clear_callback_data()
+
+
+async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
+    """Informs the user that the button is no longer available."""
+    query = update.callback_query
+
+    await query.answer("⚠ Couldn't process this button click", show_alert=True, cache_time=10)
+
+
+async def delete_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
+    """Deletes message containing inline button when the button is clicked."""
+    query = update.callback_query
+
+    await query.answer()
+    await query.delete_message()
+
+
 async def terminate_handler(_: Update, __: ContextTypes.DEFAULT_TYPE) -> None:
     """Raises the `ApplicationHandlerStop` exception to halt the current handler."""
     raise ApplicationHandlerStop
@@ -365,23 +385,3 @@ async def download_essay_text(update: Update, context: ContextTypes.DEFAULT_TYPE
             chat.id, "An error occurred while processing your essay. Please try again."
         )
         return
-
-
-def clear_callback_data_cache(context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Clears the bot's callback data cache."""
-    context.bot.callback_data_cache.clear_callback_data()
-
-
-async def handle_invalid_button(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
-    """Informs the user that the button is no longer available."""
-    query = update.callback_query
-
-    await query.answer("⚠ Couldn't process this button click", show_alert=True, cache_time=10)
-
-
-async def delete_message_onclick(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
-    """Deletes message containing inline button when the button is clicked."""
-    query = update.callback_query
-
-    await query.answer()
-    await query.delete_message()
