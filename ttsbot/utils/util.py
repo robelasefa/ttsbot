@@ -10,6 +10,7 @@ from telegram import BotCommand, ChatMember, InlineKeyboardButton, InlineKeyboar
 from telegram.error import BadRequest
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
+
 from core.functions.database import get_tutor
 from utils.constants import (
     ADMIN_USER_CHAT_IDS,
@@ -32,6 +33,11 @@ def truncate_str(string: str, max_length: int) -> str:
 def get_dtm_str() -> str:
     """Generates a formatted string representing the current date and time."""
     return datetime.datetime.now().strftime("%Y-%m-%d, %I:%M%p")
+
+
+def username_link(username: str, name: str) -> str:
+    """Creates a Telegram link using username and name."""
+    return f'<a href="https://t.me/{username}">{html.escape(name)}</a>'
 
 
 async def terminate_handler(_: Update, __: ContextTypes.DEFAULT_TYPE) -> None:

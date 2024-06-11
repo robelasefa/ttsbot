@@ -35,6 +35,7 @@ from utils.util import (
     format_field_name,
     format_tutor_data,
     get_validator_pattern,
+    username_link,
 )
 
 END = ConversationHandler.END
@@ -88,10 +89,9 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Union[
         "To get started, answer some quick questions to personalize your experience. We'll ask "
         "for some info to personalize your journey.\n\nHere's what to keep in mind:\n\n"
         "Provide accurate details for a smooth experience. Double-check before finalizing! "
-        "We'll provide examples along the way for easy reference. "
-        "Ready to begin? Click <b>Start</b> or type /cancel to exit.\n\n"
-        "Got questions? Our support team is "
-        f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">here</a></b> to help'
+        "We'll provide examples along the way for easy reference. Ready to begin? Click "
+        "<b>Start</b> or type /cancel to exit.\n\n Got questions? Our support team is "
+        f"<b>{username_link(SUPPORT_GROUP_USERNAME, "here")}</b> to help"
     )
     reply_markup = InlineKeyboardMarkup.from_button(
         InlineKeyboardButton("🚀 Start", callback_data=str(START_CONVERSATION))
@@ -817,7 +817,7 @@ async def validate_credentials(
             "Here's what you can do:\n\n"
             "Double-check your information: Please review your details carefully for any typos. "
             "Need help? If you're sure the information is correct or need further assistance, reach "
-            f'out to our <b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">Support Team</a></b>.\n\n'
+            f"out to our <b>{username_link(SUPPORT_GROUP_USERNAME, "Support Team")}</b>.\n\n"
             "Thank you for your understanding!"
         )
         reply_markup = InlineKeyboardMarkup.from_button(

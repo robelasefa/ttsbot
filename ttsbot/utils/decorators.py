@@ -9,6 +9,7 @@ from telegram.ext import ContextTypes
 
 from core.functions.database import get_tutor
 from utils.constants import SUPPORT_GROUP_USERNAME
+from utils.util import userlink
 
 
 def send_action(action: ChatAction):
@@ -73,9 +74,9 @@ def registration_required(
 
         text = (
             "Looks like you're new here! To get started, register as a tutor "
-            "using the <b>/register</b> command. This unlocks all the cool features "
-            "like job notifications. \n\nNeed help? Join our support group "
-            f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">here</a></b>'
+            "using the <b>/register</b> command. This unlocks all the cool "
+            "features like job notifications. \n\nNeed help? Join our support group "
+            f"<b>{userlink(SUPPORT_GROUP_USERNAME, "here")}</b>."
         )
 
         if not (await get_tutor(user.id)):

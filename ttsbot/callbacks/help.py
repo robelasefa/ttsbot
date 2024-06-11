@@ -2,6 +2,7 @@ from telegram import LinkPreviewOptions, Update
 from telegram.ext import ContextTypes
 
 from utils.constants import SUPPORT_GROUP_USERNAME
+from utils.util import username_link
 
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -23,7 +24,7 @@ async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"<b>{context.bot.first_name} Help</b>\n\n"
         f"Here are some commands you can use:\n{commands}\n\n"
         "🔍 Need more help or have questions? Join our vibrant "
-        f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">support group</a></b> '
+        f"<b>{username_link(SUPPORT_GROUP_USERNAME, "support group")}</b> "
         "for personalized assistance and tips! 🌟💬"
     )
     await message.reply_html(
