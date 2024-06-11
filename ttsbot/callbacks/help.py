@@ -21,8 +21,7 @@ async def help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     help_message = (
         f"<b>{context.bot.first_name} Help</b>\n\n"
-        "Here are some commands you can use:\n"
-        f"{commands}\n\n"
+        f"Here are some commands you can use:\n{commands}\n\n"
         "🔍 Need more help or have questions? Join our vibrant "
         f'<b><a href="https://t.me/{SUPPORT_GROUP_USERNAME}">support group</a></b> '
         "for personalized assistance and tips! 🌟💬"
