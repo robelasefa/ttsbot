@@ -2,7 +2,8 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from utils.decorators import registration_required
-from utils.util import format_tutor_data, get_editable_fields, load_tutor
+from utils.processing import format_tutor_data
+from utils.tutors import get_editable_fields, load_tutor
 
 
 @registration_required

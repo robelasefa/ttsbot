@@ -38,7 +38,7 @@ def arrange_menu(
     return menu
 
 
-def build_checkbox_menu(
+def build_checkbox_menu(  # pylint: disable=too-many-arguments
     cbd_state: Dict[str, bool],
     cbd_text: Dict[str, str],
     cbd_prefix: str,

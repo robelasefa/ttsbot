@@ -11,7 +11,7 @@ from telegram import (
     Update,
 )
 from telegram.constants import ParseMode
-from telegram.error import BadRequest
+from telegram.error import BadRequest, TelegramError
 from telegram.ext import (
     CallbackQueryHandler,
     CommandHandler,
@@ -20,23 +20,14 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
-
-from core.functions.database import (
-    check_unique_fields,
-    get_tutor,
-    register_tutor,
-    update_tutor_field,
-)
 from utils.constants import FIELD_NOT_PROVIDED, SUPPORT_GROUP_USERNAME
+from utils.database import check_unique_fields, get_tutor, register_tutor, update_tutor_field
 from utils.decorators import typing, wait
-from utils.keyboard import build_checkbox_menu
-from utils.util import (
-    extract_essay_text,
-    format_field_name,
-    format_tutor_data,
-    get_validator_pattern,
-    username_link,
-)
+from utils.files import extract_essay_text
+from utils.menu import build_checkbox_menu
+from utils.processing import format_tutor_data
+from utils.shortcuts import username_link
+from utils.validations import format_field_name, get_validator_pattern
 
 END = ConversationHandler.END
 (
@@ -91,7 +82,7 @@ async def register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Union[
         "Provide accurate details for a smooth experience. Double-check before finalizing! "
         "We'll provide examples along the way for easy reference. Ready to begin? Click "
         "<b>Start</b> or type /cancel to exit.\n\n Got questions? Our support team is "
-        f"<b>{username_link(SUPPORT_GROUP_USERNAME, "here")}</b> to help"
+        f"{username_link(SUPPORT_GROUP_USERNAME, "here")} to help"
     )
     reply_markup = InlineKeyboardMarkup.from_button(
         InlineKeyboardButton("🚀 Start", callback_data=str(START_CONVERSATION))
@@ -343,7 +334,7 @@ async def ask_for_date_of_birth(
         )
         await message.reply_text(text, do_quote=True)
         return
-    elif int(tutor_age) > 120:
+    if int(tutor_age) > 120:
         text = "The entered date of birth seems unlikely. Please enter a valid date of birth."
         await message.reply_text(text, do_quote=True)
         return
@@ -442,8 +433,8 @@ async def ask_for_tutoring_locations(
     match = cast(Match[str], re.match(pattern, user_input))
     if not match:
         text = (
-            "The grade levels seem to be formatted incorrectly. "
-            "Please separate each grade level using commas."
+            "The tutoring location seems to be formatted incorrectly. "
+            "Please separate each location using commas."
         )
         await message.reply_text(text, do_quote=True)
         return
@@ -565,11 +556,10 @@ async def ask_for_college(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     conv_data["college"] = match.string
 
     text = (
-        "What grade levels are you comfortable tutoring? (Enter comma-separated values.)\n\n"
-        "<b>Examples</b>:\n"
-        "• 11-12: (Grades 11 to 12)\n"
-        "• KG-4: (Kindergarten to Grade 4)\n"
-        "• 5-6, 9-10: (Grades 5 to 6) and (Grades 9 to 10)"
+        "What grade levels are you comfortable tutoring? Enter comma-separated values between KG "
+        "and 12.\n\n<b>Examples</b>:\n"
+        "• 10, 11, 12: (Grades 10, 11, and 12)\n"
+        "• KG, 4: (Kindergarten and Grade 4)"
     )
     await message.reply_html(text)
 
@@ -663,8 +653,8 @@ async def ask_for_emergency_contact_info(
         return
 
     conv_data["emergency_contact_info"] = {
-        "first_name": match.group(1).capitalize(),
-        "last_name": match.group(2).capitalize(),
+        "firstName": match.group(1).capitalize(),
+        "lastName": match.group(2).capitalize(),
         "relation": match.group(3).capitalize(),
         "phone": match.group(4),
     }
@@ -696,7 +686,6 @@ async def ask_for_essay(update: Update, context: ContextTypes.DEFAULT_TYPE) -> O
     message = update.message
     conv_data = context.user_data["registration_data"]
 
-    # Call a function to handle file upload and extraction
     essay_text = await extract_essay_text(update, context)
     if essay_text is None:
         return
@@ -757,7 +746,7 @@ async def restart_conversation(update: Update, context: ContextTypes.DEFAULT_TYP
 async def validate_credentials(
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Union[int, str]:
-    """Validates tutor credentials and updates tutor data."""
+    """Validates and prepares tutor data from conversation data."""
     query = update.callback_query
     user = update.effective_user
     chat = update.effective_chat
@@ -791,20 +780,21 @@ async def validate_credentials(
         )
         await context.bot.send_message(chat.id, text=text, reply_markup=reply_markup)
 
+    set_optional_field = lambda field: None if field == FIELD_NOT_PROVIDED else field
+    split_items = lambda items: [
+        item.strip() for item in cast(str, items).strip().split(",") if item
+    ]
+
     # Prepare final tutor data
     conv_data["tutor_id"] = user.id
     conv_data["username"] = user.username
-    conv_data["dormitory"] = (
-        None if conv_data["dormitory"] == FIELD_NOT_PROVIDED else conv_data["dormitory"]
-    )
-    conv_data["phone_2"] = (
-        None if conv_data["phone_2"] == FIELD_NOT_PROVIDED else conv_data["phone_2"]
-    )
-    conv_data["phone_numbers"] = [conv_data["phone_1"], conv_data["phone_2"]]
-    conv_data["gender"] = {"Male": "M", "Female": "F"}[conv_data["gender"]]
-    conv_data["tutoring_locations"] = cast(str, conv_data["tutoring_locations"]).split(", ")
-    conv_data["tutoring_grade_levels"] = cast(str, conv_data["tutoring_grade_levels"]).split(", ")
-    conv_data["tutoring_subjects"] = cast(str, conv_data["tutoring_subjects"]).split(", ")
+    conv_data["dormitory"] = set_optional_field(conv_data["dormitory"])
+    conv_data["phone_2"] = set_optional_field(conv_data["phone_2"])
+    conv_data["phones"] = [conv_data["phone_1"], conv_data["phone_2"]]
+    conv_data["gender"] = conv_data["gender"]
+    conv_data["tutoring_locations"] = split_items(conv_data["tutoring_locations"])
+    conv_data["tutoring_grade_levels"] = split_items(conv_data["tutoring_grade_levels"])
+    conv_data["tutoring_subjects"] = split_items(conv_data["tutoring_subjects"])
     conv_data["notification_preferences"] = {"telegram": True, "sms": False}
 
     # Check for unique fields
@@ -816,8 +806,8 @@ async def validate_credentials(
             "might already be associated with another tutor account.\n\n"
             "Here's what you can do:\n\n"
             "Double-check your information: Please review your details carefully for any typos. "
-            "Need help? If you're sure the information is correct or need further assistance, reach "
-            f"out to our <b>{username_link(SUPPORT_GROUP_USERNAME, "Support Team")}</b>.\n\n"
+            "Need help? If you're sure the information is correct or need further assistance, "
+            f"reach out to our {username_link(SUPPORT_GROUP_USERNAME, "support team")}.\n\n"
             "Thank you for your understanding!"
         )
         reply_markup = InlineKeyboardMarkup.from_button(
@@ -873,7 +863,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
     if cbd.startswith("done"):
         user_id = int(cbd.split("_")[-1])
 
-        await update_tutor_field(user_id, "notification_preferences", cbd_state)
+        await update_tutor_field(user_id, "notificationPreferences", cbd_state)
         if is_selection_made:
             cast(Dict[str, bool], conv_data["current_cbd_state"]).clear()
 
@@ -882,7 +872,7 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
             parse_mode=ParseMode.HTML,
         )
 
-        @wait("⌛️ Finalizing your registration...  We'll notify you once it's complete.", sleep=6)
+        @wait("⌛️ Finalizing your registration...  We'll notify you once it's complete.", sleep=5)
         async def send_registration_congrats(
             _: Update, context: ContextTypes.DEFAULT_TYPE
         ) -> None:
@@ -891,22 +881,33 @@ async def setup_notifications(update: Update, context: ContextTypes.DEFAULT_TYPE
                 f"🎉 <b>Congratulations, {user.first_name}!\n\n"
                 "You have successfully completed your tutor registration process.</b>"
             )
-            await context.bot.send_message(chat.id, text=text, parse_mode=ParseMode.HTML)
+
+            try:
+                party_popper_effect_id = 5046509860389126442
+                await context.bot.send_message(
+                    chat.id,
+                    text=text,
+                    parse_mode=ParseMode.HTML,
+                    message_effect_id=party_popper_effect_id,
+                )
+            except TelegramError:
+                # Effect ID is invalid, resend the message without the effect ID
+                await context.bot.send_message(chat.id, text=text, parse_mode=ParseMode.HTML)
 
         # Send congratulations message
         await send_registration_congrats(update, context)
 
         return END
-    else:
-        cbd_state[cbd] = not cbd_state[cbd]
-        conv_data["current_cbd_state"] = cbd_state
 
-        try:
-            await query.edit_message_reply_markup(reply_markup=get_markup(cbd_state))
-        except BadRequest as exc:
-            # Ignore clicks too fast, but raise other exceptions
-            if "Message is not modified" not in exc.message:
-                raise exc
+    cbd_state[cbd] = not cbd_state[cbd]
+    conv_data["current_cbd_state"] = cbd_state
+
+    try:
+        await query.edit_message_reply_markup(reply_markup=get_markup(cbd_state))
+    except BadRequest as exc:
+        # Ignore clicks too fast, but raise other exceptions
+        if "Message is not modified" not in exc.message:
+            raise exc
 
 
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:

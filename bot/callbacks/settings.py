@@ -20,20 +20,14 @@ from telegram.ext import (
     filters,
 )
 
-from core.functions.database import update_tutor_field
 from utils.constants import FIELD_NOT_PROVIDED
+from utils.database import update_tutor_field
 from utils.decorators import registration_required, typing
-from utils.keyboard import build_checkbox_menu
-from utils.util import (
-    clear_callback_data_cache,
-    download_essay_text,
-    extract_essay_text,
-    format_field_name,
-    get_editable_fields,
-    get_validator_pattern,
-    load_tutor,
-    truncate_str,
-)
+from utils.files import download_essay_text, extract_essay_text
+from utils.menu import build_checkbox_menu
+from utils.shortcuts import truncate_str
+from utils.tutors import get_editable_fields, load_tutor
+from utils.validations import format_field_name, get_validator_pattern
 
 END = ConversationHandler.END
 (
@@ -142,7 +136,7 @@ async def manage_notifications_callback(
             is_selection_made
             and conv_data.get("current_cbd_state") != tutor["notification_preferences"]
         ):
-            await update_tutor_field(user_id, "notification_preferences", cbd_state)
+            await update_tutor_field(user_id, "notificationPreferences", cbd_state)
             cast(Dict[str, bool], conv_data["current_cbd_state"]).clear()
 
             await query.delete_message()
@@ -153,8 +147,8 @@ async def manage_notifications_callback(
                 reply_markup=ReplyKeyboardRemove(),
             )
             return END
-        else:
-            await query.answer("🤷‍♀️ No changes were detected. Try again!", cache_time=10)
+
+        await query.answer("🤷‍♀️ No changes were detected. Try again!", cache_time=10)
     else:
         # Toggle checkbox selection state based on clicked button
         cbd_state[cbd] = not cbd_state[cbd]
@@ -256,7 +250,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
     # Get current value and truncate essay if it's too long
     current_value = tutor[field]
     if field == "essay":
-        current_value = truncate_str(current_value, 200)
+        current_value = truncate_str(current_value, 30)
 
     # Format the message text with the field name and current value
     text = (
@@ -299,7 +293,7 @@ async def edit_profile_callback(update: Update, context: ContextTypes.DEFAULT_TY
 
 
 @typing
-async def edit_profile_receive(
+async def edit_profile_receive(  # pylint: disable=too-many-branches
     update: Update, context: ContextTypes.DEFAULT_TYPE
 ) -> Optional[int]:
     """Handles the user's input for updating a specific profile field."""
@@ -325,7 +319,7 @@ async def edit_profile_receive(
     if new_value == tutor[selected_field]:
         text = "No changes were detected. Please make some changes and try again."
         await message.reply_text(text, do_quote=True)
-        clear_callback_data_cache(context)
+        context.bot.callback_data_cache.clear_callback_data()
         return
 
     # Validate input format based on field
@@ -333,13 +327,13 @@ async def edit_profile_receive(
     match = cast(Match[str], re.search(pattern, new_value))
     if not match:
         await message.reply_text("You entered an invalid value. Please try again.", do_quote=True)
-        clear_callback_data_cache(context)
+        context.bot.callback_data_cache.clear_callback_data()
         return
 
     # Handle updates for specific fields
     if selected_field == "full_name":
-        await update_tutor_field(user.id, "first_name", match.group(1).capitalize())
-        await update_tutor_field(user.id, "last_name", match.group(2).capitalize())
+        await update_tutor_field(user.id, "firstName", match.group(1).capitalize())
+        await update_tutor_field(user.id, "lastName", match.group(2).capitalize())
 
     elif selected_field in ("phone_1", "phone_2"):
         phone_index = int(selected_field[-1]) - 1
@@ -350,22 +344,23 @@ async def edit_profile_receive(
                 f"enter a different phone number for Phone {phone_index + 1}."
             )
             await message.reply_text(text, do_quote=True)
-            clear_callback_data_cache(context)
+            context.bot.callback_data_cache.clear_callback_data()
             return
 
         new_value = None if new_value == FIELD_NOT_PROVIDED else new_value
-        await update_tutor_field(user.id, f"phone_numbers.{phone_index}", new_value)
-
-    elif selected_field == "gender":
-        gender = {"Male": "M", "Female": "F"}[new_value]
-        await update_tutor_field(user.id, selected_field, gender)
+        await update_tutor_field(user.id, f"phones.{phone_index}", new_value)
 
     elif selected_field == "dormitory":
         new_value = None if new_value == FIELD_NOT_PROVIDED else new_value
         await update_tutor_field(user.id, selected_field, new_value)
 
     elif selected_field in ["tutoring_locations", "tutoring_grade_levels", "tutoring_subjects"]:
-        await update_tutor_field(user.id, selected_field, new_value.split(", "))
+        words = selected_field.split("_")
+        selected_field = words[0] + "".join(
+            word.capitalize() for word in words[1:]
+        )  # Convert to camelCase
+        new_value_list = [item.strip() for item in new_value.strip().split(",") if item]
+        await update_tutor_field(user.id, selected_field, new_value_list)
 
     elif selected_field == "cgpa":
         await update_tutor_field(user.id, selected_field, float(new_value))
@@ -377,16 +372,16 @@ async def edit_profile_receive(
                 "numbers. Please provide a different phone number for your emergency contact."
             )
             await message.reply_text(text, do_quote=message.build_reply_arguments(match.group(4)))
-            clear_callback_data_cache(context)
+            context.bot.callback_data_cache.clear_callback_data()
             return
 
         emergency_contact_info = {
-            "first_name": match.group(1).capitalize(),
-            "last_name": match.group(2).capitalize(),
+            "firstName": match.group(1).capitalize(),
+            "lastName": match.group(2).capitalize(),
             "relation": match.group(3).capitalize(),
             "phone": match.group(4),
         }
-        await update_tutor_field(user.id, "emergency_contact_info", emergency_contact_info)
+        await update_tutor_field(user.id, "emergencyContactInfo", emergency_contact_info)
 
     else:
         await update_tutor_field(user.id, selected_field, new_value)
@@ -396,7 +391,7 @@ async def edit_profile_receive(
         "has been successfully updated!"
     )
     await message.reply_html(text, reply_markup=ReplyKeyboardRemove())
-    clear_callback_data_cache(context)
+    context.bot.callback_data_cache.clear_callback_data()
 
     return END
 
@@ -408,7 +403,7 @@ async def done(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     conv_data.clear()
 
     await message.reply_text(message.text, reply_markup=ReplyKeyboardRemove())
-    clear_callback_data_cache(context)
+    context.bot.callback_data_cache.clear_callback_data()
 
     return END
 

@@ -1,17 +1,22 @@
 [project]
 name = "ttsbot"
 description = "Telegram bot for Temarbet Tutoring Services (TTS). Automates job notifications via Telegram & SMS."
-readme = "README.md"
-authors = ["robelasefa <mertigenet@gmail.com>"]
+authors = ["Robel Asefa <mertigenet@gmail.com>"]
 license = "MIT"
-requires-python = ">=3.9"
+readme = "README.md"
 
 [project.optional-dependencies]
-dev = ["black", "isort"]
+dev = ["ruff", "pylint"]
 
-[tool.black]
+[tool.ruff]
 line-length = 99
+show-fixes = true
+lint.ignore = ["E731"] # The 'Do not assign a lambda expression, use a def' rule
 
-[tool.isort]
-profile = "black"
-line_length = 99
+[tool.pylint]
+max-line-length = 99
+disable = [
+    "C0114", # Missing module docstring
+    "R0914", # Too many local variables (too-many-locals)
+    "W0108", # Unnecessary lambda (unnecessary-lambda-assignment)
+]

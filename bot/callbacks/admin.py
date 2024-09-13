@@ -4,14 +4,21 @@ from typing import Any, Dict, Tuple, cast
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message, Update
 from telegram.constants import ParseMode
 from telegram.error import BadRequest
-from telegram.ext import CallbackQueryHandler, CommandHandler, ContextTypes, PrefixHandler, filters
-
-from core.functions.database import get_all_tutors
-from modules.notification_channels import notify_via_telegram
-from utils.constants import ADMIN_USER_CHAT_IDS
+from telegram.ext import (
+    CallbackQueryHandler,
+    CommandHandler,
+    ContextTypes,
+    PrefixHandler,
+    filters,
+)
+from utils.constants import ADMIN_CHAT_IDS
+from utils.database import get_all_tutors
 from utils.decorators import typing, wait
-from utils.keyboard import arrange_menu
-from utils.util import format_field_name, format_tutor_data, load_tutor
+from utils.menu import arrange_menu
+from utils.notifications import notify_via_telegram
+from utils.processing import format_tutor_data
+from utils.tutors import load_tutor
+from utils.validations import format_field_name
 
 
 @typing
@@ -19,33 +26,52 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Sends a message with available admin commands and help information."""
     message = update.message
 
-    commands_section = "\n".join(
+    commands = "\n".join(
         f"• <code>/{command}</code> - {description}"
         for command, description in [
+            ("stats", "View statistics about bot usage and performance."),
             ("button", "Create messages with inline buttons."),
-            ("broadcast", "Broadcast a message to all users."),
             ("tutorprofile", "View a tutor's profile by username or ID."),
+            ("broadcast", "Broadcast a message to all users."),
             ("admin", "Access assistance on managing the bot."),
         ]
     )
 
-    special_commands_section = "\n".join(
+    special_commands = "\n".join(
         f"• <code>!{command}</code> - {description}"
         for command, description in [
             ("maintenance", "Toggle the bot's maintenance mode."),
             ("stop", "Turn off the bot."),
-            ("restart", "Restart the bot."),
         ]
     )
 
     admin_help_message = (
         f"<b>{context.bot.first_name} Control Center</b>\n\n"
-        "<b>Commands</b>\n"
-        f"{commands_section}\n\n"
-        "<b>Special Commands</b>\n"
-        f"{special_commands_section}"
+        f"<b>Commands</b>\n{commands}\n\n"
+        f"<b>Special Commands</b>\n{special_commands}"
     )
     await message.reply_html(admin_help_message)
+
+
+@typing
+async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Responds to the `/stats` command with available bot stat commands."""
+    message = update.message
+
+    stats_commands = "\n".join(
+        f"• <code>/{command}</code> - {description}"
+        for command, description in [
+            ("texts", "Texts"),
+            ("clicks", "Button Clicks"),
+            ("invalidclicks", "Invalid Button Clicks"),
+        ]
+    )
+    stats_message = (
+        f"<b>{context.bot.first_name} Stats</b>\n\n"
+        f"Here are some commands you can use to see bot stats:\n{stats_commands}"
+    )
+
+    await message.reply_html(stats_message)
 
 
 @typing
@@ -133,26 +159,10 @@ async def stop(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             await query.delete_message()
 
 
-@wait(randomize=True, sleep=3)
 @typing
-async def restart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """
-    Restarts the bot by stopping the current application and potentially triggering
-    a restart script. This function assumes a separate script or mechanism is
-    responsible for restarting the bot process after stopping the current application.
-    """
-    chat = update.effective_chat
-
-    await context.bot.send_message(
-        chat.id, text="<strong>Restarting...</strong>", parse_mode=ParseMode.HTML
-    )
-
-    context.bot_data["restart"] = True
-    context.application.stop_running()
-
-
-@typing
-async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+async def button(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> None:  # pylint: disable=too-many-branches
     """Allows admins to create messages with inline buttons attached to a replied message."""
     message = update.message
     replied_message = message.reply_to_message
@@ -250,7 +260,7 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             await message.reply_text(f"An error occurred: {exc}")
 
 
-@wait("Loading tutor profile...", sleep=2)
+@wait("Loading tutor profile...")
 @typing
 async def tutor_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Provides a tutor's profile information to admins."""
@@ -259,17 +269,17 @@ async def tutor_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
     if not args or len(args) > 1:
         await message.reply_html(
-            "<b>Usage</b>:\n<code>/tutorprofile</code> &lt;username or tutor_id&gt;"
+            "<b>Usage</b>:\n<code>/tutorprofile</code> &lt;username or tutorId&gt;"
         )
         return
 
     value = int(args[0]) if args[0].isdigit() else args[0]
-    field = "username" if isinstance(value, str) else "tutor_id"
+    field = "username" if isinstance(value, str) else "tutorId"
     tutor = await load_tutor(value, field)
     if not tutor:
         await message.reply_text(
             f"Couldn't find a profile for the given {format_field_name(field)}.",
-            do_quote=message.build_reply_arguments(value),
+            do_quote=message.build_reply_arguments(str(value)),
         )
         return
 
@@ -319,7 +329,11 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     else:
         target_scope = "all users"
 
-    get_callback_data = lambda action: (broadcast_message, broadcast_config, f"BROADCAST {action}")
+    get_callback_data = lambda action: (
+        broadcast_message,
+        broadcast_config,
+        f"BROADCAST {action}",
+    )
     reply_markup = InlineKeyboardMarkup.from_row(
         [
             InlineKeyboardButton("Yes", callback_data=get_callback_data("yes")),
@@ -380,7 +394,7 @@ async def broadcast_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
                     )
                 )
             )
-        except Exception as exc:
+        except Exception as exc:  # pylint: disable=broad-exception-caught
             error_message = (
                 f"Something went wrong while trying to broadcast your message.\n\nError:\n{exc}"
             )
@@ -404,48 +418,41 @@ def is_broadcast_query(callback_data: Any) -> bool:
     """
     try:
         _, _, button_type = callback_data
-        return button_type == "BROADCAST yes" or button_type == "BROADCAST no"
+        return button_type in ("BROADCAST yes", "BROADCAST no")
     except (ValueError, TypeError):
         return False
 
 
-admin_help_handler = CommandHandler("admin", admin, filters.Chat(ADMIN_USER_CHAT_IDS))
+admin_help_handler = CommandHandler("admin", admin, filters.Chat(ADMIN_CHAT_IDS))
+stats_handler = CommandHandler("stats", stats, filters.Chat(ADMIN_CHAT_IDS))
 maintenance_handler = PrefixHandler(
     "!",
     "maintenance",
     maintenance,
-    filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
+    filters.Chat(ADMIN_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
 )
 stop_handler = PrefixHandler(
     "!",
     "stop",
     stop,
-    filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
+    filters.Chat(ADMIN_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
 )
 stop_callback_handler = CallbackQueryHandler(stop, pattern="^STOP")
-restart_handler = PrefixHandler(
-    "!",
-    "restart",
-    restart,
-    filters.Chat(ADMIN_USER_CHAT_IDS) & ~filters.UpdateType.EDITED_MESSAGE,
-)
-button_handler = CommandHandler("button", button, filters.Chat(ADMIN_USER_CHAT_IDS))
+button_handler = CommandHandler("button", button, filters.Chat(ADMIN_CHAT_IDS))
 tutor_profile_handler = CommandHandler(
-    "tutorprofile", tutor_profile, filters.Chat(ADMIN_USER_CHAT_IDS)
+    "tutorprofile", tutor_profile, filters.Chat(ADMIN_CHAT_IDS)
 )
-broadcast_handler = CommandHandler("broadcast", broadcast, filters.Chat(ADMIN_USER_CHAT_IDS))
+broadcast_handler = CommandHandler("broadcast", broadcast, filters.Chat(ADMIN_CHAT_IDS))
 broadcast_callback_handler = CallbackQueryHandler(broadcast_callback, pattern=is_broadcast_query)
 
-admin_handlers = {
-    0: [
-        admin_help_handler,
-        maintenance_handler,
-        stop_handler,
-        stop_callback_handler,
-        restart_handler,
-        button_handler,
-        tutor_profile_handler,
-        broadcast_handler,
-        broadcast_callback_handler,
-    ],
-}
+admin_handlers = [
+    admin_help_handler,
+    stats_handler,
+    maintenance_handler,
+    stop_handler,
+    stop_callback_handler,
+    button_handler,
+    tutor_profile_handler,
+    broadcast_handler,
+    broadcast_callback_handler,
+]

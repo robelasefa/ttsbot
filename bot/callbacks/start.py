@@ -2,7 +2,8 @@ from telegram import LinkPreviewOptions, Update
 from telegram.ext import ContextTypes
 
 from utils.constants import JOB_POST_CHANNEL_USERNAME
-from utils.util import username_link
+from utils.shortcuts import username_link
+
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Sends a welcome message to users."""

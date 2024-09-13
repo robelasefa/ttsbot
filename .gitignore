@@ -1,4 +1,43 @@
+# Byte-compiled / optimized files
 __pycache__/
+*.py[cod]
+*$py.class
 
-ttsbot/config/.env
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Logs
+*.log
+
+# Unit test / coverage reports
+.coverage
+coverage.xml
+.pytest_cache/
 tests/
+
+# Environments
+.env
+venv*
+
+# ruff
+.ruff_cache
+
+# VS Code
+.vscode

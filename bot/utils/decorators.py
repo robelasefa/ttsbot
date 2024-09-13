@@ -1,24 +1,28 @@
 import asyncio
+import logging
 import random
 from functools import wraps
-from typing import Any, Callable, Coroutine, List, Optional, Union
+from typing import Any, Callable, Coroutine, List, Optional
 
 from telegram import LinkPreviewOptions, Update
 from telegram.constants import ChatAction, ParseMode
 from telegram.ext import ContextTypes
 
-from core.functions.database import get_tutor
+from utils.database import get_tutor
 from utils.constants import SUPPORT_GROUP_USERNAME
-from utils.util import userlink
+from utils.shortcuts import username_link
+
+logger = logging.getLogger(__name__)
 
 
-def send_action(action: ChatAction):
+def send_action(action: ChatAction, timeout: int = 5):
     """
-    Decorator that sends a chat action to indicate ongoing processing before
+    Decorator that sends a chat action to indicate ongoing processing while
     executing the decorated function.
 
     Args:
         action (`ChatAction`): The type of chat action to send.
+        timeout (int): The timeout value for the task execution.
 
     Returns:
         Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The
@@ -34,9 +38,17 @@ def send_action(action: ChatAction):
         ):
             chat = update.effective_chat
 
-            await chat.send_action(action)
+            task = context.application.create_task(
+                func(update, context, *args, **kwargs), update=update
+            )
+            try:
+                while not task.done():
+                    context.application.create_task(chat.send_action(action))
+                    await asyncio.wait_for(asyncio.shield(task), timeout)
+                return task.result()
+            except (asyncio.TimeoutError, asyncio.InvalidStateError):
+                pass  # Task took too long, but keep it running
 
-            return await func(update, context, *args, **kwargs)
 
         return wrapper_send_action
 
@@ -54,8 +66,7 @@ def registration_required(
     func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
 ) -> Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]:
     """
-    Decorator that enforces user registration before accessing specific features or
-    services within the bot.
+    Decorator that enforces user registration before allowing access to specific bot features.
 
     Args:
         func (Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]): The
@@ -63,7 +74,7 @@ def registration_required(
 
     Returns:
         Callable[[`Update`, `ContextTypes.DEFAULT_TYPE`], Coroutine[Any, Any, None]]: The wrapped
-        function with registration check and redirection logic.
+            function with registration check and redirection logic.
     """
 
     @wraps(func)
@@ -72,17 +83,18 @@ def registration_required(
         user = update.effective_user
         chat = update.effective_chat
 
-        text = (
-            "Looks like you're new here! To get started, register as a tutor "
-            "using the <b>/register</b> command. This unlocks all the cool "
-            "features like job notifications. \n\nNeed help? Join our support group "
-            f"<b>{userlink(SUPPORT_GROUP_USERNAME, "here")}</b>."
+        registration_message = (
+            "Hey there! It looks like you haven't registered yet. To access this feature, "
+            "please complete your registration by using the /register command. This unlocks all "
+            "the cool features like job notifications. \n\nNeed help? Join our support group "
+            f"{username_link(SUPPORT_GROUP_USERNAME, "here")}."
         )
 
-        if not (await get_tutor(user.id)):
+        # Check if the user is registered
+        if not await get_tutor(user.id):
             await context.bot.send_message(
                 chat_id=chat.id,
-                text=text,
+                text=registration_message,
                 parse_mode=ParseMode.HTML,
                 link_preview_options=LinkPreviewOptions(is_disabled=True),
             )
@@ -94,31 +106,29 @@ def registration_required(
 
 
 def wait(
-    text: Optional[Union[str, List[str]]] = None,
+    text: Optional[str] = None,
     randomize: Optional[bool] = False,
     sleep: Optional[int] = None,
-    random_texts: Optional[List[str]] = ["Please wait...", "Wait a minute...", "Just a sec..."],
+    random_texts: Optional[List[str]] = None,
 ):
     """
-    Decorator displaying a temporary wait message before executing the decorated function.
+    Decorator that displays a temporary wait message before executing the decorated function.
 
     Args:
-        text (str | List[str], optional): Message or list of messages to display during the wait.
-            - If `randomize` is True, a random message is chosen from the list
-            (or `random_texts` if not provided).
-            - If `randomize` is False, a single string message is displayed.
-        randomize (bool, optional): If True, randomly chooses a message from `text`.
-            Defaults to False.
+        text (str, optional): Message to display during the wait.
+        randomize (bool, optional): If True, randomly chooses a message from `random_texts`.
         sleep (int, optional): Number of seconds to pause execution before calling the decorated
-            function. Defaults to None.
-        random_texts (List[str], optional): Default list of messages to choose from if `text` is
-            not provided and `randomize` is True. Defaults to
-            `["Please wait...", "Wait a minute...", "Just a sec..."]`.
+            function.
+        random_texts (List[str], optional): List of messages to choose from if `text` is not
+            provided and `randomize` is True.
 
     Returns:
         Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]: The decorated
                 function with the added wait message functionality.
     """
+
+    if random_texts is None:
+        random_texts = ["Please wait...", "Wait a minute...", "Just a sec..."]
 
     def wait_decorator(
         func: Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None]]
@@ -129,31 +139,40 @@ def wait(
         ):
             chat = update.effective_chat
 
-            # Validate and choose wait message
+            # Choose wait message
             if randomize:
-                if text:
-                    if not isinstance(text, list):
-                        raise ValueError("`text` must be a list if `randomize` is True.")
-                    wait_message_text = random.choice(text)
-                else:
-                    wait_message_text = random.choice(random_texts)
+                wait_message_text = random.choice(random_texts)
             else:
                 if not isinstance(text, str):
                     raise ValueError("`text` must be a string if `randomize` is False.")
                 wait_message_text = text
 
-            # Send wait message and sleep (if needed)
-            wait_message = await context.bot.send_message(
-                chat.id, text=wait_message_text, parse_mode=ParseMode.HTML
+            # Create a task to send the wait message
+            wait_message_task = context.application.create_task(
+                context.bot.send_message(
+                    chat.id, text=wait_message_text, parse_mode=ParseMode.HTML
+                ),
+                update=update,
             )
+
+            # Do a sleep if specified
             if sleep:
                 await asyncio.sleep(sleep)
 
-            # Execute the decorated function and delete wait message after
-            await wait_message.delete()
+            # Execute the decorated function concurrently
+            result = await asyncio.gather(
+                func(update, context, *args, **kwargs), wait_message_task
+            )
 
-            return await func(update, context, *args, **kwargs)
+            # Delete the wait message after the decorated function completes
+            try:
+                await wait_message_task.result().delete()
+            except Exception as exc:  # pylint: disable=broad-exception-caught
+                logger.debug("Failed to delete wait message: %s", exc)
+
+            return result[0]
 
         return wrapper_wait
 
     return wait_decorator
+
