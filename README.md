@@ -6,8 +6,7 @@
     Telegram Job Notification Bot for Temaribet Tutoring Services (TTS)
   </p>
   <br>
-  [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)((https://www.python.org/))]
-  [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 </div>
 
 <details>
