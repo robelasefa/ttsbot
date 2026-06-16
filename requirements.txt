@@ -1,4 +1,4 @@
-python-telegram-bot[callback-data, job-queue, rate-limiter]~=21.4
+python-telegram-bot[callback-data, job-queue, rate-limiter]~=20.4
 ptb-pagination~=0.0.4
 motor~=3.5.1
 mongopersistence~=0.3.1
